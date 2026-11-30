@@ -19,6 +19,7 @@ Setiap dialog, catatan arsip, kartu bukti, dan soal wajib memiliki salah satu da
 | :--- | :--- |
 | `Data/Missions/missions.json` | Daftar misi per level (`levels -> "1"/"2"/"3" -> steps[]`). |
 | `Data/Historical_Data/references.json` | Daftar pustaka S1–S4 dan informasi tim untuk layar *Tentang & Sumber*. |
+| `Data/Dialogues/opening_cutscene.json` | 4 slide narasi *Opening Cutscene* (Scene 1 Storyboard) dengan tag `FAKTA`/`FIKSI GAME`. |
 | `Data/Dialogues/level1_dialogues.json` | Naskah dialog Level 1 (`prolog_keraton`, `danaraja_briefing`, `penobatan_1549`). |
 | `Data/Historical_Data/level1_archives.json` | 3 Arsip sejarah Level 1 (Silsilah Retna Kencana, Asal Pangeran Hadiri, Candrasengkala 1549). |
 | `Data/Historical_Data/level1_chronology.json` | 5 kartu urutan konflik Demak untuk Tantangan 1A. |
@@ -59,7 +60,7 @@ Sistem `AssetLoader` di Godot otomatis memeriksa keberadaan file di `Assets/`. S
 | `Assets/Characters/portrait_laksamana.png` & `walk_prajurit.png` | Potret & Walk Kiai Demang Laksamana *(sementara pakai aset prajurit)* | `144x144` & `144x192` PNG | **Sudah Masuk** *(opsional revisi khusus Laksamana)* |
 | `Assets/Characters/portrait_utusan.png` & `walk_utusan.png` | Potret & Walk Utusan Kerajaan | `144x144` & `144x192` PNG | **Sudah Masuk** |
 | `Assets/Characters/portrait_sungging.png` | Potret Sungging Badar Duwung (Lv.2) | `144x144` atau `256x256` PNG transparan | **Belum** *(masih placeholder)* |
-| `Assets/Environments/bg_menu.png` | Latar Main Menu / Splash | `1280x720` PNG | **Sudah Masuk** |
+| `Assets/Environments/bg_menu.png` & `Assets/UI/MainMenu/` (26 PNG) | Paket UI Main Menu, Splash & Opening Cutscene (BG Demak Senja `1280x720`, Logo, 3 Bangunan, Kapal Jong, Perahu, Dermaga, Panji, Keris, Ornamen, Panel Kayu, Frame Emas, 4 Tombol, 4 Ikon) | PNG transparan / vektor flat | **Sudah Masuk** |
 | `Assets/Environments/bg_level1.png` | Latar Arena Scrolling Level 1 (Keraton Demak & Gapura) | `2304x768` PNG (skala `2160x720` di game) | **Sudah Masuk** |
 | `Assets/Environments/bg_level2.png` | Latar Arena Scrolling Level 2 (Pelabuhan Jepara) | `2304x768` PNG (skala `2160x720` di game) | **Sudah Masuk** |
 | `Assets/Environments/bg_level3.png` | Latar Arena Scrolling Level 3 (Pangkalan Armada) | `2304x768` PNG (skala `2160x720` di game) | **Sudah Masuk** |

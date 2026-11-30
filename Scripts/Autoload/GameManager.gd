@@ -32,6 +32,7 @@ var quiz_correct: int = 0
 var quiz_total: int = 10
 var quiz_percentage: float = 0.0
 var quiz_completed: bool = false
+var opening_cutscene_seen: bool = false
 var player_settings: Dictionary = {
 	"muted": false,
 	"bgm_volume": 0.7,
@@ -170,6 +171,18 @@ func has_save_progress() -> bool:
 	)
 
 
+func mark_opening_cutscene_seen() -> void:
+	if not opening_cutscene_seen:
+		opening_cutscene_seen = true
+		save_game()
+
+
+func get_play_entry_scene() -> String:
+	if not opening_cutscene_seen and not has_save_progress():
+		return SceneManager.SCENE_OPENING_CUTSCENE
+	return get_next_playable_level_scene()
+
+
 func get_next_playable_level_scene() -> String:
 	if unlocked_level >= 3 and not is_level_completed(3):
 		return SceneManager.SCENE_LEVEL_3
@@ -195,6 +208,7 @@ func to_dict() -> Dictionary:
 		"quiz_total": quiz_total,
 		"quiz_percentage": quiz_percentage,
 		"quiz_completed": quiz_completed,
+		"opening_cutscene_seen": opening_cutscene_seen,
 		"player_settings": player_settings,
 	}
 
@@ -235,6 +249,7 @@ func from_dict(data: Dictionary) -> void:
 	quiz_total = maxi(1, int(data.get("quiz_total", 10)))
 	quiz_percentage = float(data.get("quiz_percentage", 0.0))
 	quiz_completed = bool(data.get("quiz_completed", false))
+	opening_cutscene_seen = bool(data.get("opening_cutscene_seen", false))
 
 	var raw_settings: Variant = data.get("player_settings", {})
 	if raw_settings is Dictionary:
@@ -284,5 +299,6 @@ func reset_progress() -> void:
 	quiz_total = 10
 	quiz_percentage = 0.0
 	quiz_completed = false
+	opening_cutscene_seen = false
 	save_game()
 	progress_reset.emit()

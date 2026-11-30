@@ -89,6 +89,13 @@ func _test_game_manager_scoring_and_edge_cases() -> void:
 	_assert(GameManager.is_level_unlocked(0) == false, "Level 0 out of range must be false")
 	_assert(GameManager.is_level_unlocked(4) == false, "Level 4 out of range must be false")
 
+	# Opening cutscene entry routing & persistence
+	_assert(GameManager.opening_cutscene_seen == false, "Fresh progress has opening_cutscene_seen == false")
+	_assert(GameManager.get_play_entry_scene() == SceneManager.SCENE_OPENING_CUTSCENE, "Fresh game routes Play to OpeningCutscene")
+	GameManager.mark_opening_cutscene_seen()
+	_assert(GameManager.opening_cutscene_seen == true, "mark_opening_cutscene_seen flips flag")
+	_assert(GameManager.get_play_entry_scene() == SceneManager.SCENE_LEVEL_1, "Seen cutscene routes Play directly to Level 1")
+
 	# Archive +5 and duplicate prevention
 	var g1 := GameManager.record_archive("arc_test", {"title": "Arsip Uji", "source_tag": "FAKTA"})
 	_assert(g1 == 5 and GameManager.total_score == 5, "First archive grants +5")
@@ -244,10 +251,11 @@ func _test_dialogue_manager_edge_cases() -> void:
 
 
 func _test_instantiate_all_scenes() -> void:
-	print("[8/10] Instantiating & entering SceneTree for ALL 18 playable/UI scenes...")
+	print("[8/10] Instantiating & entering SceneTree for ALL 19 playable/UI scenes...")
 	var scene_paths := [
 		"res://Scenes/Main/SplashScreen.tscn",
 		"res://Scenes/Main/MainMenu.tscn",
+		"res://Scenes/Main/OpeningCutscene.tscn",
 		"res://Scenes/UI/InstructionsScreen.tscn",
 		"res://Scenes/UI/AboutScreen.tscn",
 		"res://Scenes/UI/LevelSelectScreen.tscn",
@@ -277,6 +285,18 @@ func _test_instantiate_all_scenes() -> void:
 				_assert(inst.is_inside_tree(), "Scene failed to enter SceneTree: %s" % sp)
 				remove_child(inst)
 				inst.free()
+
+
+	# Verify OpeningCutscene live slide navigation (4 slides)
+	var oc := (load("res://Scenes/Main/OpeningCutscene.tscn") as PackedScene).instantiate()
+	add_child(oc)
+	_assert(oc.get("_slides").size() == 4, "OpeningCutscene must load 4 JSON slides")
+	oc.call("_on_next_pressed") # slide 1 -> 2
+	oc.call("_on_next_pressed") # slide 2 -> 3
+	oc.call("_on_next_pressed") # slide 3 -> 4
+	_assert(int(oc.get("_current_index")) == 3 and oc.get("_next_btn").text == "Mulai Level 1 ▶", "OpeningCutscene slide 4 shows 'Mulai Level 1 ▶'")
+	remove_child(oc)
+	oc.free()
 
 
 func _test_pause_layering_and_interaction_lock() -> void:

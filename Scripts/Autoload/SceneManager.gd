@@ -3,6 +3,7 @@ extends Node
 
 const SCENE_SPLASH := "res://Scenes/Main/SplashScreen.tscn"
 const SCENE_MAIN_MENU := "res://Scenes/Main/MainMenu.tscn"
+const SCENE_OPENING_CUTSCENE := "res://Scenes/Main/OpeningCutscene.tscn"
 const SCENE_INSTRUCTIONS := "res://Scenes/UI/InstructionsScreen.tscn"
 const SCENE_ABOUT := "res://Scenes/UI/AboutScreen.tscn"
 const SCENE_LEVEL_SELECT := "res://Scenes/UI/LevelSelectScreen.tscn"

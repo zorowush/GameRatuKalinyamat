@@ -1,11 +1,23 @@
 extends Control
-## Menu Utama game: Mulai/Lanjutkan, Pilih Level, Petunjuk, Tentang & Sumber,
-## Reset Progres (dengan konfirmasi), Toggle Audio, dan status skor/lencana.
+## Menu Utama game — dirancang mengikuti tata letak berlapis mockup `scene 1 main menu.png`
+## (BG Demak Senja, Keraton, Pendopo, Masjid Tajug, Pohon Kelapa, Perahu Layar Tanja,
+## Logo Emas, 4 Ukiran Sudut, serta tombol navigasi lengkap + bar Audio/Reset/Progres).
 
-var _play_button: Button
+const UI_DIR := "res://Assets/UI/MainMenu/"
+
+var _play_texture_btn: TextureButton
+var _continue_btn: Button
 var _stats_label: Label
 var _mute_button: Button
+var _reset_button: Button
 var _confirm_dialog: ConfirmationDialog
+
+var _palm_node: TextureRect
+var _boat_node: TextureRect
+var _boat_base_pos: Vector2 = Vector2.ZERO
+var _logo_node: TextureRect
+var _logo_base_y: float = 0.0
+var _anim_time: float = 0.0
 
 
 func _ready() -> void:
@@ -15,12 +27,25 @@ func _ready() -> void:
 	_refresh_status()
 
 
+func _process(delta: float) -> void:
+	_anim_time += delta
+	if _palm_node != null:
+		_palm_node.rotation = sin(_anim_time * 1.15) * 0.018
+	if _boat_node != null:
+		_boat_node.position.y = _boat_base_pos.y + sin(_anim_time * 1.8) * 3.5
+		_boat_node.position.x = _boat_base_pos.x + cos(_anim_time * 0.65) * 3.0
+	if _logo_node != null:
+		_logo_node.position.y = _logo_base_y + sin(_anim_time * 1.3) * 2.5
+
+
 func _refresh_status() -> void:
-	if _play_button != null:
-		_play_button.text = "Lanjutkan Permainan ▶" if GameManager.has_save_progress() else "Mulai Permainan ▶"
+	var has_save := GameManager.has_save_progress()
+	if _play_texture_btn != null and _continue_btn != null:
+		_play_texture_btn.visible = not has_save
+		_continue_btn.visible = has_save
 	if _stats_label != null:
 		var badge_str := ", ".join(GameManager.badges) if not GameManager.badges.is_empty() else "Belum ada"
-		_stats_label.text = "Skor: %d   |   Level Terbuka: %d/3   |   Arsip: %d   |   Lencana: %s" % [
+		_stats_label.text = "Skor: %d   •   Level Terbuka: %d/3   •   Arsip: %d/9   •   Lencana: %s" % [
 			GameManager.total_score,
 			GameManager.unlocked_level,
 			GameManager.get_archive_count(),
@@ -28,12 +53,14 @@ func _refresh_status() -> void:
 		]
 	if _mute_button != null:
 		_mute_button.text = "Audio: MATI" if AudioManager.is_muted() else "Audio: AKTIF"
+	if _reset_button != null:
+		_reset_button.disabled = not has_save and not GameManager.opening_cutscene_seen
 
 
 func _on_play_pressed() -> void:
 	AudioManager.unlock_web_audio()
 	AudioManager.play_sfx("click")
-	SceneManager.change_scene(GameManager.get_next_playable_level_scene())
+	SceneManager.change_scene(GameManager.get_play_entry_scene())
 
 
 func _on_level_select_pressed() -> void:
@@ -74,189 +101,284 @@ func _on_quit_pressed() -> void:
 	get_tree().quit()
 
 
+func _load_tex(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
+
+
+func _add_layer_img(path: String, pos: Vector2, sz: Vector2, flip_h: bool = false, flip_v: bool = false, alpha: float = 1.0) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = _load_tex(path)
+	tr.position = pos
+	tr.size = sz
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.flip_h = flip_h
+	tr.flip_v = flip_v
+	tr.modulate = Color(1, 1, 1, alpha)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tr)
+	return tr
+
+
+func _make_image_button(btn_name: String, tex_path: String, fallback_text: String, btn_size: Vector2, on_pressed: Callable) -> Control:
+	var tex := _load_tex(tex_path)
+	if tex != null:
+		var tb := TextureButton.new()
+		tb.name = btn_name
+		tb.texture_normal = tex
+		tb.ignore_texture_size = true
+		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		tb.custom_minimum_size = btn_size
+		tb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		tb.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tb.mouse_entered.connect(func(): tb.modulate = Color(1.16, 1.13, 1.05, 1.0))
+		tb.mouse_exited.connect(func(): tb.modulate = Color(1, 1, 1, 1))
+		tb.button_down.connect(func(): tb.modulate = Color(0.88, 0.84, 0.78, 1.0))
+		tb.button_up.connect(func(): tb.modulate = Color(1.12, 1.09, 1.03, 1.0))
+		tb.pressed.connect(on_pressed)
+		return tb
+
+	var fb := Button.new()
+	fb.name = btn_name
+	fb.text = fallback_text
+	fb.custom_minimum_size = btn_size
+	fb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	fb.pressed.connect(on_pressed)
+	return fb
+
+
+func _create_dark_menu_button_style(fill: Color, border: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fill
+	sb.border_color = border
+	sb.set_border_width_all(1)
+	sb.corner_radius_top_left = 10
+	sb.corner_radius_top_right = 10
+	sb.corner_radius_bottom_left = 10
+	sb.corner_radius_bottom_right = 10
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	return sb
+
+
 func _build_ui() -> void:
-	var bg := ColorRect.new()
+	# === LAYER 0: Latar Pesisir Demak Senja (1280x720) ===
+	var bg := TextureRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = AssetLoader.COLOR_BG_DEEP
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.texture = AssetLoader.load_texture_or_placeholder(
+		UI_DIR + "bg_demak_senja.png", Vector2i(320, 180), AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD, "crest"
+	)
 	add_child(bg)
 
-	var bg_tex := TextureRect.new()
-	bg_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bg_tex.modulate = Color(1, 1, 1, 0.42)
-	bg_tex.texture = AssetLoader.load_texture_or_placeholder(
-		"res://Assets/Environments/bg_menu.png", Vector2i(320, 180), AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD, "crest"
-	)
-	add_child(bg_tex)
+	# === LAYER 1: Arsitektur Kiri (Keraton + Pendopo + Kelapa) & Kanan (Masjid Tajug + Perahu) ===
+	_add_layer_img(UI_DIR + "bangunan_keraton.png", Vector2(20, 266), Vector2(405, 304))
+	_add_layer_img(UI_DIR + "bangunan_pendopo.png", Vector2(246, 392), Vector2(208, 160))
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 60)
-	margin.add_theme_constant_override("margin_right", 60)
-	margin.add_theme_constant_override("margin_top", 36)
-	margin.add_theme_constant_override("margin_bottom", 32)
-	add_child(margin)
+	_palm_node = _add_layer_img(UI_DIR + "pohon_kelapa.png", Vector2(-42, 162), Vector2(335, 410))
+	_palm_node.pivot_offset = Vector2(140, 390)
 
-	var root_vbox := VBoxContainer.new()
-	root_vbox.add_theme_constant_override("separation", 20)
-	margin.add_child(root_vbox)
+	_add_layer_img(UI_DIR + "bangunan_masjid_tajug.png", Vector2(905, 268), Vector2(314, 262))
+	_boat_node = _add_layer_img(UI_DIR + "perahu_layar_tanja.png", Vector2(1110, 378), Vector2(96, 108))
+	_boat_base_pos = _boat_node.position
 
-	# Header bar
-	var top_row := HBoxContainer.new()
-	root_vbox.add_child(top_row)
+	# Vegetasi foreground kiri-bawah dan kanan-bawah
+	_add_layer_img(UI_DIR + "vegetasi_daun_tropis.png", Vector2(-36, 518), Vector2(320, 236), false, false, 0.94)
+	_add_layer_img(UI_DIR + "vegetasi_daun_tropis.png", Vector2(1018, 504), Vector2(310, 236), true, false, 0.94)
 
-	var brand := Label.new()
-	brand.text = "JEJAK SANG RATU: KEJAYAAN JEPARA"
-	brand.add_theme_font_size_override("font_size", 26)
-	brand.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
-	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_row.add_child(brand)
+	# === LAYER 2: Ornamen 4 Sudut Jawa, Batik Kawung & Gelombang Laut ===
+	_add_layer_img(UI_DIR + "ukiran_sudut_jawa.png", Vector2(22, 18), Vector2(116, 116), false, false, 0.92)
+	_add_layer_img(UI_DIR + "ukiran_sudut_jawa.png", Vector2(1280 - 138, 18), Vector2(116, 116), true, false, 0.92)
+	_add_layer_img(UI_DIR + "ukiran_sudut_jawa.png", Vector2(22, 720 - 134), Vector2(116, 116), false, true, 0.92)
+	_add_layer_img(UI_DIR + "ukiran_sudut_jawa.png", Vector2(1280 - 138, 720 - 134), Vector2(116, 116), true, true, 0.92)
+
+	_add_layer_img(UI_DIR + "border_batik_kawung.png", Vector2(56, 616), Vector2(210, 36), false, false, 0.50)
+	_add_layer_img(UI_DIR + "border_batik_kawung.png", Vector2(1014, 616), Vector2(210, 36), true, false, 0.50)
+
+	_add_layer_img(UI_DIR + "motif_gelombang_laut.png", Vector2(354, 678), Vector2(150, 22), false, false, 0.55)
+	_add_layer_img(UI_DIR + "motif_gelombang_laut.png", Vector2(776, 678), Vector2(150, 22), true, false, 0.55)
+
+	# === LAYER 3: Bar Utilitas Kecil (Pojok Kanan Atas — Audio & Reset Progres) ===
+	var util_row := HBoxContainer.new()
+	util_row.position = Vector2(886, 24)
+	util_row.size = Vector2(260, 34)
+	util_row.alignment = BoxContainer.ALIGNMENT_END
+	util_row.add_theme_constant_override("separation", 8)
+	add_child(util_row)
+
+	var pill_normal := _create_dark_menu_button_style(Color(0.14, 0.19, 0.16, 0.86), Color("#B8964B"))
+	var pill_hover := _create_dark_menu_button_style(Color(0.22, 0.28, 0.23, 0.95), Color("#E6C26E"))
 
 	_mute_button = Button.new()
-	_mute_button.custom_minimum_size = Vector2(140, 38)
-	_mute_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+	_mute_button.name = "MuteButton"
+	_mute_button.custom_minimum_size = Vector2(122, 32)
+	_mute_button.add_theme_font_size_override("font_size", 13)
+	_mute_button.add_theme_color_override("font_color", Color("#F0E1BE"))
+	_mute_button.add_theme_stylebox_override("normal", pill_normal)
+	_mute_button.add_theme_stylebox_override("hover", pill_hover)
 	_mute_button.pressed.connect(_on_mute_pressed)
-	top_row.add_child(_mute_button)
+	util_row.add_child(_mute_button)
 
-	# Middle split: Left Hero Lore Card + Right Menu Buttons
-	var content_row := HBoxContainer.new()
-	content_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content_row.add_theme_constant_override("separation", 28)
-	root_vbox.add_child(content_row)
+	_reset_button = Button.new()
+	_reset_button.name = "ResetButton"
+	_reset_button.text = "Reset Progres"
+	_reset_button.custom_minimum_size = Vector2(124, 32)
+	_reset_button.add_theme_font_size_override("font_size", 13)
+	_reset_button.add_theme_color_override("font_color", Color("#F0D3B5"))
+	_reset_button.add_theme_stylebox_override("normal", _create_dark_menu_button_style(Color(0.22, 0.13, 0.11, 0.86), Color("#B87B4B")))
+	_reset_button.add_theme_stylebox_override("hover", _create_dark_menu_button_style(Color(0.32, 0.18, 0.14, 0.96), Color("#E6A46E")))
+	_reset_button.pressed.connect(_on_reset_pressed)
+	util_row.add_child(_reset_button)
 
-	var hero_panel := PanelContainer.new()
-	hero_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero_panel.size_flags_stretch_ratio = 1.25
-	hero_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_PANEL_DARK, AssetLoader.COLOR_GOLD, 14, 2, 26))
-	content_row.add_child(hero_panel)
+	# === LAYER 4: Logo & Judul Utama di Tengah Atas (sesuai mockup) ===
+	_logo_node = _add_layer_img(UI_DIR + "logo_jejak_sang_ratu.png", Vector2(362, 42), Vector2(556, 188))
+	_logo_base_y = _logo_node.position.y
 
-	var hero_vbox := VBoxContainer.new()
-	hero_vbox.add_theme_constant_override("separation", 14)
-	hero_panel.add_child(hero_vbox)
+	var subtitle := Label.new()
+	subtitle.text = "Game Edukasi Sejarah Perjuangan Ratu Kalinyamat"
+	subtitle.position = Vector2(320, 232)
+	subtitle.size = Vector2(640, 28)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 18)
+	subtitle.add_theme_color_override("font_color", Color("#EFE5CE"))
+	add_child(subtitle)
 
-	var hero_header := HBoxContainer.new()
-	hero_header.add_theme_constant_override("separation", 18)
-	hero_vbox.add_child(hero_header)
+	var tagline := Label.new()
+	tagline.text = "Adventure  •  Puzzle  •  Strategy"
+	tagline.position = Vector2(390, 260)
+	tagline.size = Vector2(500, 22)
+	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tagline.add_theme_font_size_override("font_size", 13)
+	tagline.add_theme_color_override("font_color", Color("#D2BE93"))
+	add_child(tagline)
 
-	var portrait := TextureRect.new()
-	portrait.custom_minimum_size = Vector2(112, 112)
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture = AssetLoader.load_texture_or_placeholder(
-		"res://Assets/Characters/portrait_ratu.png", Vector2i(128, 128), AssetLoader.COLOR_TERRACOTTA, AssetLoader.COLOR_GOLD, "crown"
-	)
-	hero_header.add_child(portrait)
+	# Garis pemisah emas tipis
+	var divider := ColorRect.new()
+	divider.position = Vector2(405, 290)
+	divider.size = Vector2(470, 2)
+	divider.color = Color(0.83, 0.64, 0.30, 0.55)
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(divider)
 
-	var title_col := VBoxContainer.new()
-	title_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero_header.add_child(title_col)
-
-	var hero_title := Label.new()
-	hero_title.text = "Ratu Kalinyamat (Retna Kencana)"
-	hero_title.add_theme_font_size_override("font_size", 24)
-	hero_title.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
-	title_col.add_child(hero_title)
-
-	var hero_sub := Label.new()
-	hero_sub.text = "Rainha de Japara • De Kranige Dame • Pahlawan Nasional RI (2023)"
-	hero_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hero_sub.add_theme_font_size_override("font_size", 15)
-	hero_sub.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
-	title_col.add_child(hero_sub)
-
-	var hero_desc := RichTextLabel.new()
-	hero_desc.bbcode_enabled = true
-	hero_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	hero_desc.text = (
-		"Telusuri perjalanan bersejarah [color=#D4A24C][b]Ratu Kalinyamat[/b][/color], penguasa Jepara abad ke-16 "
-		+ "yang membangun kejayaan ekonomi maritim, seni ukir Mantingan, diplomasi Nusantara, serta mengirimkan armada laut besar ke Malaka.\n\n"
-		+ "[b]Tiga Babak Pembelajaran:[/b]\n"
-		+ "• [color=#F5EAD6]Level 1 — Putri dari Demak[/color] (Kronologi Konflik Demak & Investigasi Kritis Danaraja)\n"
-		+ "• [color=#F5EAD6]Level 2 — Kejayaan Maritim Jepara[/color] (Niaga Commenda & Diplomasi Johor, Hitu, Aceh)\n"
-		+ "• [color=#F5EAD6]Level 3 — Armada ke Malaka[/color] (Strategi 1551 & 1574, Galeri Warisan & Evaluasi 10 Soal)\n\n"
-		+ "[color=#E2D0B1]Setiap dialog dan arsip dilengkapi label transparansi sumber: [b]FAKTA[/b], [b]TRADISI[/b], atau [b]FIKSI GAME[/b].[/color]"
-	)
-	hero_vbox.add_child(hero_desc)
-
-	# Right Menu Panel
-	var menu_panel := PanelContainer.new()
-	menu_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_panel.size_flags_stretch_ratio = 0.75
-	menu_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_PANEL_DARK, AssetLoader.COLOR_GOLD, 14, 2, 24))
-	content_row.add_child(menu_panel)
-
+	# === LAYER 5: Tumpukan Tombol Menu Utama (Tengah Layar) ===
 	var menu_vbox := VBoxContainer.new()
-	menu_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	menu_vbox.add_theme_constant_override("separation", 12)
-	menu_panel.add_child(menu_vbox)
+	menu_vbox.position = Vector2(440, 306)
+	menu_vbox.size = Vector2(400, 292)
+	menu_vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
+	menu_vbox.add_theme_constant_override("separation", 10)
+	add_child(menu_vbox)
 
-	var menu_heading := Label.new()
-	menu_heading.text = "MENU UTAMA"
-	menu_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	menu_heading.add_theme_font_size_override("font_size", 20)
-	menu_heading.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
-	menu_vbox.add_child(menu_heading)
+	# 1A. Tombol MULAI GAME (gambar asli mockup saat belum ada save)
+	var play_ctrl := _make_image_button(
+		"PlayButton",
+		UI_DIR + "btn_mulai_game.png",
+		"MULAI GAME",
+		Vector2(360, 58),
+		_on_play_pressed
+	)
+	if play_ctrl is TextureButton:
+		_play_texture_btn = play_ctrl
+	menu_vbox.add_child(play_ctrl)
 
-	_play_button = Button.new()
-	_play_button.name = "PlayButton"
-	_play_button.custom_minimum_size = Vector2(0, 48)
-	_play_button.pressed.connect(_on_play_pressed)
-	menu_vbox.add_child(_play_button)
+	# 1B. Tombol LANJUTKAN PERMAINAN (memakai Panel_Kayu.png saat sudah ada save)
+	_continue_btn = Button.new()
+	_continue_btn.name = "ContinueButton"
+	_continue_btn.text = "◆   LANJUTKAN PERMAINAN   ◆"
+	_continue_btn.custom_minimum_size = Vector2(360, 58)
+	_continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_continue_btn.add_theme_font_size_override("font_size", 18)
+	_continue_btn.add_theme_color_override("font_color", Color("#F8E5B8"))
+	_continue_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var wood_tex := _load_tex(UI_DIR + "panel_kayu.png")
+	if wood_tex != null:
+		var wood_sb := StyleBoxTexture.new()
+		wood_sb.texture = wood_tex
+		wood_sb.texture_margin_left = 22
+		wood_sb.texture_margin_right = 22
+		wood_sb.texture_margin_top = 14
+		wood_sb.texture_margin_bottom = 14
+		_continue_btn.add_theme_stylebox_override("normal", wood_sb)
+		var wood_hover := wood_sb.duplicate() as StyleBoxTexture
+		wood_hover.modulate_color = Color(1.15, 1.12, 1.05, 1.0)
+		_continue_btn.add_theme_stylebox_override("hover", wood_hover)
+	_continue_btn.pressed.connect(_on_play_pressed)
+	_continue_btn.visible = false
+	menu_vbox.add_child(_continue_btn)
 
+	# 2. Tombol PILIH LEVEL & LENCANA (bergaya identik tombol gelap-emas mockup)
 	var level_btn := Button.new()
 	level_btn.name = "LevelSelectButton"
-	level_btn.text = "Pilih Level & Lencana"
-	level_btn.custom_minimum_size = Vector2(0, 44)
-	level_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+	level_btn.text = "◆    PILIH LEVEL & LENCANA    ◆"
+	level_btn.custom_minimum_size = Vector2(322, 46)
+	level_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	level_btn.add_theme_font_size_override("font_size", 15)
+	level_btn.add_theme_color_override("font_color", Color("#EFE0BB"))
+	level_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	level_btn.add_theme_stylebox_override("normal", _create_dark_menu_button_style(Color(0.15, 0.20, 0.16, 0.92), Color("#A68C52")))
+	level_btn.add_theme_stylebox_override("hover", _create_dark_menu_button_style(Color(0.22, 0.28, 0.22, 0.96), Color("#E3BE6C")))
+	level_btn.add_theme_stylebox_override("pressed", _create_dark_menu_button_style(Color(0.11, 0.15, 0.12, 0.96), Color("#C9A24B")))
 	level_btn.pressed.connect(_on_level_select_pressed)
 	menu_vbox.add_child(level_btn)
 
-	var help_btn := Button.new()
-	help_btn.name = "InstructionsButton"
-	help_btn.text = "Petunjuk Bermain"
-	help_btn.custom_minimum_size = Vector2(0, 44)
-	help_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
-	help_btn.pressed.connect(_on_instructions_pressed)
-	menu_vbox.add_child(help_btn)
+	# 3. Tombol PETUNJUK (aset asli mockup)
+	menu_vbox.add_child(_make_image_button(
+		"InstructionsButton",
+		UI_DIR + "btn_petunjuk.png",
+		"PETUNJUK",
+		Vector2(322, 46),
+		_on_instructions_pressed
+	))
 
-	var about_btn := Button.new()
-	about_btn.name = "AboutButton"
-	about_btn.text = "Tentang & Sumber Sejarah"
-	about_btn.custom_minimum_size = Vector2(0, 44)
-	about_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD))
-	about_btn.pressed.connect(_on_about_pressed)
-	menu_vbox.add_child(about_btn)
+	# 4. Tombol TENTANG GAME (aset asli mockup)
+	menu_vbox.add_child(_make_image_button(
+		"AboutButton",
+		UI_DIR + "btn_tentang_game.png",
+		"TENTANG GAME",
+		Vector2(322, 46),
+		_on_about_pressed
+	))
 
-	var reset_btn := Button.new()
-	reset_btn.name = "ResetButton"
-	reset_btn.text = "Reset Progres"
-	reset_btn.custom_minimum_size = Vector2(0, 40)
-	reset_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_TERRACOTTA))
-	reset_btn.pressed.connect(_on_reset_pressed)
-	menu_vbox.add_child(reset_btn)
-
+	# 5. Tombol KELUAR (aset asli mockup; disembunyikan otomatis di build Web)
 	if not OS.has_feature("web"):
-		var quit_btn := Button.new()
-		quit_btn.name = "QuitButton"
-		quit_btn.text = "Keluar"
-		quit_btn.custom_minimum_size = Vector2(0, 40)
-		quit_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_BG_DEEP, AssetLoader.COLOR_CREAM_DARK))
-		quit_btn.pressed.connect(_on_quit_pressed)
-		menu_vbox.add_child(quit_btn)
+		menu_vbox.add_child(_make_image_button(
+			"QuitButton",
+			UI_DIR + "btn_keluar.png",
+			"KELUAR",
+			Vector2(322, 46),
+			_on_quit_pressed
+		))
 
-	# Footer status strip
+	# === LAYER 6: Status Bar Progres Ringkas + Footer 'JEPARA / ABAD KE-16' ===
 	var status_panel := PanelContainer.new()
-	status_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD, 8, 1, 10))
-	root_vbox.add_child(status_panel)
+	status_panel.position = Vector2(280, 622)
+	status_panel.size = Vector2(720, 36)
+	status_panel.add_theme_stylebox_override(
+		"panel",
+		_create_dark_menu_button_style(Color(0.10, 0.14, 0.11, 0.84), Color(0.75, 0.60, 0.30, 0.65))
+	)
+	add_child(status_panel)
 
 	_stats_label = Label.new()
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stats_label.add_theme_font_size_override("font_size", 15)
-	_stats_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM)
+	_stats_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_stats_label.add_theme_font_size_override("font_size", 13)
+	_stats_label.add_theme_color_override("font_color", Color("#EFE2C2"))
 	status_panel.add_child(_stats_label)
+
+	var footer := Label.new()
+	footer.text = "J E P A R A   /   A B A D   K E - 1 6"
+	footer.position = Vector2(460, 676)
+	footer.size = Vector2(360, 24)
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_font_size_override("font_size", 12)
+	footer.add_theme_color_override("font_color", Color("#C9B996"))
+	add_child(footer)
 
 	_confirm_dialog = ConfirmationDialog.new()
 	_confirm_dialog.title = "Konfirmasi Reset Progres"

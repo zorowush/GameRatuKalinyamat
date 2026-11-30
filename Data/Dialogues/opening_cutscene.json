@@ -1,0 +1,42 @@
+{
+  "cutscene_id": "opening_story",
+  "title": "Prolog: Jejak Sang Ratu dari Pesisir Utara Jawa",
+  "slides": [
+    {
+      "id": "slide_1_jepara",
+      "era_label": "PESISIR UTARA JAWA  •  ABAD KE-16",
+      "heading": "Bumi Kartini & Tiga Perempuan Agung Jepara",
+      "visual_preset": "maritime_coast",
+      "source_tag": "FAKTA",
+      "reference": "Chusnul Hayati dkk. (2000), UNDIP (S1) & El-Zastrow (2020) (S4)",
+      "narration": "Di pesisir utara Jawa yang berhadapan langsung dengan Laut Jawa, berdiri bandar niaga dan kota ukir yang kelak dikenal dunia: Jepara. Dari tanah inilah lahir tiga tokoh perempuan agung Nusantara — Ratu Shima dari Kalingga, Ratu Kalinyamat di abad ke-16, dan R.A. Kartini di era kebangkitan nasional."
+    },
+    {
+      "id": "slide_2_demak",
+      "era_label": "KESULTANAN DEMAK  •  1546–1549",
+      "heading": "Retna Kencana di Pusaran Konflik Takhta",
+      "visual_preset": "demak_palace",
+      "source_tag": "FAKTA",
+      "reference": "Chusnul Hayati (S1) & Sri Wintala Achmad (2020) (S3)",
+      "narration": "Kisah ini bermula dari Retna Kencana, putri Sultan Trenggana sekaligus cucu Raden Patah, pendiri Kesultanan Demak. Sepeninggal sang ayahanda, badai perebutan kekuasaan melanda Demak hingga merenggut kakandanya, Sunan Prawata, serta suaminya, Pangeran Hadiri."
+    },
+    {
+      "id": "slide_3_kalinyamat",
+      "era_label": "KEJAYAAN JEPARA  •  1549–1579",
+      "heading": "Sang Ratu Bandar & Armada Nusantara",
+      "visual_preset": "armada_glory",
+      "source_tag": "FAKTA",
+      "reference": "Hayati dkk. (2000) (S1); Catatan Portugis Diego de Couto (S1, S2)",
+      "narration": "Bangkit dari duka, Retna Kencana dinobatkan sebagai penguasa Jepara bergelar Ratu Kalinyamat. Di bawah kepemimpinannya, Jepara tumbuh menjadi kekuatan dagang maritim melalui sistem commenda, mengembangkan seni ukir Mantingan, menjalin aliansi dengan Johor, Hitu, dan Aceh, serta mengirim armada laut besar ke Malaka."
+    },
+    {
+      "id": "slide_4_mission",
+      "era_label": "MISI PENYELIDIK SEJARAH",
+      "heading": "Memilah Fakta, Tradisi, dan Tafsir Sejarah",
+      "visual_preset": "historian_briefing",
+      "source_tag": "FIKSI GAME",
+      "reference": "Bambang Sulistyanto (2019), Puslit Arkenas (S2) — Pendekatan Literasi Sejarah Game",
+      "narration": "Dalam perjalanan ini, kamu akan menjelajahi tiga babak sejarah sambil melatih sikap kritis. Perhatikan penanda sumber di setiap dialog dan arsip: [FAKTA] untuk catatan sejarah terverifikasi, [TRADISI] untuk kisah babad/tutur rakyat, dan [FIKSI GAME] untuk pemandu permainan. Mari kita mulai di Keraton Demak!"
+    }
+  ]
+}

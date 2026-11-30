@@ -80,6 +80,20 @@ def validate_references() -> None:
         validate_tag_and_ref(r, f"references.json[{idx}]")
 
 
+def validate_opening_cutscene() -> None:
+    rel = "Data/Dialogues/opening_cutscene.json"
+    data = load_json(rel)
+    if not isinstance(data, dict):
+        return
+    slides = data.get("slides", [])
+    check(isinstance(slides, list) and len(slides) >= 4, f"{rel} must contain >= 4 opening slides")
+    for idx, sl in enumerate(slides):
+        ctx = f"{rel}:slides[{idx}]"
+        check(bool(str(sl.get("heading", "")).strip()), f"{ctx} missing heading")
+        check(bool(str(sl.get("narration", "")).strip()), f"{ctx} missing narration")
+        validate_tag_and_ref(sl, ctx)
+
+
 def validate_dialogues() -> None:
     for lv in (1, 2, 3):
         rel = f"Data/Dialogues/level{lv}_dialogues.json"
@@ -247,6 +261,7 @@ def main() -> int:
     print("=== Validasi Data & Struktur Proyek: Jejak Sang Ratu ===")
     validate_missions()
     validate_references()
+    validate_opening_cutscene()
     validate_dialogues()
     validate_archives()
     validate_level1_challenges()
