@@ -45,12 +45,13 @@ func _refresh_status() -> void:
 		_continue_btn.visible = has_save
 	if _stats_label != null:
 		var badge_str := ", ".join(GameManager.badges) if not GameManager.badges.is_empty() else "Belum ada"
-		_stats_label.text = "Skor: %d   •   Level Terbuka: %d/3   •   Arsip: %d/9   •   Lencana: %s" % [
+		_stats_label.text = "Skor: %d   •   Level: %d/3   •   Arsip: %d/9   •   Lencana: %d/3" % [
 			GameManager.total_score,
 			GameManager.unlocked_level,
 			GameManager.get_archive_count(),
-			badge_str,
+			GameManager.badges.size(),
 		]
+		_stats_label.tooltip_text = "Lencana: %s" % badge_str
 	if _mute_button != null:
 		_mute_button.text = "Audio: MATI" if AudioManager.is_muted() else "Audio: AKTIF"
 	if _reset_button != null:
@@ -109,11 +110,13 @@ func _load_tex(path: String) -> Texture2D:
 
 func _add_layer_img(path: String, pos: Vector2, sz: Vector2, flip_h: bool = false, flip_v: bool = false, alpha: float = 1.0) -> TextureRect:
 	var tr := TextureRect.new()
+	# PENTING: expand_mode wajib di-set SEBELUM size, jika tidak ukuran minimum
+	# tetap = ukuran asli tekstur dan gambar tampil kebesaran.
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.texture = _load_tex(path)
 	tr.position = pos
 	tr.size = sz
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.flip_h = flip_h
 	tr.flip_v = flip_v
 	tr.modulate = Color(1, 1, 1, alpha)
@@ -236,43 +239,71 @@ func _build_ui() -> void:
 	_reset_button.pressed.connect(_on_reset_pressed)
 	util_row.add_child(_reset_button)
 
-	# === LAYER 4: Logo & Judul Utama di Tengah Atas (sesuai mockup) ===
-	_logo_node = _add_layer_img(UI_DIR + "logo_jejak_sang_ratu.png", Vector2(362, 42), Vector2(556, 188))
-	_logo_base_y = _logo_node.position.y
+	# === LAYER 4: Kolom Tengah (Logo, Judul, Tombol, Status) memakai Container ===
+	# Semua elemen tengah disusun otomatis oleh VBoxContainer berjangkar di tengah
+	# layar, sehingga tidak saling tumpang tindih di resolusi/jendela apa pun.
+	var column := VBoxContainer.new()
+	column.name = "CenterColumn"
+	column.anchor_left = 0.5
+	column.anchor_right = 0.5
+	column.anchor_top = 0.0
+	column.anchor_bottom = 1.0
+	column.offset_left = -330
+	column.offset_right = 330
+	column.offset_top = 26
+	column.offset_bottom = -14
+	column.alignment = BoxContainer.ALIGNMENT_BEGIN
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(column)
+
+	# Logo dibungkus holder agar animasi mengapung tidak bentrok dengan container
+	var logo_holder := Control.new()
+	logo_holder.custom_minimum_size = Vector2(520, 172)
+	logo_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	logo_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(logo_holder)
+
+	_logo_node = TextureRect.new()
+	_logo_node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo_node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_logo_node.texture = _load_tex(UI_DIR + "logo_jejak_sang_ratu.png")
+	_logo_node.position = Vector2.ZERO
+	_logo_node.size = Vector2(520, 172)
+	_logo_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logo_holder.add_child(_logo_node)
+	_logo_base_y = 0.0
 
 	var subtitle := Label.new()
 	subtitle.text = "Game Edukasi Sejarah Perjuangan Ratu Kalinyamat"
-	subtitle.position = Vector2(320, 232)
-	subtitle.size = Vector2(640, 28)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 18)
 	subtitle.add_theme_color_override("font_color", Color("#EFE5CE"))
-	add_child(subtitle)
+	subtitle.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	subtitle.add_theme_constant_override("shadow_offset_y", 2)
+	column.add_child(subtitle)
 
 	var tagline := Label.new()
 	tagline.text = "Adventure  •  Puzzle  •  Strategy"
-	tagline.position = Vector2(390, 260)
-	tagline.size = Vector2(500, 22)
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tagline.add_theme_font_size_override("font_size", 13)
 	tagline.add_theme_color_override("font_color", Color("#D2BE93"))
-	add_child(tagline)
+	column.add_child(tagline)
 
 	# Garis pemisah emas tipis
 	var divider := ColorRect.new()
-	divider.position = Vector2(405, 290)
-	divider.size = Vector2(470, 2)
+	divider.custom_minimum_size = Vector2(470, 2)
+	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	divider.color = Color(0.83, 0.64, 0.30, 0.55)
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(divider)
+	column.add_child(divider)
 
 	# === LAYER 5: Tumpukan Tombol Menu Utama (Tengah Layar) ===
 	var menu_vbox := VBoxContainer.new()
-	menu_vbox.position = Vector2(440, 306)
-	menu_vbox.size = Vector2(400, 292)
 	menu_vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
-	menu_vbox.add_theme_constant_override("separation", 10)
-	add_child(menu_vbox)
+	menu_vbox.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	menu_vbox.add_theme_constant_override("separation", 8)
+	column.add_child(menu_vbox)
 
 	# 1A. Tombol MULAI GAME (gambar asli mockup saat belum ada save)
 	var play_ctrl := _make_image_button(
@@ -355,30 +386,35 @@ func _build_ui() -> void:
 		))
 
 	# === LAYER 6: Status Bar Progres Ringkas + Footer 'JEPARA / ABAD KE-16' ===
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(spacer)
+
 	var status_panel := PanelContainer.new()
-	status_panel.position = Vector2(280, 622)
-	status_panel.size = Vector2(720, 36)
+	status_panel.custom_minimum_size = Vector2(660, 34)
+	status_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	status_panel.add_theme_stylebox_override(
 		"panel",
 		_create_dark_menu_button_style(Color(0.10, 0.14, 0.11, 0.84), Color(0.75, 0.60, 0.30, 0.65))
 	)
-	add_child(status_panel)
+	column.add_child(status_panel)
 
 	_stats_label = Label.new()
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stats_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_stats_label.clip_text = true
+	_stats_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stats_label.add_theme_font_size_override("font_size", 13)
 	_stats_label.add_theme_color_override("font_color", Color("#EFE2C2"))
 	status_panel.add_child(_stats_label)
 
 	var footer := Label.new()
 	footer.text = "J E P A R A   /   A B A D   K E - 1 6"
-	footer.position = Vector2(460, 676)
-	footer.size = Vector2(360, 24)
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	footer.add_theme_font_size_override("font_size", 12)
 	footer.add_theme_color_override("font_color", Color("#C9B996"))
-	add_child(footer)
+	column.add_child(footer)
 
 	_confirm_dialog = ConfirmationDialog.new()
 	_confirm_dialog.title = "Konfirmasi Reset Progres"

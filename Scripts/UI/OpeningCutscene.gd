@@ -98,11 +98,11 @@ func _load_tex(path: String) -> Texture2D:
 
 func _make_image(path: String, pos: Vector2, sz: Vector2, flip_h: bool = false, flip_v: bool = false) -> TextureRect:
 	var tr := TextureRect.new()
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.texture = _load_tex(path)
 	tr.position = pos
 	tr.size = sz
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.flip_h = flip_h
 	tr.flip_v = flip_v
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -143,11 +143,11 @@ func _build_ui() -> void:
 		]
 		for c in corners:
 			var tr := TextureRect.new()
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.texture = corner_tex
 			tr.position = c[0]
 			tr.size = Vector2(100, 100)
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.flip_h = c[1]
 			tr.flip_v = c[2]
 			tr.modulate = Color(1, 1, 1, 0.85)
@@ -186,11 +186,11 @@ func _build_ui() -> void:
 	add_child(story_panel)
 
 	var frame_overlay := TextureRect.new()
+	frame_overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame_overlay.stretch_mode = TextureRect.STRETCH_SCALE
 	frame_overlay.texture = _load_tex(UI_DIR + "frame_emas_transparan.png")
 	frame_overlay.position = Vector2(114, 406)
 	frame_overlay.size = Vector2(1052, 278)
-	frame_overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame_overlay.stretch_mode = TextureRect.STRETCH_SCALE
 	frame_overlay.modulate = Color(1, 1, 1, 0.55)
 	frame_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(frame_overlay)
@@ -274,16 +274,15 @@ func _build_stage_visuals(preset: String) -> void:
 
 	match preset:
 		"maritime_coast":
-			var masjid := _make_image(UI_DIR + "bangunan_masjid_tajug.png", Vector2(835, 118), Vector2(305, 255))
+			var masjid := _make_image(UI_DIR + "bangunan_masjid_tajug.png", Vector2(885, 130), Vector2(285, 240))
 			_stage_holder.add_child(masjid)
-			var jong := _make_image(UI_DIR + "kapal_jong_layar_tanja.png", Vector2(175, 102), Vector2(400, 280))
+			var jong := _make_image(UI_DIR + "kapal_jong_layar_tanja.png", Vector2(95, 118), Vector2(330, 240))
 			_stage_holder.add_child(jong)
 			_animated_nodes.append({"node": jong, "kind": "bob", "base_pos": jong.position})
-			var emblem := _make_image(UI_DIR + "lambang_teratai.png", Vector2(548, 86), Vector2(184, 110))
-			_stage_holder.add_child(emblem)
-			_animated_nodes.append({"node": emblem, "kind": "float", "base_pos": emblem.position})
-			var logo := _make_image(UI_DIR + "logo_jejak_sang_ratu.png", Vector2(415, 200), Vector2(450, 152))
+			# Logo sudah memuat lambang teratai, jadi tidak perlu lambang terpisah (hindari dobel)
+			var logo := _make_image(UI_DIR + "logo_jejak_sang_ratu.png", Vector2(445, 110), Vector2(390, 200))
 			_stage_holder.add_child(logo)
+			_animated_nodes.append({"node": logo, "kind": "float", "base_pos": logo.position})
 
 		"demak_palace":
 			var keraton := _make_image(UI_DIR + "bangunan_keraton.png", Vector2(170, 96), Vector2(400, 300))

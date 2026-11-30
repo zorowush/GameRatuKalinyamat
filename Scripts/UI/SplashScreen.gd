@@ -69,7 +69,7 @@ func _build_ui() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 
-	# 4 Ukiran Sudut Jawa
+	# 4 Ukiran Sudut Jawa (expand_mode diset SEBELUM size agar ukuran tidak membengkak)
 	var corner_tex := _load_tex(UI_DIR + "ukiran_sudut_jawa.png")
 	if corner_tex != null:
 		var corners := [
@@ -80,73 +80,93 @@ func _build_ui() -> void:
 		]
 		for c in corners:
 			var cr := TextureRect.new()
+			cr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			cr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			cr.texture = corner_tex
 			cr.position = c[0]
 			cr.size = Vector2(106, 106)
-			cr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			cr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			cr.flip_h = c[1]
 			cr.flip_v = c[2]
 			cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(cr)
 
-	# Kartu Tengah berbingkai emas transparan
+	# Kartu tengah: CenterContainer full-rect -> kartu selalu tepat di tengah layar
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+
+	var card_holder := Control.new()
+	card_holder.custom_minimum_size = Vector2(800, 470)
+	card_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(card_holder)
+
 	var card_bg := PanelContainer.new()
-	card_bg.position = Vector2(240, 118)
-	card_bg.size = Vector2(800, 484)
+	card_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	card_bg.add_theme_stylebox_override(
 		"panel",
-		AssetLoader.create_panel_style(Color(0.11, 0.15, 0.12, 0.84), AssetLoader.COLOR_GOLD, 16, 2, 28)
+		AssetLoader.create_panel_style(Color(0.11, 0.15, 0.12, 0.86), AssetLoader.COLOR_GOLD, 16, 2, 28)
 	)
 	card_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(card_bg)
+	card_holder.add_child(card_bg)
 
 	var frame_tex := _load_tex(UI_DIR + "frame_emas_transparan.png")
 	if frame_tex != null:
 		var frame := TextureRect.new()
-		frame.texture = frame_tex
-		frame.position = Vector2(232, 110)
-		frame.size = Vector2(816, 500)
 		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		frame.stretch_mode = TextureRect.STRETCH_SCALE
+		frame.texture = frame_tex
+		frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+		frame.offset_left = -8
+		frame.offset_top = -8
+		frame.offset_right = 8
+		frame.offset_bottom = 8
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(frame)
+		card_holder.add_child(frame)
 
-	# Logo utama Jejak Sang Ratu
-	var logo_tex := _load_tex(UI_DIR + "logo_jejak_sang_ratu.png")
-	if logo_tex != null:
-		_logo_rect = TextureRect.new()
-		_logo_rect.texture = logo_tex
-		_logo_rect.position = Vector2(360, 148)
-		_logo_base_y = 148.0
-		_logo_rect.size = Vector2(560, 190)
-		_logo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_logo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_logo_rect)
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 12)
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_bg.add_child(vbox)
+
+	# Logo utama dalam holder (animasi mengapung tidak bentrok dengan container)
+	var logo_holder := Control.new()
+	logo_holder.custom_minimum_size = Vector2(540, 180)
+	logo_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	logo_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(logo_holder)
+
+	_logo_rect = TextureRect.new()
+	_logo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_logo_rect.texture = AssetLoader.load_texture_or_placeholder(
+		UI_DIR + "logo_jejak_sang_ratu.png", Vector2i(256, 96), AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD, "crown"
+	)
+	_logo_rect.position = Vector2.ZERO
+	_logo_rect.size = Vector2(540, 180)
+	_logo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logo_holder.add_child(_logo_rect)
+	_logo_base_y = 0.0
 
 	var subtitle := Label.new()
 	subtitle.text = "Game Edukasi Sejarah Perjuangan Ratu Kalinyamat (Abad XVI)"
-	subtitle.position = Vector2(260, 356)
-	subtitle.size = Vector2(760, 34)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override("font_size", 20)
 	subtitle.add_theme_color_override("font_color", Color("#F5EAD6"))
-	add_child(subtitle)
+	vbox.add_child(subtitle)
 
 	var course := Label.new()
 	course.text = "Prodi Rekayasa Perangkat Lunak  •  Adventure  •  Puzzle  •  Strategy"
-	course.position = Vector2(260, 394)
-	course.size = Vector2(760, 26)
 	course.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	course.add_theme_font_size_override("font_size", 14)
 	course.add_theme_color_override("font_color", Color("#D8C59B"))
-	add_child(course)
+	vbox.add_child(course)
 
 	var start_btn := Button.new()
 	start_btn.text = "MASUK KE MENU UTAMA  ▶"
-	start_btn.position = Vector2(465, 448)
-	start_btn.size = Vector2(350, 56)
+	start_btn.custom_minimum_size = Vector2(350, 56)
+	start_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	start_btn.add_theme_font_size_override("font_size", 17)
 	start_btn.add_theme_color_override("font_color", Color("#F8E7BF"))
 	var wood_tex := _load_tex(UI_DIR + "panel_kayu.png")
@@ -162,13 +182,11 @@ func _build_ui() -> void:
 		hover_style.modulate_color = Color(1.16, 1.12, 1.06, 1.0)
 		start_btn.add_theme_stylebox_override("hover", hover_style)
 	start_btn.pressed.connect(_proceed)
-	add_child(start_btn)
+	vbox.add_child(start_btn)
 
 	_hint_label = Label.new()
 	_hint_label.text = "Klik di mana saja atau tekan Enter untuk memulai & mengaktifkan audio"
-	_hint_label.position = Vector2(260, 534)
-	_hint_label.size = Vector2(760, 28)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint_label.add_theme_font_size_override("font_size", 14)
 	_hint_label.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
-	add_child(_hint_label)
+	vbox.add_child(_hint_label)
