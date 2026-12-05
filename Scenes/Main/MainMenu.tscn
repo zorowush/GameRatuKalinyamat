@@ -1,6 +1,183 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/MainMenu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/bg_demak_senja.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/bangunan_keraton.png" id="3_keraton"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/bangunan_pendopo.png" id="4_pendopo"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/bangunan_masjid_tajug.png" id="5_masjid"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/perahu_layar_tanja.png" id="6_perahu"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/vegetasi_daun_tropis.png" id="7_vegetasi"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/ukiran_sudut_jawa.png" id="8_ukiran"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/border_batik_kawung.png" id="9_batik"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/motif_gelombang_laut.png" id="10_gelombang"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/logo_jejak_sang_ratu.png" id="11_logo"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/btn_mulai_game.png" id="12_btn_mulai"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/panel_kayu.png" id="13_panel_kayu"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/btn_petunjuk.png" id="14_btn_petunjuk"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/btn_tentang_game.png" id="15_btn_tentang"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/btn_keluar.png" id="16_btn_keluar"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Cinzel.ttf" id="17_font_display"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Lora.ttf" id="18_font_serif"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/PlusJakartaSans.ttf" id="19_font_ui"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_normal"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.12, 0.1, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.847059, 0.721569, 0.415686, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_hover"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.15, 0.22, 0.18, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.960784, 0.87451, 0.666667, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_normal"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.24, 0.13, 0.1, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.831373, 0.541176, 0.352941, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_hover"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.36, 0.18, 0.13, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.960784, 0.721569, 0.537255, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_disabled"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.14, 0.12, 0.11, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.431373, 0.376471, 0.32549, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wood_normal"]
+texture = ExtResource("13_panel_kayu")
+texture_margin_left = 22.0
+texture_margin_top = 14.0
+texture_margin_right = 22.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wood_hover"]
+texture = ExtResource("13_panel_kayu")
+texture_margin_left = 22.0
+texture_margin_top = 14.0
+texture_margin_right = 22.0
+texture_margin_bottom = 14.0
+modulate_color = Color(1.15, 1.12, 1.05, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_level_normal"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.15, 0.2, 0.16, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65098, 0.54902, 0.321569, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_level_hover"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.22, 0.28, 0.22, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.890196, 0.745098, 0.423529, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_level_pressed"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.11, 0.15, 0.12, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.788235, 0.635294, 0.294118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_panel"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.11, 0.09, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.68, 0.34, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -10,3 +187,381 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+metadata/_edit_lock_ = true
+
+[node name="BangunanKeraton" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 118.0
+offset_top = 240.0
+offset_right = 438.0
+offset_bottom = 480.0
+mouse_filter = 2
+texture = ExtResource("3_keraton")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BangunanPendopo" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 336.0
+offset_right = 468.0
+offset_bottom = 474.0
+mouse_filter = 2
+texture = ExtResource("4_pendopo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MasjidTajug" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 965.0
+offset_top = 212.0
+offset_right = 1245.0
+offset_bottom = 446.0
+mouse_filter = 2
+texture = ExtResource("5_masjid")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PerahuLayar" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 835.0
+offset_top = 412.0
+offset_right = 923.0
+offset_bottom = 510.0
+mouse_filter = 2
+texture = ExtResource("6_perahu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VegetasiKiri" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.94)
+layout_mode = 0
+offset_left = -36.0
+offset_top = 518.0
+offset_right = 269.0
+offset_bottom = 742.0
+mouse_filter = 2
+texture = ExtResource("7_vegetasi")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VegetasiKanan" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.94)
+layout_mode = 0
+offset_left = 1024.0
+offset_top = 510.0
+offset_right = 1322.0
+offset_bottom = 734.0
+mouse_filter = 2
+texture = ExtResource("7_vegetasi")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="UkiranKiriAtas" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.92)
+layout_mode = 0
+offset_left = 22.0
+offset_top = 18.0
+offset_right = 138.0
+offset_bottom = 134.0
+mouse_filter = 2
+texture = ExtResource("8_ukiran")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="UkiranKananAtas" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.92)
+layout_mode = 0
+offset_left = 1142.0
+offset_top = 18.0
+offset_right = 1258.0
+offset_bottom = 134.0
+mouse_filter = 2
+texture = ExtResource("8_ukiran")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="UkiranKiriBawah" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.92)
+layout_mode = 0
+offset_left = 22.0
+offset_top = 586.0
+offset_right = 138.0
+offset_bottom = 702.0
+mouse_filter = 2
+texture = ExtResource("8_ukiran")
+expand_mode = 1
+stretch_mode = 5
+flip_v = true
+
+[node name="UkiranKananBawah" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.92)
+layout_mode = 0
+offset_left = 1142.0
+offset_top = 586.0
+offset_right = 1258.0
+offset_bottom = 702.0
+mouse_filter = 2
+texture = ExtResource("8_ukiran")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+flip_v = true
+
+[node name="BatikKiri" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.5)
+layout_mode = 0
+offset_left = 56.0
+offset_top = 616.0
+offset_right = 266.0
+offset_bottom = 652.0
+mouse_filter = 2
+texture = ExtResource("9_batik")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BatikKanan" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.5)
+layout_mode = 0
+offset_left = 1014.0
+offset_top = 616.0
+offset_right = 1224.0
+offset_bottom = 652.0
+mouse_filter = 2
+texture = ExtResource("9_batik")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="GelombangKiri" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 0
+offset_left = 334.0
+offset_top = 678.0
+offset_right = 484.0
+offset_bottom = 700.0
+mouse_filter = 2
+texture = ExtResource("10_gelombang")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GelombangKanan" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.55)
+layout_mode = 0
+offset_left = 796.0
+offset_top = 678.0
+offset_right = 946.0
+offset_bottom = 700.0
+mouse_filter = 2
+texture = ExtResource("10_gelombang")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="UtilBar" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 854.0
+offset_top = 24.0
+offset_right = 1134.0
+offset_bottom = 64.0
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="MuteButton" type="Button" parent="UtilBar"]
+custom_minimum_size = Vector2(112, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.968627, 0.901961, 1)
+theme_override_fonts/font = ExtResource("19_font_ui")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_normal")
+text = "Audio"
+
+[node name="ResetButton" type="Button" parent="UtilBar"]
+custom_minimum_size = Vector2(106, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.941176, 0.862745, 1)
+theme_override_colors/font_disabled_color = Color(0.607843, 0.54902, 0.482353, 1)
+theme_override_fonts/font = ExtResource("19_font_ui")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_reset_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_reset_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_reset_normal")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_reset_disabled")
+text = "Reset"
+
+[node name="CenterColumn" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = 26.0
+offset_right = 330.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="LogoHolder" type="Control" parent="CenterColumn"]
+custom_minimum_size = Vector2(520, 172)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Logo" type="TextureRect" parent="CenterColumn/LogoHolder"]
+layout_mode = 0
+offset_right = 520.0
+offset_bottom = 172.0
+mouse_filter = 2
+texture = ExtResource("11_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subtitle" type="Label" parent="CenterColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.937255, 0.898039, 0.807843, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("18_font_serif")
+theme_override_font_sizes/font_size = 18
+text = "Game Edukasi Sejarah Perjuangan Ratu Kalinyamat"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="CenterColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.823529, 0.745098, 0.576471, 1)
+theme_override_fonts/font = ExtResource("17_font_display")
+theme_override_font_sizes/font_size = 12
+text = "Adventure  •  Puzzle  •  Strategy"
+horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="CenterColumn"]
+custom_minimum_size = Vector2(470, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.83, 0.64, 0.3, 0.55)
+
+[node name="MenuButtons" type="VBoxContainer" parent="CenterColumn"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="PlayButton" type="TextureButton" parent="CenterColumn/MenuButtons"]
+custom_minimum_size = Vector2(360, 58)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("12_btn_mulai")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ContinueButton" type="Button" parent="CenterColumn/MenuButtons"]
+visible = false
+custom_minimum_size = Vector2(360, 58)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.972549, 0.898039, 0.721569, 1)
+theme_override_fonts/font = ExtResource("17_font_display")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxTexture_wood_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_wood_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_wood_normal")
+text = "◆   LANJUTKAN PERMAINAN   ◆"
+
+[node name="LevelSelectButton" type="Button" parent="CenterColumn/MenuButtons"]
+custom_minimum_size = Vector2(322, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.937255, 0.878431, 0.733333, 1)
+theme_override_fonts/font = ExtResource("17_font_display")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_level_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_level_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_level_pressed")
+text = "◆    PILIH LEVEL & LENCANA    ◆"
+
+[node name="InstructionsButton" type="TextureButton" parent="CenterColumn/MenuButtons"]
+custom_minimum_size = Vector2(322, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("14_btn_petunjuk")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="AboutButton" type="TextureButton" parent="CenterColumn/MenuButtons"]
+custom_minimum_size = Vector2(322, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("15_btn_tentang")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="QuitButton" type="TextureButton" parent="CenterColumn/MenuButtons"]
+custom_minimum_size = Vector2(322, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("16_btn_keluar")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Spacer" type="Control" parent="CenterColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="StatusPanel" type="PanelContainer" parent="CenterColumn"]
+custom_minimum_size = Vector2(680, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_status_panel")
+
+[node name="StatsLabel" type="Label" parent="CenterColumn/StatusPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.968627, 0.901961, 1)
+theme_override_fonts/font = ExtResource("19_font_ui")
+theme_override_font_sizes/font_size = 15
+text = "Skor: 0   •   Level: 1/3   •   Arsip: 0/9   •   Lencana: 0/3"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Footer" type="Label" parent="CenterColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.913725, 0.843137, 0.678431, 1)
+theme_override_fonts/font = ExtResource("17_font_display")
+theme_override_font_sizes/font_size = 13
+text = "J E P A R A   /   A B A D   K E - 1 6"
+horizontal_alignment = 1
+
+[node name="ConfirmResetDialog" type="ConfirmationDialog" parent="."]
+title = "Konfirmasi Reset Progres"
+ok_button_text = "Ya, Reset"
+dialog_text = "Apakah Anda yakin ingin menghapus seluruh skor, arsip, lencana, dan progres level yang tersimpan?"
+cancel_button_text = "Batal"

@@ -57,8 +57,15 @@ func init_arena(
 
 	_setup_background()
 
+	var start_pos := player_start
+	var start_marker := get_node_or_null("PlayerStart") as Node2D
+	if start_marker != null:
+		start_pos = start_marker.position
+		start_marker.visible = false
+		start_marker.queue_free()
+
 	player = PLAYER_SCENE.instantiate()
-	player.position = player_start
+	player.position = start_pos
 	if walk_bounds.size.x > 0.0 and walk_bounds.size.y > 0.0:
 		player.arena_bounds = walk_bounds
 	else:
@@ -190,8 +197,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func spawn_spot(spot_id: String, title: String, kind: String, pos: Vector2, asset_path: String = "") -> Node2D:
+	var final_pos := pos
+	var editor_marker := get_node_or_null("Spots/" + spot_id) as Node2D
+	if editor_marker != null:
+		final_pos = editor_marker.position
+		editor_marker.visible = false
+		editor_marker.queue_free()
+
 	var spot := SPOT_SCENE.instantiate()
-	spot.position = pos
+	spot.position = final_pos
 	spot.z_index = 3
 	spot.setup(spot_id, title, kind, asset_path)
 	spot.interacted.connect(_handle_spot_interacted)
@@ -365,6 +379,14 @@ func _setup_background() -> void:
 	_has_bg_texture = false
 	world_width = 1280.0
 	world_height = 720.0
+	var existing_bg := get_node_or_null("ArenaBackground") as Sprite2D
+	if existing_bg != null and existing_bg.texture != null:
+		var ex_size := existing_bg.texture.get_size()
+		if ex_size.x > 0.0 and ex_size.y > 0.0:
+			world_width = maxf(1280.0, ex_size.x * absf(existing_bg.scale.x))
+			world_height = maxf(720.0, ex_size.y * absf(existing_bg.scale.y))
+		_has_bg_texture = true
+		return
 	if not bg_asset_path.is_empty() and ResourceLoader.exists(bg_asset_path):
 		var tex := load(bg_asset_path) as Texture2D
 		if tex != null:

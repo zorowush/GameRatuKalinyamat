@@ -1,6 +1,241 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Missions/Level2Controller.gd" id="1_lvl2"]
+[ext_resource type="Texture2D" path="res://Assets/Environments/bg_level2.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/walk_ratu.png" id="3_ratu"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/walk_penasihat.png" id="4_penasihat"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/walk_utusan.png" id="5_utusan"]
+[ext_resource type="Texture2D" path="res://Assets/Objects/icon_archive.png" id="6_archive"]
+[ext_resource type="Texture2D" path="res://Assets/Objects/icon_challenge.png" id="7_challenge"]
+[ext_resource type="Texture2D" path="res://Assets/Objects/icon_gate.png" id="8_gate"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/PlusJakartaSans.ttf" id="9_font"]
 
 [node name="Level2" type="Node2D"]
 script = ExtResource("1_lvl2")
+
+[node name="ArenaBackground" type="Sprite2D" parent="."]
+z_index = -10
+texture_filter = 1
+scale = Vector2(0.9375, 0.9375)
+texture = ExtResource("2_bg")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="PlayerStart" type="Node2D" parent="."]
+z_index = 5
+position = Vector2(210, 560)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="PlayerStart"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("3_ratu")
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 48)
+
+[node name="NameLabel" type="Label" parent="PlayerStart"]
+offset_left = -90.0
+offset_top = -58.0
+offset_right = 90.0
+offset_bottom = -34.0
+theme_override_colors/font_color = Color(0.960784, 0.87451, 0.666667, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 13
+text = "Start: Ratu Kalinyamat"
+horizontal_alignment = 1
+
+[node name="Spots" type="Node2D" parent="."]
+z_index = 3
+
+[node name="npc_syahbandar" type="Node2D" parent="Spots"]
+position = Vector2(520, 585)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/npc_syahbandar"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("4_penasihat")
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 48)
+
+[node name="Label" type="Label" parent="Spots/npc_syahbandar"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Ki Raksa
+(Syahbandar Jepara)"
+horizontal_alignment = 1
+
+[node name="npc_sungging" type="Node2D" parent="Spots"]
+position = Vector2(1370, 560)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/npc_sungging"]
+modulate = Color(1, 0.9, 0.72, 1)
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("4_penasihat")
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 48)
+
+[node name="Label" type="Label" parent="Spots/npc_sungging"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Sungging Badar Duwung
+(Seni Ukir Mantingan)"
+horizontal_alignment = 1
+
+[node name="l2_arc_couto" type="Node2D" parent="Spots"]
+position = Vector2(360, 550)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/l2_arc_couto"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("6_archive")
+
+[node name="Label" type="Label" parent="Spots/l2_arc_couto"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Arsip: Julukan
+Diego de Couto"
+horizontal_alignment = 1
+
+[node name="l2_arc_commenda" type="Node2D" parent="Spots"]
+position = Vector2(1145, 535)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/l2_arc_commenda"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("6_archive")
+
+[node name="Label" type="Label" parent="Spots/l2_arc_commenda"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Arsip: Commenda &
+4 Pelabuhan"
+horizontal_alignment = 1
+
+[node name="l2_arc_ukir" type="Node2D" parent="Spots"]
+position = Vector2(1520, 610)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/l2_arc_ukir"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("6_archive")
+
+[node name="Label" type="Label" parent="Spots/l2_arc_ukir"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Arsip: Seni Ukir
+Mantingan"
+horizontal_alignment = 1
+
+[node name="challenge_trade" type="Node2D" parent="Spots"]
+position = Vector2(855, 555)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/challenge_trade"]
+texture_filter = 1
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("7_challenge")
+
+[node name="Label" type="Label" parent="Spots/challenge_trade"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Tantangan 2A:
+Niaga Commenda"
+horizontal_alignment = 1
+
+[node name="challenge_diplomacy" type="Node2D" parent="Spots"]
+position = Vector2(1735, 585)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/challenge_diplomacy"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("5_utusan")
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 48)
+
+[node name="Label" type="Label" parent="Spots/challenge_diplomacy"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Tantangan 2B:
+Balai Diplomasi"
+horizontal_alignment = 1
+
+[node name="gate_kejayaan" type="Node2D" parent="Spots"]
+position = Vector2(1990, 560)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/gate_kejayaan"]
+texture_filter = 1
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("8_gate")
+
+[node name="Label" type="Label" parent="Spots/gate_kejayaan"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Dermaga Kejayaan
+(Tamat Lv.2)"
+horizontal_alignment = 1
