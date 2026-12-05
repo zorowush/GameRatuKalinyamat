@@ -1,11 +1,16 @@
 extends Node
-## Mengelola BGM & SFX dengan fallback nada sintetis (AudioStreamWAV)
-## dan dukungan aman kebijakan autoplay Web (HTML5).
+## Mengelola BGM (.ogg / .mp3 dengan loop & fade mulus) serta SFX (file audio atau
+## nada sintetis bernuansa pentatonik Jawa) dengan dukungan aman Web (HTML5).
 
 signal mute_changed(is_muted: bool)
 
+const TRACK_ALIASES := {
+	"bgm_level3": "bgm_cutscene",
+}
+
 var _bgm_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
+var _bgm_tween: Tween
 var _current_bgm_name: String = ""
 var _web_audio_unlocked: bool = false
 var _muted: bool = false
@@ -28,6 +33,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _bgm_tween != null and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+	_bgm_tween = null
 	if _bgm_player != null:
 		_bgm_player.stop()
 		_bgm_player.stream = null
@@ -43,6 +51,23 @@ func unlock_web_audio() -> void:
 		play_bgm(_current_bgm_name)
 
 
+func _resolve_bgm_stream(track_name: String) -> AudioStream:
+	var candidates: Array[String] = [track_name]
+	if TRACK_ALIASES.has(track_name):
+		candidates.append(str(TRACK_ALIASES[track_name]))
+	for cname in candidates:
+		for ext in ["ogg", "mp3"]:
+			var path := "res://Assets/Audio/BGM/%s.%s" % [cname, ext]
+			var stream := AssetLoader.load_audio_or_null(path)
+			if stream != null:
+				if stream is AudioStreamMP3:
+					(stream as AudioStreamMP3).loop = true
+				elif stream is AudioStreamOggVorbis:
+					(stream as AudioStreamOggVorbis).loop = true
+				return stream
+	return null
+
+
 func play_bgm(track_name: String) -> void:
 	_current_bgm_name = track_name
 	if _muted:
@@ -50,22 +75,45 @@ func play_bgm(track_name: String) -> void:
 	if OS.has_feature("web") and not _web_audio_unlocked:
 		return
 
-	var ogg_path := "res://Assets/Audio/BGM/%s.ogg" % track_name
-	var stream := AssetLoader.load_audio_or_null(ogg_path)
+	var stream := _resolve_bgm_stream(track_name)
 	if stream == null:
-		# Jika aset BGM dari Anggi belum diletakkan, biarkan hening tanpa error
 		return
 	if _bgm_player.stream == stream and _bgm_player.playing:
 		return
-	_bgm_player.stop()
-	_bgm_player.stream = stream
-	_apply_volumes()
-	if AudioServer.get_driver_name() != "Dummy":
+
+	var target_db := _get_target_bgm_db()
+	if AudioServer.get_driver_name() == "Dummy" or DisplayServer.get_name() == "headless":
+		_bgm_player.stop()
+		_bgm_player.stream = stream
+		_bgm_player.volume_db = target_db
+		return
+
+	if _bgm_tween != null and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+
+	if _bgm_player.playing:
+		_bgm_tween = create_tween()
+		_bgm_tween.tween_property(_bgm_player, "volume_db", -28.0, 0.30)
+		_bgm_tween.tween_callback(func():
+			if is_instance_valid(_bgm_player):
+				_bgm_player.stop()
+				_bgm_player.stream = stream
+				_bgm_player.volume_db = -24.0
+				_bgm_player.play()
+		)
+		_bgm_tween.tween_property(_bgm_player, "volume_db", target_db, 0.45)
+	else:
+		_bgm_player.stream = stream
+		_bgm_player.volume_db = -24.0
 		_bgm_player.play()
+		_bgm_tween = create_tween()
+		_bgm_tween.tween_property(_bgm_player, "volume_db", target_db, 0.45)
 
 
 func stop_bgm() -> void:
 	_current_bgm_name = ""
+	if _bgm_tween != null and _bgm_tween.is_valid():
+		_bgm_tween.kill()
 	if _bgm_player != null:
 		_bgm_player.stop()
 
@@ -99,6 +147,8 @@ func set_muted(muted: bool) -> void:
 	GameManager.player_settings["muted"] = _muted
 	GameManager.save_game()
 	if _muted:
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
 		_bgm_player.stop()
 	elif not _current_bgm_name.is_empty():
 		play_bgm(_current_bgm_name)
@@ -114,24 +164,29 @@ func is_muted() -> bool:
 	return _muted
 
 
+func _get_target_bgm_db() -> float:
+	var bgm_lin := clampf(float(GameManager.player_settings.get("bgm_volume", 0.58)), 0.01, 1.0)
+	return linear_to_db(bgm_lin)
+
+
 func _apply_volumes() -> void:
-	var bgm_lin := clampf(float(GameManager.player_settings.get("bgm_volume", 0.7)), 0.01, 1.0)
 	var sfx_lin := clampf(float(GameManager.player_settings.get("sfx_volume", 0.85)), 0.01, 1.0)
 	if _bgm_player != null:
-		_bgm_player.volume_db = linear_to_db(bgm_lin)
+		_bgm_player.volume_db = _get_target_bgm_db()
 	if _sfx_player != null:
 		_sfx_player.volume_db = linear_to_db(sfx_lin)
 
 
 func _build_fallback_sfx() -> void:
-	_synth_sfx["click"] = _make_tone_wav([520.0], 0.06, 0.25)
-	_synth_sfx["correct"] = _make_tone_wav([523.25, 659.25, 783.99], 0.11, 0.30)
-	_synth_sfx["wrong"] = _make_tone_wav([240.0, 190.0], 0.14, 0.28)
-	_synth_sfx["archive"] = _make_tone_wav([587.33, 880.0], 0.12, 0.28)
-	_synth_sfx["badge"] = _make_tone_wav([523.25, 659.25, 783.99, 1046.5], 0.13, 0.32)
+	# Interval pentatonik Jawa (Slendro hangat) dengan amplop percussive seperti bilah saron/kayu
+	_synth_sfx["click"] = _make_percussive_wav([528.0], 0.055, 0.22)
+	_synth_sfx["correct"] = _make_percussive_wav([440.0, 528.0, 660.0], 0.11, 0.28)
+	_synth_sfx["wrong"] = _make_percussive_wav([264.0, 220.0], 0.14, 0.25)
+	_synth_sfx["archive"] = _make_percussive_wav([528.0, 660.0, 880.0], 0.11, 0.26)
+	_synth_sfx["badge"] = _make_percussive_wav([440.0, 528.0, 660.0, 880.0, 1056.0], 0.12, 0.30)
 
 
-func _make_tone_wav(freqs: Array, note_duration: float, amplitude: float) -> AudioStreamWAV:
+func _make_percussive_wav(freqs: Array, note_duration: float, amplitude: float) -> AudioStreamWAV:
 	var sample_rate := 22050
 	var samples_per_note := int(sample_rate * note_duration)
 	var total_samples := samples_per_note * freqs.size()
@@ -144,8 +199,12 @@ func _make_tone_wav(freqs: Array, note_duration: float, amplitude: float) -> Aud
 		for i in range(samples_per_note):
 			var t := float(i) / float(sample_rate)
 			var progress := float(i) / float(maxi(1, samples_per_note))
-			var env := sin(progress * PI)
-			var sample_val := sin(TAU * freq * t) * amplitude * env
+			var attack := minf(1.0, progress * 14.0)
+			var decay := exp(-progress * 3.8)
+			var env := attack * decay
+			# Fundamental + overtone lembut agar terdengar seperti bilah logam/kayu bukan beep polos
+			var wave := sin(TAU * freq * t) * 0.78 + sin(TAU * freq * 2.0 * t) * 0.16 + sin(TAU * freq * 3.0 * t) * 0.06
+			var sample_val := wave * amplitude * env
 			var s16 := int(clampf(sample_val, -1.0, 1.0) * 32767.0)
 			bytes.encode_s16(idx * 2, s16)
 			idx += 1

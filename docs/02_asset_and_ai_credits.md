@@ -25,7 +25,8 @@ Dokumen ini mencatat seluruh sumber referensi sejarah, asal aset visual/audio/ko
 | Paket UI & Ilustrasi Main Menu / Splash / Opening Cutscene (26 PNG vektor flat di `Assets/UI/MainMenu/` + `bg_menu.png`: BG Demak Senja `1280×720`, Logo, Teratai, Keraton, Pendopo, Masjid Tajug, Kapal Jong, Perahu, Dermaga, Panji, Keris, Ukiran Sudut, Batik Kawung, Gelombang, Panel Kayu, Frame Emas, 4 Tombol, 4 Ikon) | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/UI/MainMenu/` & `docs/design_refs/`) |
 | Ikon Objek Arena (`icon_archive.png` `48×48`, `icon_challenge.png` `96×96`, `icon_gate.png` `96×96` dari tileset Anggi) | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/Objects/`) |
 | Placeholder Visual Cadangan (`portrait_sungging.png`, 3 Lencana `Assets/UI/badge_*.png`) | Dibangkitkan prosedural via `Scripts/Autoload/AssetLoader.gd` | Karya Tim (MIT) | Aktif sementara — menunggu serah terima dari Anggi |
-| BGM & SFX (`Assets/Audio/BGM/*.ogg`, `Assets/Audio/SFX/*.ogg`) | SFX prosedural cadangan (`AudioStreamWAV`) via `Scripts/Autoload/AudioManager.gd` | Karya Tim (MIT) | Aktif sementara — menunggu audio OGG final dari Anggi |
+| Musik Latar (BGM — 6 trek MP3 terintegrasi dengan loop & crossfade: `bgm_menu.mp3`, `bgm_level1.mp3`, `bgm_cutscene.mp3`, `bgm_penobatan.mp3`, `bgm_level2.mp3`, `bgm_ending.mp3`) | Tim Pengembang (folder `Assets/Audio/BGM/`) | Karya Tim / Aset Non-Komersial Tugas Kuliah | **Terintegrasi** (`Assets/Audio/BGM/`) |
+| Efek Suara (SFX — `Assets/Audio/SFX/*.ogg`) | SFX prosedural cadangan bertangga nada pentatonik Jawa (`AudioStreamWAV`) via `Scripts/Autoload/AudioManager.gd` | Karya Tim (MIT) | Aktif sementara — opsional ganti OGG dari Anggi |
 
 ---
 

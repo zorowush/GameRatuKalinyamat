@@ -1,7 +1,7 @@
 extends Node2D
 ## Titik interaktif di arena (NPC, Arsip Sejarah, Tantangan, Gerbang Akhir Level).
-## Dapat dipicu melalui klik langsung pada ikon maupun menekan tombol E saat pemain dekat.
-## Mendukung pixel-art spritesheet 4 arah (144x192 -> ambil frame idle depan 48x48) dan ikon PNG satuan.
+## Dilengkapi animasi mengapung lembut, cincin sorotan bernafas, efek hover mouse,
+## dan dukungan spritesheet 4 arah (144x192 -> idle depan 48x48) atau ikon PNG.
 
 signal interacted(spot_id: String)
 
@@ -17,6 +17,9 @@ var _title_label: Label
 var _prompt_label: Label
 var _status_label: Label
 var _click_btn: Button
+var _hovering: bool = false
+var _anim_time: float = 0.0
+var _phase_offset: float = 0.0
 
 
 func setup(p_id: String, p_title: String, p_kind: String, p_asset_path: String = "") -> void:
@@ -24,6 +27,7 @@ func setup(p_id: String, p_title: String, p_kind: String, p_asset_path: String =
 	display_title = p_title
 	spot_kind = p_kind
 	asset_path = p_asset_path
+	_phase_offset = float(absi(p_id.hash()) % 100) * 0.06
 	if is_inside_tree():
 		_refresh_visual()
 
@@ -31,6 +35,25 @@ func setup(p_id: String, p_title: String, p_kind: String, p_asset_path: String =
 func _ready() -> void:
 	_build_visual()
 	_refresh_visual()
+
+
+func _process(delta: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_anim_time += delta
+	var bob := 0.0
+	if spot_kind == "archive" or spot_kind == "challenge":
+		var amp := 2.0 if is_completed else 4.5
+		bob = sin(_anim_time * 2.6 + _phase_offset) * amp
+	elif spot_kind == "gate":
+		bob = sin(_anim_time * 1.8 + _phase_offset) * 2.0
+
+	if _icon_rect != null:
+		_icon_rect.position.y = -36.0 + bob
+		var target_scale := Vector2(1.10, 1.10) if (_hovering or is_player_near) else Vector2.ONE
+		_icon_rect.scale = _icon_rect.scale.lerp(target_scale, minf(1.0, delta * 12.0))
+	if is_player_near or not is_completed:
+		queue_redraw()
 
 
 func set_completed(completed: bool) -> void:
@@ -53,19 +76,28 @@ func trigger() -> void:
 
 
 func _draw() -> void:
-	# Bayangan halus di bawah objek/NPC + cincin sorotan saat pemain dekat
-	draw_circle(Vector2(0, 28), 22.0, Color(0.05, 0.03, 0.02, 0.36))
-	var ring_col := AssetLoader.COLOR_GOLD if is_player_near else Color(0.83, 0.64, 0.30, 0.45)
-	var radius := 40.0 if is_player_near else 34.0
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, ring_col, 3.0 if is_player_near else 1.5)
+	# Bayangan tanah + cincin interaksi bernafas halus
+	draw_circle(Vector2(0, 28), 22.0, Color(0.05, 0.03, 0.02, 0.38))
+	var pulse := 0.5 + 0.5 * sin(_anim_time * 3.0 + _phase_offset)
+	var active := is_player_near or _hovering
+	if active:
+		var glow_r := 38.0 + pulse * 5.0
+		draw_circle(Vector2.ZERO, glow_r, Color(0.92, 0.76, 0.38, 0.14))
+		draw_arc(Vector2.ZERO, glow_r, 0.0, TAU, 36, Color("#F6DF9F"), 2.8)
+	elif not is_completed:
+		var idle_col := Color(0.90, 0.72, 0.36, 0.35 + pulse * 0.32) if spot_kind != "npc" else Color(0.83, 0.64, 0.30, 0.42)
+		draw_arc(Vector2.ZERO, 33.0 + pulse * 2.5, 0.0, TAU, 32, idle_col, 1.8)
+	else:
+		draw_arc(Vector2.ZERO, 31.0, 0.0, TAU, 28, Color(0.35, 0.76, 0.52, 0.42), 1.4)
 
 
 func _build_visual() -> void:
 	_icon_rect = TextureRect.new()
-	_icon_rect.position = Vector2(-36, -36)
-	_icon_rect.size = Vector2(72, 72)
 	_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icon_rect.position = Vector2(-36, -36)
+	_icon_rect.size = Vector2(72, 72)
+	_icon_rect.pivot_offset = Vector2(36, 36)
 	_icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_icon_rect)
@@ -73,24 +105,26 @@ func _build_visual() -> void:
 	_title_label = Label.new()
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_label.position = Vector2(-95, 36)
-	_title_label.size = Vector2(190, 38)
+	_title_label.size = Vector2(190, 40)
 	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_title_label.add_theme_font_size_override("font_size", 13)
-	_title_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM)
-	_title_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_title_label.add_theme_constant_override("outline_size", 3)
+	_title_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_title_label.add_theme_font_size_override("font_size", 12)
+	_title_label.add_theme_color_override("font_color", Color("#F8EFE0"))
+	_title_label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02, 0.95))
+	_title_label.add_theme_constant_override("outline_size", 4)
 	_title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_title_label)
 
 	_prompt_label = Label.new()
 	_prompt_label.text = "[E / Klik]"
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.position = Vector2(-55, -58)
-	_prompt_label.size = Vector2(110, 22)
-	_prompt_label.add_theme_font_size_override("font_size", 13)
-	_prompt_label.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
-	_prompt_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_prompt_label.add_theme_constant_override("outline_size", 3)
+	_prompt_label.position = Vector2(-58, -60)
+	_prompt_label.size = Vector2(116, 24)
+	_prompt_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_prompt_label.add_theme_font_size_override("font_size", 12)
+	_prompt_label.add_theme_color_override("font_color", Color("#F9DF8C"))
+	_prompt_label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02, 0.95))
+	_prompt_label.add_theme_constant_override("outline_size", 4)
 	_prompt_label.visible = false
 	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_prompt_label)
@@ -100,21 +134,29 @@ func _build_visual() -> void:
 	_status_label.position = Vector2(22, -40)
 	_status_label.size = Vector2(26, 26)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	_status_label.add_theme_font_size_override("font_size", 18)
-	_status_label.add_theme_color_override("font_color", Color("#56E38B"))
+	_status_label.add_theme_color_override("font_color", Color("#5BE391"))
 	_status_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_status_label.add_theme_constant_override("outline_size", 3)
 	_status_label.visible = false
 	_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_status_label)
 
-	# Tombol transparan di atas ikon agar klik/tap 100% responsif di Desktop & Web
 	_click_btn = Button.new()
 	_click_btn.position = Vector2(-42, -42)
 	_click_btn.size = Vector2(84, 84)
 	_click_btn.flat = true
 	_click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_click_btn.focus_mode = Control.FOCUS_NONE
+	_click_btn.mouse_entered.connect(func():
+		_hovering = true
+		queue_redraw()
+	)
+	_click_btn.mouse_exited.connect(func():
+		_hovering = false
+		queue_redraw()
+	)
 	_click_btn.pressed.connect(trigger)
 	add_child(_click_btn)
 
@@ -141,7 +183,6 @@ func _refresh_visual() -> void:
 	var tex := AssetLoader.load_texture_or_placeholder(
 		asset_path, Vector2i(72, 72), bg_col, AssetLoader.COLOR_GOLD, motif
 	)
-	# Jika tekstur adalah walk spritesheet 144x192 (3x4 frame 48x48), tampilkan frame idle depan (kolom 1, baris 0)
 	if tex != null and tex.get_width() == 144 and tex.get_height() == 192:
 		var atlas := AtlasTexture.new()
 		atlas.atlas = tex

@@ -26,6 +26,14 @@ var archives_data: Dictionary = {}
 var _challenge_layer: CanvasLayer
 var _active_challenge: Node = null
 var _complete_overlay: Control = null
+var _ambient_motes: Array[Dictionary] = []
+var _ambient_overlay: Node2D = null
+var _ambient_time: float = 0.0
+
+
+func _exit_tree() -> void:
+	if GameManager.score_changed.is_connected(_on_arena_score_changed):
+		GameManager.score_changed.disconnect(_on_arena_score_changed)
 
 
 func init_arena(
@@ -70,7 +78,77 @@ func init_arena(
 	_challenge_layer.layer = 45
 	add_child(_challenge_layer)
 
+	if not GameManager.score_changed.is_connected(_on_arena_score_changed):
+		GameManager.score_changed.connect(_on_arena_score_changed)
+	_init_ambient_motes()
+
 	queue_redraw()
+
+
+func _init_ambient_motes() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_ambient_motes.clear()
+	for i in range(28):
+		var seed_v := float((i * 73 + level_number * 31) % 997) / 997.0
+		var seed_y := float((i * 151 + level_number * 19) % 991) / 991.0
+		_ambient_motes.append({
+			"x": seed_v * world_width,
+			"y": 90.0 + seed_y * 560.0,
+			"vx": 12.0 + fmod(seed_v * 37.0, 18.0),
+			"vy": -6.0 + fmod(seed_y * 23.0, 12.0),
+			"r": 1.6 + fmod(seed_v * 11.0, 2.4),
+			"phase": seed_v * TAU,
+		})
+	_ambient_overlay = Node2D.new()
+	_ambient_overlay.name = "AmbientMotes"
+	_ambient_overlay.z_index = 8
+	_ambient_overlay.draw.connect(_draw_ambient_motes)
+	add_child(_ambient_overlay)
+
+
+func _draw_ambient_motes() -> void:
+	if _ambient_overlay == null:
+		return
+	var base_col := Color(0.98, 0.90, 0.65)
+	if level_number == 2:
+		base_col = Color(0.85, 0.96, 0.98)
+	elif level_number == 3:
+		base_col = Color(0.98, 0.78, 0.45)
+	for m in _ambient_motes:
+		var a := 0.18 + 0.28 * (0.5 + 0.5 * sin(_ambient_time * 1.9 + float(m["phase"])))
+		_ambient_overlay.draw_circle(Vector2(float(m["x"]), float(m["y"])), float(m["r"]), Color(base_col.r, base_col.g, base_col.b, a))
+
+
+func _on_arena_score_changed(_new_score: int, delta: int, _reason: String) -> void:
+	if delta <= 0 or player == null or DisplayServer.get_name() == "headless":
+		return
+	spawn_floating_text("+%d Poin!" % delta, player.global_position + Vector2(0, -68), Color("#F9DF8C"))
+
+
+func spawn_floating_text(text_str: String, world_pos: Vector2, col: Color = AssetLoader.COLOR_GOLD) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var lbl := Label.new()
+	lbl.text = text_str
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.position = world_pos - Vector2(70, 14)
+	lbl.size = Vector2(140, 28)
+	lbl.z_index = 20
+	lbl.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02, 0.95))
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(lbl)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(lbl, "position:y", lbl.position.y - 46.0, 1.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "modulate:a", 0.0, 1.05).set_delay(0.30)
+	tw.chain().tween_callback(func():
+		if is_instance_valid(lbl):
+			lbl.queue_free()
+	)
 
 
 func is_interaction_locked() -> bool:
@@ -82,7 +160,14 @@ func is_interaction_locked() -> bool:
 	)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _ambient_overlay != null and not _ambient_motes.is_empty():
+		_ambient_time += delta
+		for m in _ambient_motes:
+			m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * delta, world_width)
+			m["y"] = 90.0 + fposmod(float(m["y"]) - 90.0 + float(m["vy"]) * delta, 560.0)
+		_ambient_overlay.queue_redraw()
+
 	if player == null:
 		return
 	var locked: bool = is_interaction_locked()
@@ -189,8 +274,8 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 	_complete_overlay.add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(640, 380)
-	card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_PANEL_DARK, AssetLoader.COLOR_GOLD, 16, 3, 26))
+	card.custom_minimum_size = Vector2(660, 390)
+	card.add_theme_stylebox_override("panel", AssetLoader.create_heritage_panel_style(28, 8))
 	center.add_child(card)
 
 	var vbox := VBoxContainer.new()
@@ -201,15 +286,17 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 	var h := Label.new()
 	h.text = heading
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_theme_font_size_override("font_size", 26)
-	h.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	h.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	h.add_theme_font_size_override("font_size", 24)
+	h.add_theme_color_override("font_color", Color("#F5DFAA"))
 	vbox.add_child(h)
 
 	if not badge_name.is_empty():
 		var b := Label.new()
 		b.text = "★ Lencana Kehormatan: %s ★" % badge_name
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_font_size_override("font_size", 19)
+		b.add_theme_font_override("font", AssetLoader.get_font_display(false))
+		b.add_theme_font_size_override("font_size", 17)
 		b.add_theme_color_override("font_color", Color("#F9D877"))
 		vbox.add_child(b)
 
@@ -217,11 +304,13 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 	body.text = summary_text
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
+	body.add_theme_font_size_override("font_size", 16)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_child(body)
 
 	var score_info := Label.new()
-	score_info.text = "Total Skor Saat Ini: %d Poin  •  Arsip Terkumpul: %d" % [GameManager.total_score, GameManager.get_archive_count()]
+	score_info.text = "Total Skor Saat Ini: %d Poin  •  Arsip Terkumpul: %d / 9" % [GameManager.total_score, GameManager.get_archive_count()]
 	score_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	score_info.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
 	vbox.add_child(score_info)
@@ -233,7 +322,8 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 
 	var menu_btn := Button.new()
 	menu_btn.text = "Menu Utama"
-	menu_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD))
+	menu_btn.custom_minimum_size = Vector2(150, 44)
+	menu_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD_MUTED))
 	menu_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		SceneManager.change_scene(SceneManager.SCENE_MAIN_MENU)
@@ -242,7 +332,9 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 
 	var next_btn := Button.new()
 	next_btn.text = next_btn_text
-	next_btn.custom_minimum_size = Vector2(220, 44)
+	next_btn.custom_minimum_size = Vector2(230, 44)
+	next_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
+	next_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	next_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		SceneManager.change_scene(next_scene)

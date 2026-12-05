@@ -111,6 +111,7 @@ func _try_complete_level3() -> void:
 		AudioManager.play_sfx("wrong")
 		hud.show_toast("Selesaikan Tantangan 3A (Ekspedisi) & 3B (Warisan & Evaluasi) dahulu!", AssetLoader.COLOR_TERRACOTTA)
 		return
+	AudioManager.play_bgm("bgm_ending")
 	DialogueManager.start_dialogue_from_file(DIALOGUES_PATH, "epilog_mantingan")
 
 

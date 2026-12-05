@@ -29,7 +29,7 @@ var _next_btn: Button
 
 func _ready() -> void:
 	theme = AssetLoader.build_theme()
-	AudioManager.play_bgm("bgm_menu")
+	AudioManager.play_bgm("bgm_cutscene")
 	_load_slides()
 	_build_ui()
 	_show_slide(0)

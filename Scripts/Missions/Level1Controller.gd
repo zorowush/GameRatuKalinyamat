@@ -85,6 +85,7 @@ func _on_spot_interacted(spot_id: String) -> void:
 				mark_spot_completed("challenge_chronology")
 			)
 		"challenge_tapa":
+			AudioManager.play_bgm("bgm_cutscene")
 			DialogueManager.start_dialogue_from_file(DIALOGUES_PATH, "danaraja_briefing")
 		"gate_penobatan":
 			_try_complete_level1()
@@ -99,6 +100,7 @@ func _on_dialogue_finished(dialogue_id: String, _flags: Array) -> void:
 			open_challenge_scene(TAPA_SCENE, func():
 				MissionManager.complete_step("l1_challenge_tapa", false)
 				mark_spot_completed("challenge_tapa")
+				AudioManager.play_bgm("bgm_level1")
 			)
 		"penobatan_1549":
 			MissionManager.complete_step("l1_complete", true)
@@ -119,6 +121,7 @@ func _try_complete_level1() -> void:
 		AudioManager.play_sfx("wrong")
 		hud.show_toast("Selesaikan Tantangan 1A & 1B terlebih dahulu sebelum penobatan!", AssetLoader.COLOR_TERRACOTTA)
 		return
+	AudioManager.play_bgm("bgm_penobatan")
 	DialogueManager.start_dialogue_from_file(DIALOGUES_PATH, "penobatan_1549")
 
 

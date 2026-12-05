@@ -1,11 +1,16 @@
 extends Control
-## Tantangan 3B: Galeri Warisan (Masjid Mantingan 1559, Seni Ukir, Benteng Kalinyamat)
-## dilanjutkan Evaluasi Akhir 10 Soal untuk meraih Lencana De Kranige Dame (>= 70%).
+## Tantangan 3B: Galeri Warisan Museum (Masjid Mantingan 1559, Seni Ukir, Benteng Kalinyamat)
+## dilanjutkan Evaluasi Akhir 10 Soal di atas lembaran manuskrip lontar (Lencana >= 70%).
 
 signal challenge_completed(success: bool)
 signal challenge_closed()
 
 const DATA_PATH := "res://Data/Historical_Data/level3_heritage_quiz.json"
+const HERITAGE_ICONS := [
+	"res://Assets/UI/MainMenu/bangunan_masjid_tajug.png",
+	"res://Assets/UI/MainMenu/ukiran_sudut_jawa.png",
+	"res://Assets/UI/MainMenu/bendera_panji_teratai.png",
+]
 
 var _data: Dictionary = {}
 var _questions: Array = []
@@ -49,7 +54,7 @@ func _show_question() -> void:
 
 	_answered_current = false
 	var q: Dictionary = _questions[_q_idx]
-	_q_progress_label.text = "Soal Evaluasi %d / %d   •   Benar: %d" % [_q_idx + 1, _questions.size(), _correct_count]
+	_q_progress_label.text = "SOAL EVALUASI %d / %d   •   BENAR: %d" % [_q_idx + 1, _questions.size(), _correct_count]
 	_q_text_label.text = str(q.get("question", ""))
 
 	var tag := str(q.get("source_tag", "FAKTA")).to_upper()
@@ -67,11 +72,16 @@ func _show_question() -> void:
 		btn.text = "%s. %s" % [char(65 + i), str(options[i])]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD))
+		btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+		btn.add_theme_font_size_override("font_size", 14)
+		btn.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
+		btn.add_theme_color_override("font_hover_color", Color("#F8F1E3"))
+		btn.add_theme_stylebox_override("normal", AssetLoader.create_parchment_card_style(11, AssetLoader.COLOR_GOLD_DARK))
+		btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
 		btn.pressed.connect(_on_answer_pressed.bind(i))
 		_q_options_box.add_child(btn)
 
-	_q_feedback_label.text = "[color=#E2D0B1]Pilih jawaban A, B, C, atau D yang paling tepat.[/color]"
+	_q_feedback_label.text = "[color=#614937][i]Pilih jawaban A, B, C, atau D yang paling tepat berdasarkan arsip & pengalaman bermain.[/i][/color]"
 	_q_next_btn.visible = false
 
 
@@ -93,19 +103,23 @@ func _on_answer_pressed(opt_idx: int) -> void:
 			b.disabled = true
 			if i == correct_idx:
 				b.add_theme_stylebox_override("disabled", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))
+				b.add_theme_color_override("font_disabled_color", Color("#F8F1E3"))
 			elif i == opt_idx:
 				b.add_theme_stylebox_override("disabled", AssetLoader.create_button_style(AssetLoader.COLOR_ERROR, AssetLoader.COLOR_CREAM))
+				b.add_theme_color_override("font_disabled_color", Color("#F8F1E3"))
+			else:
+				b.add_theme_color_override("font_disabled_color", AssetLoader.COLOR_INK_MUTED)
 
 	if opt_idx == correct_idx:
 		_correct_count += 1
 		var gained := GameManager.add_challenge_score(step_id, true)
 		AudioManager.play_sfx("correct")
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
-		_q_feedback_label.text = "[color=#56E38B][b]✓ BENAR (%s)![/b][/color] %s [color=#E2D0B1](Sumber: %s)[/color]" % [pts_note, explanation, reference]
+		_q_feedback_label.text = "[color=#1B6A42][b]✓ BENAR (%s)![/b][/color] %s [color=#614937][i](Sumber: %s)[/i][/color]" % [pts_note, explanation, reference]
 	else:
 		GameManager.add_challenge_score(step_id, false)
 		AudioManager.play_sfx("wrong")
-		_q_feedback_label.text = "[color=#FF867A][b]✕ Belum Tepat (0 Poin).[/b][/color] %s [color=#E2D0B1](Sumber: %s)[/color]" % [explanation, reference]
+		_q_feedback_label.text = "[color=#9E2F24][b]✕ Belum Tepat (0 Poin).[/b][/color] %s [color=#614937][i](Sumber: %s)[/i][/color]" % [explanation, reference]
 
 	_q_next_btn.visible = true
 	_q_next_btn.text = "Lihat Hasil Evaluasi ▶" if _q_idx == _questions.size() - 1 else "Soal Berikutnya ▶"
@@ -128,18 +142,18 @@ func _finish_quiz() -> void:
 
 	_q_tag_panel.visible = false
 	_q_progress_label.text = "HASIL EVALUASI AKHIR SEJARAH"
-	_q_text_label.text = "Skor Kuis Anda: %d / %d (%.0f%%)" % [_correct_count, _questions.size(), pct]
+	_q_text_label.text = "Skor Evaluasi Anda: %d / %d (%.0f%%)" % [_correct_count, _questions.size(), pct]
 
 	if passed:
 		AudioManager.play_sfx("badge")
 		_q_feedback_label.text = (
-			"[color=#56E38B][b]★ SELAMAT! Anda Lulus Evaluasi (≥ 70%) dan meraih Lencana 'De Kranige Dame'![/b][/color]\n"
+			"[color=#1B6A42][b]★ SELAMAT! Anda Lulus Evaluasi (≥ 70%) dan meraih Lencana 'De Kranige Dame'![/b][/color]\n"
 			+ "Anda telah memahami kisah, strategi, dan warisan Ratu Kalinyamat secara kritis dan objektif."
 		)
 	else:
 		_q_feedback_label.text = (
-			"[color=#F9D877][b]Evaluasi selesai dengan skor %.0f%%.[/b][/color] " % pct
-			+ "Untuk meraih Lencana [b]De Kranige Dame[/b] diperlukan skor minimal 70%. Anda dapat langsung melanjutkan ke Epilog atau mengulang kuis!"
+			"[color=#8C5B12][b]Evaluasi selesai dengan skor %.0f%%.[/b][/color] " % pct
+			+ "Untuk meraih Lencana [b]De Kranige Dame[/b] diperlukan skor minimal 70%. Anda dapat langsung melanjutkan ke Epilog atau mengulang evaluasi!"
 		)
 
 	var btn_row := HBoxContainer.new()
@@ -148,7 +162,7 @@ func _finish_quiz() -> void:
 
 	var retry_btn := Button.new()
 	retry_btn.text = "Ulangi Evaluasi 10 Soal ↻"
-	retry_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+	retry_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
 	retry_btn.pressed.connect(_start_quiz)
 	btn_row.add_child(retry_btn)
 
@@ -168,45 +182,53 @@ func _build_ui() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.05, 0.03, 0.02, 0.84)
+	dim.color = Color(0.05, 0.07, 0.06, 0.82)
 	add_child(dim)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 60)
-	margin.add_theme_constant_override("margin_right", 60)
+	margin.add_theme_constant_override("margin_left", 56)
+	margin.add_theme_constant_override("margin_right", 56)
 	margin.add_theme_constant_override("margin_top", 24)
 	margin.add_theme_constant_override("margin_bottom", 24)
 	add_child(margin)
 
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_PANEL_DARK, AssetLoader.COLOR_GOLD, 14, 3, 20))
-	margin.add_child(panel)
+	var desk := PanelContainer.new()
+	desk.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 6, 2, 10))
+	margin.add_child(desk)
+
+	var sheet := PanelContainer.new()
+	sheet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sheet.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sheet.add_theme_stylebox_override("panel", AssetLoader.create_parchment_style(20, 3))
+	desk.add_child(sheet)
 
 	var root_v := VBoxContainer.new()
 	root_v.add_theme_constant_override("separation", 10)
-	panel.add_child(root_v)
+	sheet.add_child(root_v)
 
 	var header := HBoxContainer.new()
 	root_v.add_child(header)
 
 	var title := Label.new()
 	title.text = "Tantangan 3B: Galeri Warisan & Evaluasi Akhir (10 Soal)"
-	title.add_theme_font_size_override("font_size", 21)
-	title.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	title.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 
 	var close_btn := Button.new()
 	close_btn.text = "Tutup ✕"
-	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD))
+	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
+	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		challenge_closed.emit()
 	)
 	header.add_child(close_btn)
 
-	# === FASE 1: GALERI WARISAN ===
+	# === FASE 1: GALERI WARISAN (PLAKAT MUSEUM) ===
 	_gallery_panel = VBoxContainer.new()
 	_gallery_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_gallery_panel.add_theme_constant_override("separation", 12)
@@ -215,6 +237,9 @@ func _build_ui() -> void:
 	var g_sub := Label.new()
 	g_sub.text = "Tinjau 3 peninggalan bersejarah Ratu Kalinyamat di Jepara sebelum mengerjakan Evaluasi Akhir 10 Soal:"
 	g_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g_sub.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
+	g_sub.add_theme_font_size_override("font_size", 14)
+	g_sub.add_theme_color_override("font_color", AssetLoader.COLOR_INK_MUTED)
 	_gallery_panel.add_child(g_sub)
 
 	var g_row := HBoxContainer.new()
@@ -223,53 +248,76 @@ func _build_ui() -> void:
 	_gallery_panel.add_child(g_row)
 
 	var items: Array = _data.get("heritage_items", [])
-	for item in items:
+	for idx in range(items.size()):
+		var item: Variant = items[idx]
 		if item is Dictionary:
+			var tag := str(item.get("source_tag", "FAKTA")).to_upper()
 			var card := PanelContainer.new()
 			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD, 10, 2, 16))
+			card.add_theme_stylebox_override("panel", AssetLoader.create_parchment_card_style(14, AssetLoader.get_tag_color(tag)))
 			g_row.add_child(card)
 
 			var cv := VBoxContainer.new()
 			cv.add_theme_constant_override("separation", 8)
 			card.add_child(cv)
 
-			var tag := str(item.get("source_tag", "FAKTA")).to_upper()
+			# Ilustrasi artefak di bagian atas plakat museum
+			var art_box := PanelContainer.new()
+			art_box.custom_minimum_size = Vector2(0, 108)
+			art_box.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD_MUTED, 4, 1, 8))
+			cv.add_child(art_box)
+
+			var art_tr := TextureRect.new()
+			art_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			art_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			art_tr.custom_minimum_size = Vector2(92, 92)
+			var icon_path: String = HERITAGE_ICONS[idx % HERITAGE_ICONS.size()]
+			art_tr.texture = AssetLoader.load_texture_or_placeholder(icon_path, Vector2i(96, 96), AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD, "gate")
+			art_box.add_child(art_tr)
+
 			var tb := PanelContainer.new()
 			tb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			tb.add_theme_stylebox_override("panel", AssetLoader.create_badge_style(tag))
 			cv.add_child(tb)
 			var tl := Label.new()
 			tl.text = tag
-			tl.add_theme_font_size_override("font_size", 11)
+			tl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+			tl.add_theme_font_size_override("font_size", 10)
+			tl.add_theme_color_override("font_color", Color("#F8F1E3"))
 			tb.add_child(tl)
 
 			var it := Label.new()
 			it.text = str(item.get("title", ""))
 			it.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			it.add_theme_font_size_override("font_size", 17)
-			it.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+			it.add_theme_font_override("font", AssetLoader.get_font_display(true))
+			it.add_theme_font_size_override("font_size", 15)
+			it.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 			cv.add_child(it)
 
 			var idesc := Label.new()
 			idesc.text = str(item.get("description", ""))
 			idesc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			idesc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			idesc.add_theme_font_size_override("font_size", 14)
+			idesc.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
+			idesc.add_theme_font_size_override("font_size", 13)
+			idesc.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 			cv.add_child(idesc)
 
 			var iref := Label.new()
 			iref.text = "Sumber: " + str(item.get("reference", ""))
 			iref.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			iref.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
 			iref.add_theme_font_size_override("font_size", 11)
-			iref.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
+			iref.add_theme_color_override("font_color", AssetLoader.COLOR_INK_MUTED)
 			cv.add_child(iref)
 
 	var start_quiz_btn := Button.new()
 	start_quiz_btn.text = "Mulai Evaluasi Akhir (10 Soal) ▶"
-	start_quiz_btn.custom_minimum_size = Vector2(300, 46)
+	start_quiz_btn.custom_minimum_size = Vector2(300, 44)
 	start_quiz_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	start_quiz_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
+	start_quiz_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	start_quiz_btn.pressed.connect(_start_quiz)
 	_gallery_panel.add_child(start_quiz_btn)
 
@@ -281,7 +329,7 @@ func _build_ui() -> void:
 	root_v.add_child(_quiz_panel)
 
 	var qcard := PanelContainer.new()
-	qcard.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_SEA_TEAL, 10, 2, 16))
+	qcard.add_theme_stylebox_override("panel", AssetLoader.create_parchment_card_style(16, AssetLoader.COLOR_SEA_TEAL))
 	_quiz_panel.add_child(qcard)
 
 	var qv := VBoxContainer.new()
@@ -292,21 +340,25 @@ func _build_ui() -> void:
 	qv.add_child(qh)
 
 	_q_progress_label = Label.new()
-	_q_progress_label.add_theme_font_size_override("font_size", 15)
-	_q_progress_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
+	_q_progress_label.add_theme_font_override("font", AssetLoader.get_font_display(false))
+	_q_progress_label.add_theme_font_size_override("font_size", 12)
+	_q_progress_label.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD_DARK)
 	_q_progress_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	qh.add_child(_q_progress_label)
 
 	_q_tag_panel = PanelContainer.new()
 	qh.add_child(_q_tag_panel)
 	_q_tag_label = Label.new()
-	_q_tag_label.add_theme_font_size_override("font_size", 12)
+	_q_tag_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_q_tag_label.add_theme_font_size_override("font_size", 11)
+	_q_tag_label.add_theme_color_override("font_color", Color("#F8F1E3"))
 	_q_tag_panel.add_child(_q_tag_label)
 
 	_q_text_label = Label.new()
 	_q_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_q_text_label.add_theme_font_size_override("font_size", 19)
-	_q_text_label.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	_q_text_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	_q_text_label.add_theme_font_size_override("font_size", 18)
+	_q_text_label.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 	qv.add_child(_q_text_label)
 
 	_q_options_box = VBoxContainer.new()
@@ -316,8 +368,9 @@ func _build_ui() -> void:
 
 	_q_feedback_label = RichTextLabel.new()
 	_q_feedback_label.bbcode_enabled = true
-	_q_feedback_label.custom_minimum_size = Vector2(0, 74)
+	_q_feedback_label.custom_minimum_size = Vector2(0, 68)
 	_q_feedback_label.add_theme_font_size_override("normal_font_size", 14)
+	_q_feedback_label.add_theme_color_override("default_color", AssetLoader.COLOR_INK)
 	_quiz_panel.add_child(_q_feedback_label)
 
 	var qf := HBoxContainer.new()
@@ -326,7 +379,7 @@ func _build_ui() -> void:
 
 	_q_next_btn = Button.new()
 	_q_next_btn.text = "Soal Berikutnya ▶"
-	_q_next_btn.custom_minimum_size = Vector2(230, 42)
+	_q_next_btn.custom_minimum_size = Vector2(230, 40)
 	_q_next_btn.visible = false
 	_q_next_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))
 	_q_next_btn.pressed.connect(_on_next_question)

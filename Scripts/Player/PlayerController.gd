@@ -10,6 +10,7 @@ signal interact_requested(player_pos: Vector2)
 var movement_locked: bool = false
 var _click_target: Vector2 = Vector2.ZERO
 var _has_click_target: bool = false
+var _click_ripple_time: float = 0.0
 var _sprite: Sprite2D
 var _anim_sprite: AnimatedSprite2D
 var _camera: Camera2D
@@ -53,6 +54,7 @@ func set_move_target(world_pos: Vector2) -> void:
 		clampf(world_pos.y, arena_bounds.position.y, arena_bounds.end.y)
 	)
 	_has_click_target = true
+	_click_ripple_time = 0.0
 
 
 func clear_move_target() -> void:
@@ -67,7 +69,9 @@ func set_character_label(text: String) -> void:
 		lbl.text = text
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _has_click_target:
+		_click_ripple_time += delta * 2.6
 	if movement_locked:
 		velocity = Vector2.ZERO
 		_has_click_target = false
@@ -121,10 +125,15 @@ func _update_animation() -> void:
 func _draw() -> void:
 	# Bayangan kaki karakter
 	draw_circle(Vector2(0, 30), 20.0, Color(0.05, 0.03, 0.02, 0.42))
-	# Penanda klik tujuan jika sedang berjalan menuju titik klik
+	# Penanda ripple tujuan klik yang berdenyut lembut di tanah
 	if _has_click_target and not movement_locked:
 		var local_target := _click_target - global_position
-		draw_arc(local_target, 12.0, 0.0, TAU, 24, AssetLoader.COLOR_GOLD, 2.5)
+		var phase := fmod(_click_ripple_time, 1.0)
+		var outer_r := 8.0 + phase * 18.0
+		var outer_a := (1.0 - phase) * 0.85
+		draw_arc(local_target, outer_r, 0.0, TAU, 28, Color(0.95, 0.80, 0.45, outer_a), 2.2)
+		draw_arc(local_target, 7.0, 0.0, TAU, 20, AssetLoader.COLOR_GOLD, 2.0)
+		draw_circle(local_target, 3.0, Color(0.96, 0.88, 0.65, 0.9))
 
 
 func _build_visual() -> void:

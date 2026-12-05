@@ -70,10 +70,12 @@ Sistem `AssetLoader` di Godot otomatis memeriksa keberadaan file di `Assets/`. S
 | `Assets/UI/badge_penyelidik.png` | Lencana Penyelidik Sejarah | `128x128` PNG transparan | **Belum** *(masih placeholder)* |
 | `Assets/UI/badge_ratu_bandar.png` | Lencana Ratu Bandar | `128x128` PNG transparan | **Belum** *(masih placeholder)* |
 | `Assets/UI/badge_kranige_dame.png` | Lencana De Kranige Dame | `128x128` PNG transparan | **Belum** *(masih placeholder)* |
-| `Assets/Audio/BGM/bgm_menu.ogg` | Musik Latar Menu (Gamelan lembut) | OGG Vorbis, 96–128 kbps, loop (< 1.5 MB) | **Belum** |
-| `Assets/Audio/BGM/bgm_level1.ogg` | Musik Latar Level 1 | OGG Vorbis, 96–128 kbps, loop (< 1.5 MB) | **Belum** |
-| `Assets/Audio/BGM/bgm_level2.ogg` | Musik Latar Level 2 | OGG Vorbis, 96–128 kbps, loop (< 1.5 MB) | **Belum** |
-| `Assets/Audio/BGM/bgm_level3.ogg` | Musik Latar Level 3 | OGG Vorbis, 96–128 kbps, loop (< 1.5 MB) | **Belum** |
+| `Assets/Audio/BGM/bgm_menu.mp3` | Musik Latar Splash & Menu Utama | MP3 loop (terintegrasi via `AudioManager`) | **Sudah Masuk** |
+| `Assets/Audio/BGM/bgm_level1.mp3` | Musik Latar Eksplorasi Keraton (Level 1) | MP3 loop (terintegrasi via `AudioManager`) | **Sudah Masuk** |
+| `Assets/Audio/BGM/bgm_cutscene.mp3` | Musik Cutscene Konflik Demak & Dewan Perang Level 3 | MP3 loop (terintegrasi via `AudioManager`) | **Sudah Masuk** |
+| `Assets/Audio/BGM/bgm_penobatan.mp3` | Musik Penobatan 1549 & Kejayaan Level 2 | MP3 loop (terintegrasi via `AudioManager`) | **Sudah Masuk** |
+| `Assets/Audio/BGM/bgm_level2.mp3` | Musik Pelabuhan & Pertemuan Utusan (Level 2) | MP3 loop (terintegrasi via `AudioManager`) | **Sudah Masuk** |
+| `Assets/Audio/BGM/bgm_ending.mp3` | Musik Epilog Mantingan & Ending | MP3 loop (terintegrasi via `AudioManager`) | **Sudah Masuk** |
 | `Assets/Audio/SFX/sfx_click.ogg` | Suara Klik Tombol | OGG / WAV pendek (< 0.3 dtk, < 50 KB) | **Belum** *(cadangan sintesis aktif)* |
 | `Assets/Audio/SFX/sfx_correct.ogg` | Suara Jawaban Benar | OGG / WAV (< 1 dtk, < 80 KB) | **Belum** *(cadangan sintesis aktif)* |
 | `Assets/Audio/SFX/sfx_wrong.ogg` | Suara Jawaban Salah | OGG / WAV (< 1 dtk, < 80 KB) | **Belum** *(cadangan sintesis aktif)* |

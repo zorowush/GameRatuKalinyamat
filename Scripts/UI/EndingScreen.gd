@@ -7,7 +7,7 @@ const REF_PATH := "res://Data/Historical_Data/references.json"
 
 func _ready() -> void:
 	theme = AssetLoader.build_theme()
-	AudioManager.play_bgm("bgm_menu")
+	AudioManager.play_bgm("bgm_ending")
 	_build_ui()
 
 
