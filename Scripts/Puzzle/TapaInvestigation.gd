@@ -176,10 +176,7 @@ func _build_ui() -> void:
 			cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			cb.add_theme_font_override("font", AssetLoader.get_font_display(true))
-			cb.add_theme_font_size_override("font_size", 13)
-			cb.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
-			cb.add_theme_color_override("font_hover_color", AssetLoader.COLOR_TERRACOTTA)
-			cb.add_theme_color_override("font_pressed_color", AssetLoader.COLOR_SEA_TEAL_DARK)
+			cb.add_theme_font_size_override("font_size", 15)
 			ch.add_child(cb)
 			_evidence_checks[cid] = cb
 

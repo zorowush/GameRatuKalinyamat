@@ -151,15 +151,15 @@ func _show_reflection_phase() -> void:
 	for f in factors:
 		if f is Dictionary:
 			var fid := str(f.get("id", ""))
+			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel", AssetLoader.create_parchment_card_style(9, AssetLoader.COLOR_GOLD_DARK))
+			_options_box.add_child(card)
 			var cb := CheckBox.new()
 			cb.text = str(f.get("text", ""))
 			cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			cb.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
-			cb.add_theme_font_size_override("font_size", 14)
-			cb.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
-			cb.add_theme_color_override("font_hover_color", AssetLoader.COLOR_TERRACOTTA)
-			cb.add_theme_color_override("font_pressed_color", AssetLoader.COLOR_SEA_TEAL_DARK)
-			_options_box.add_child(cb)
+			cb.add_theme_font_size_override("font_size", 15)
+			card.add_child(cb)
 			_reflection_checks[fid] = {"box": cb, "is_true": bool(f.get("is_true", false))}
 
 	_feedback_label.text = "[color=#614937][i]Centang semua faktor historis yang benar (hati-hati terhadap pernyataan keliru), lalu klik 'Periksa Refleksi'.[/i][/color]"

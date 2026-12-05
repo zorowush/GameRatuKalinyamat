@@ -20,12 +20,12 @@ const COLOR_SUCCESS := Color("#2E7D4F")
 const COLOR_ERROR := Color("#B83227")
 
 # Palet material historis autentik (Manuskrip Lontar & Kayu Jati Keraton)
-const COLOR_PARCHMENT := Color("#F4E8D1")
-const COLOR_PARCHMENT_CARD := Color("#EBDCBE")
+const COLOR_PARCHMENT := Color("#F6ECDA")
+const COLOR_PARCHMENT_CARD := Color("#EFE1C6")
 const COLOR_PARCHMENT_BORDER := Color("#9C7F52")
 const COLOR_PARCHMENT_RULE := Color("#C2A880")
-const COLOR_INK := Color("#2A1B12")
-const COLOR_INK_MUTED := Color("#614937")
+const COLOR_INK := Color("#1E120A")
+const COLOR_INK_MUTED := Color("#543D2C")
 const COLOR_JADE_DARK := Color("#16201A")
 const COLOR_JADE_SURFACE := Color("#1E2B23")
 const COLOR_WOOD_DARK := Color("#3D2518")
@@ -365,5 +365,107 @@ func build_theme() -> Theme:
 	theme.set_color("font_pressed_color", "Button", COLOR_GOLD)
 	theme.set_color("font_disabled_color", "Button", Color("#9C9082"))
 
+	# CheckBox tidak boleh mewarisi latar merah Button — gunakan gaya transparan agar kontras di perkamen
+	var cb_empty := StyleBoxEmpty.new()
+	cb_empty.content_margin_left = 4
+	cb_empty.content_margin_right = 6
+	cb_empty.content_margin_top = 4
+	cb_empty.content_margin_bottom = 4
+	var cb_hover := StyleBoxFlat.new()
+	cb_hover.bg_color = Color(0.55, 0.42, 0.22, 0.12)
+	cb_hover.set_corner_radius_all(4)
+	cb_hover.content_margin_left = 4
+	cb_hover.content_margin_right = 6
+	cb_hover.content_margin_top = 4
+	cb_hover.content_margin_bottom = 4
+	for st in ["normal", "pressed", "disabled", "focus"]:
+		theme.set_stylebox(st, "CheckBox", cb_empty)
+	theme.set_stylebox("hover", "CheckBox", cb_hover)
+	theme.set_stylebox("hover_pressed", "CheckBox", cb_hover)
+	theme.set_font("font", "CheckBox", ui_bold)
+	theme.set_color("font_color", "CheckBox", COLOR_INK)
+	theme.set_color("font_hover_color", "CheckBox", COLOR_TERRACOTTA_DARK)
+	theme.set_color("font_pressed_color", "CheckBox", COLOR_INK)
+	theme.set_color("font_hover_pressed_color", "CheckBox", COLOR_TERRACOTTA_DARK)
+	theme.set_color("font_focus_color", "CheckBox", COLOR_INK)
+	theme.set_color("font_disabled_color", "CheckBox", COLOR_INK_MUTED)
+
 	_cached_theme = theme
 	return theme
+
+
+func get_ui_icon(icon_name: String, col: Color = Color("#F9DF8C")) -> Texture2D:
+	var cache_key := "ui_icon_%s_%s" % [icon_name, col.to_html()]
+	if _texture_cache.has(cache_key):
+		return _texture_cache[cache_key]
+
+	var sz := 24
+	var img := Image.create_empty(sz, sz, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+
+	match icon_name:
+		"speaker_on":
+			# Badan speaker kiri + gelombang suara kanan
+			for y in range(9, 15):
+				for x in range(3, 8):
+					img.set_pixel(x, y, col)
+			for x in range(8, 13):
+				var half := 3 + (x - 8)
+				for y in range(12 - half, 12 + half):
+					img.set_pixel(x, clampi(y, 0, sz - 1), col)
+			for r in [4, 8]:
+				for deg in range(-52, 53, 6):
+					var rad := deg_to_rad(float(deg))
+					var px := int(roundf(13.0 + cos(rad) * float(r)))
+					var py := int(roundf(11.5 + sin(rad) * float(r)))
+					if px >= 0 and px < sz and py >= 0 and py < sz:
+						img.set_pixel(px, py, col)
+						if px + 1 < sz:
+							img.set_pixel(px + 1, py, col)
+		"speaker_off":
+			for y in range(9, 15):
+				for x in range(3, 8):
+					img.set_pixel(x, y, col)
+			for x in range(8, 13):
+				var half := 3 + (x - 8)
+				for y in range(12 - half, 12 + half):
+					img.set_pixel(x, clampi(y, 0, sz - 1), col)
+			var err_col := Color("#FF8A7A")
+			for i in range(7):
+				var x1 := 15 + i
+				var y1 := 8 + i
+				var y2 := 15 - i
+				if x1 < sz:
+					img.set_pixel(x1, y1, err_col)
+					img.set_pixel(x1, y2, err_col)
+					if x1 + 1 < sz:
+						img.set_pixel(x1 + 1, y1, err_col)
+						img.set_pixel(x1 + 1, y2, err_col)
+		"reset":
+			for deg in range(35, 315, 5):
+				var rad := deg_to_rad(float(deg))
+				var px := int(roundf(12.0 + cos(rad) * 7.0))
+				var py := int(roundf(12.0 + sin(rad) * 7.0))
+				img.set_pixel(clampi(px, 0, sz - 1), clampi(py, 0, sz - 1), col)
+				img.set_pixel(clampi(px + 1, 0, sz - 1), clampi(py, 0, sz - 1), col)
+			# Kepala panah kanan atas
+			for k in range(5):
+				img.set_pixel(16 - k, 5 + k, col)
+				img.set_pixel(16, 5 + k, col)
+				img.set_pixel(16 - k, 9, col)
+		"pause":
+			for y in range(5, 19):
+				for x in [6, 7, 8, 9, 14, 15, 16, 17]:
+					img.set_pixel(x, y, col)
+		"archive":
+			for x in range(5, 19):
+				for y in range(4, 20):
+					if x == 5 or x == 18 or y == 4 or y == 19:
+						img.set_pixel(x, y, col)
+			for ly in [8, 12, 16]:
+				for x in range(8, 16):
+					img.set_pixel(x, ly, col)
+
+	var tex := ImageTexture.create_from_image(img)
+	_texture_cache[cache_key] = tex
+	return tex

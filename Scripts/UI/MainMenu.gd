@@ -29,13 +29,12 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
-	if _palm_node != null:
-		_palm_node.rotation = sin(_anim_time * 1.15) * 0.018
 	if _boat_node != null:
-		_boat_node.position.y = _boat_base_pos.y + sin(_anim_time * 1.8) * 3.5
-		_boat_node.position.x = _boat_base_pos.x + cos(_anim_time * 0.65) * 3.0
+		# Kapal mengayun tenang di atas air tanpa keluar dari garis perairan
+		_boat_node.position.y = _boat_base_pos.y + sin(_anim_time * 1.6) * 2.0
+		_boat_node.position.x = _boat_base_pos.x + sin(_anim_time * 0.7) * 2.5
 	if _logo_node != null:
-		_logo_node.position.y = _logo_base_y + sin(_anim_time * 1.3) * 2.5
+		_logo_node.position.y = _logo_base_y + sin(_anim_time * 1.3) * 2.0
 
 
 func _refresh_status() -> void:
@@ -53,7 +52,9 @@ func _refresh_status() -> void:
 		]
 		_stats_label.tooltip_text = "Lencana: %s" % badge_str
 	if _mute_button != null:
-		_mute_button.text = "Audio: MATI" if AudioManager.is_muted() else "Audio: AKTIF"
+		var muted := AudioManager.is_muted()
+		_mute_button.text = "Mati" if muted else "Audio"
+		_mute_button.icon = AssetLoader.get_ui_icon("speaker_off" if muted else "speaker_on")
 	if _reset_button != null:
 		_reset_button.disabled = not has_save and not GameManager.opening_cutscene_seen
 
@@ -180,20 +181,19 @@ func _build_ui() -> void:
 	)
 	add_child(bg)
 
-	# === LAYER 1: Arsitektur Kiri (Keraton + Pendopo + Kelapa) & Kanan (Masjid Tajug + Perahu) ===
-	_add_layer_img(UI_DIR + "bangunan_keraton.png", Vector2(20, 266), Vector2(405, 304))
-	_add_layer_img(UI_DIR + "bangunan_pendopo.png", Vector2(246, 392), Vector2(208, 160))
+	# === LAYER 1: Arsitektur Pesisir (Tanpa duplikasi pohon kelapa karena BG_Demak_Senja sudah memiliki pohon kelapa) ===
+	# Kiri: Kompleks Keraton & Pendopo duduk mantap di daratan rumput sebelah kanan pohon kelapa
+	_add_layer_img(UI_DIR + "bangunan_keraton.png", Vector2(118, 240), Vector2(320, 240))
+	_add_layer_img(UI_DIR + "bangunan_pendopo.png", Vector2(288, 336), Vector2(180, 138))
 
-	_palm_node = _add_layer_img(UI_DIR + "pohon_kelapa.png", Vector2(-42, 162), Vector2(335, 410))
-	_palm_node.pivot_offset = Vector2(140, 390)
-
-	_add_layer_img(UI_DIR + "bangunan_masjid_tajug.png", Vector2(905, 268), Vector2(314, 262))
-	_boat_node = _add_layer_img(UI_DIR + "perahu_layar_tanja.png", Vector2(1110, 378), Vector2(96, 108))
+	# Kanan: Masjid Tajug berdiri di daratan tanjung kanan, Perahu mengapung tenang di perairan terbuka di kirinya
+	_add_layer_img(UI_DIR + "bangunan_masjid_tajug.png", Vector2(965, 212), Vector2(280, 234))
+	_boat_node = _add_layer_img(UI_DIR + "perahu_layar_tanja.png", Vector2(835, 412), Vector2(88, 98))
 	_boat_base_pos = _boat_node.position
 
 	# Vegetasi foreground kiri-bawah dan kanan-bawah
-	_add_layer_img(UI_DIR + "vegetasi_daun_tropis.png", Vector2(-36, 518), Vector2(320, 236), false, false, 0.94)
-	_add_layer_img(UI_DIR + "vegetasi_daun_tropis.png", Vector2(1018, 504), Vector2(310, 236), true, false, 0.94)
+	_add_layer_img(UI_DIR + "vegetasi_daun_tropis.png", Vector2(-36, 518), Vector2(305, 224), false, false, 0.94)
+	_add_layer_img(UI_DIR + "vegetasi_daun_tropis.png", Vector2(1024, 510), Vector2(298, 224), true, false, 0.94)
 
 	# === LAYER 2: Ornamen 4 Sudut Jawa, Batik Kawung & Gelombang Laut ===
 	_add_layer_img(UI_DIR + "ukiran_sudut_jawa.png", Vector2(22, 18), Vector2(116, 116), false, false, 0.92)
@@ -204,25 +204,27 @@ func _build_ui() -> void:
 	_add_layer_img(UI_DIR + "border_batik_kawung.png", Vector2(56, 616), Vector2(210, 36), false, false, 0.50)
 	_add_layer_img(UI_DIR + "border_batik_kawung.png", Vector2(1014, 616), Vector2(210, 36), true, false, 0.50)
 
-	_add_layer_img(UI_DIR + "motif_gelombang_laut.png", Vector2(354, 678), Vector2(150, 22), false, false, 0.55)
-	_add_layer_img(UI_DIR + "motif_gelombang_laut.png", Vector2(776, 678), Vector2(150, 22), true, false, 0.55)
+	_add_layer_img(UI_DIR + "motif_gelombang_laut.png", Vector2(334, 678), Vector2(150, 22), false, false, 0.55)
+	_add_layer_img(UI_DIR + "motif_gelombang_laut.png", Vector2(796, 678), Vector2(150, 22), true, false, 0.55)
 
-	# === LAYER 3: Bar Utilitas Kecil (Pojok Kanan Atas — Audio & Reset Progres) ===
+	# === LAYER 3: Bar Utilitas Atas (Pojok Kanan Atas — Ikon Speaker & Reset Kontras Tinggi) ===
 	var util_row := HBoxContainer.new()
-	util_row.position = Vector2(886, 24)
-	util_row.size = Vector2(260, 34)
+	util_row.position = Vector2(854, 24)
+	util_row.size = Vector2(280, 40)
 	util_row.alignment = BoxContainer.ALIGNMENT_END
-	util_row.add_theme_constant_override("separation", 8)
+	util_row.add_theme_constant_override("separation", 10)
 	add_child(util_row)
 
-	var pill_normal := _create_dark_menu_button_style(Color(0.14, 0.19, 0.16, 0.86), Color("#B8964B"))
-	var pill_hover := _create_dark_menu_button_style(Color(0.22, 0.28, 0.23, 0.95), Color("#E6C26E"))
+	var pill_normal := _create_dark_menu_button_style(Color(0.08, 0.12, 0.10, 0.94), Color("#D8B86A"))
+	var pill_hover := _create_dark_menu_button_style(Color(0.15, 0.22, 0.18, 0.98), Color("#F5DFAA"))
 
 	_mute_button = Button.new()
 	_mute_button.name = "MuteButton"
-	_mute_button.custom_minimum_size = Vector2(122, 32)
-	_mute_button.add_theme_font_size_override("font_size", 13)
-	_mute_button.add_theme_color_override("font_color", Color("#F0E1BE"))
+	_mute_button.custom_minimum_size = Vector2(112, 38)
+	_mute_button.icon = AssetLoader.get_ui_icon("speaker_on")
+	_mute_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_mute_button.add_theme_font_size_override("font_size", 14)
+	_mute_button.add_theme_color_override("font_color", Color("#FFF7E6"))
 	_mute_button.add_theme_stylebox_override("normal", pill_normal)
 	_mute_button.add_theme_stylebox_override("hover", pill_hover)
 	_mute_button.pressed.connect(_on_mute_pressed)
@@ -230,12 +232,16 @@ func _build_ui() -> void:
 
 	_reset_button = Button.new()
 	_reset_button.name = "ResetButton"
-	_reset_button.text = "Reset Progres"
-	_reset_button.custom_minimum_size = Vector2(124, 32)
-	_reset_button.add_theme_font_size_override("font_size", 13)
-	_reset_button.add_theme_color_override("font_color", Color("#F0D3B5"))
-	_reset_button.add_theme_stylebox_override("normal", _create_dark_menu_button_style(Color(0.22, 0.13, 0.11, 0.86), Color("#B87B4B")))
-	_reset_button.add_theme_stylebox_override("hover", _create_dark_menu_button_style(Color(0.32, 0.18, 0.14, 0.96), Color("#E6A46E")))
+	_reset_button.text = "Reset"
+	_reset_button.custom_minimum_size = Vector2(106, 38)
+	_reset_button.icon = AssetLoader.get_ui_icon("reset", Color("#F5C396"))
+	_reset_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_reset_button.add_theme_font_size_override("font_size", 14)
+	_reset_button.add_theme_color_override("font_color", Color("#FFF0DC"))
+	_reset_button.add_theme_color_override("font_disabled_color", Color("#9B8C7B"))
+	_reset_button.add_theme_stylebox_override("normal", _create_dark_menu_button_style(Color(0.24, 0.13, 0.10, 0.94), Color("#D48A5A")))
+	_reset_button.add_theme_stylebox_override("hover", _create_dark_menu_button_style(Color(0.36, 0.18, 0.13, 0.98), Color("#F5B889")))
+	_reset_button.add_theme_stylebox_override("disabled", _create_dark_menu_button_style(Color(0.14, 0.12, 0.11, 0.78), Color("#6E6053")))
 	_reset_button.pressed.connect(_on_reset_pressed)
 	util_row.add_child(_reset_button)
 
@@ -394,11 +400,11 @@ func _build_ui() -> void:
 	column.add_child(spacer)
 
 	var status_panel := PanelContainer.new()
-	status_panel.custom_minimum_size = Vector2(660, 34)
+	status_panel.custom_minimum_size = Vector2(680, 40)
 	status_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	status_panel.add_theme_stylebox_override(
 		"panel",
-		_create_dark_menu_button_style(Color(0.10, 0.14, 0.11, 0.84), Color(0.75, 0.60, 0.30, 0.65))
+		_create_dark_menu_button_style(Color(0.08, 0.11, 0.09, 0.92), Color(0.84, 0.68, 0.34, 0.85))
 	)
 	column.add_child(status_panel)
 
@@ -407,15 +413,17 @@ func _build_ui() -> void:
 	_stats_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stats_label.clip_text = true
 	_stats_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_stats_label.add_theme_font_size_override("font_size", 13)
-	_stats_label.add_theme_color_override("font_color", Color("#EFE2C2"))
+	_stats_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_stats_label.add_theme_font_size_override("font_size", 15)
+	_stats_label.add_theme_color_override("font_color", Color("#FFF7E6"))
 	status_panel.add_child(_stats_label)
 
 	var footer := Label.new()
 	footer.text = "J E P A R A   /   A B A D   K E - 1 6"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_font_size_override("font_size", 12)
-	footer.add_theme_color_override("font_color", Color("#C9B996"))
+	footer.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	footer.add_theme_font_size_override("font_size", 13)
+	footer.add_theme_color_override("font_color", Color("#E9D7AD"))
 	column.add_child(footer)
 
 	_confirm_dialog = ConfirmationDialog.new()

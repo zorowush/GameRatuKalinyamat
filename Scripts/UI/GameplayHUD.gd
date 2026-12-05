@@ -137,7 +137,9 @@ func _refresh_labels() -> void:
 	if _objective_label != null:
 		_objective_label.text = "Misi: " + MissionManager.get_active_objective_text()
 	if _mute_button != null:
-		_mute_button.text = "Audio: OFF" if AudioManager.is_muted() else "Audio: ON"
+		var muted := AudioManager.is_muted()
+		_mute_button.text = "Mati" if muted else "Audio"
+		_mute_button.icon = AssetLoader.get_ui_icon("speaker_off" if muted else "speaker_on")
 
 
 func _on_score_changed(_new_score: int, delta: int, reason: String) -> void:
@@ -250,15 +252,15 @@ func _build_hud() -> void:
 	root.theme = AssetLoader.build_theme()
 	add_child(root)
 
-	# Top Bar bergaya bilah hijau keraton & lis emas bawah tipis (seragam dengan MainMenu)
+	# Top Bar bergaya bilah hijau keraton & lis emas bawah tipis (tulisan lebih besar + kontras tinggi + ikon)
 	var top_bar := PanelContainer.new()
 	top_bar.anchor_left = 0.0
 	top_bar.anchor_right = 1.0
 	top_bar.anchor_top = 0.0
-	top_bar.offset_bottom = 68
+	top_bar.offset_bottom = 74
 	var bar_sb := StyleBoxFlat.new()
-	bar_sb.bg_color = Color(0.08, 0.12, 0.10, 0.94)
-	bar_sb.border_color = AssetLoader.COLOR_GOLD_MUTED
+	bar_sb.bg_color = Color(0.06, 0.10, 0.08, 0.96)
+	bar_sb.border_color = AssetLoader.COLOR_GOLD
 	bar_sb.border_width_bottom = 2
 	bar_sb.content_margin_left = 18
 	bar_sb.content_margin_right = 18
@@ -282,57 +284,66 @@ func _build_hud() -> void:
 	_level_title_label = Label.new()
 	_level_title_label.text = "Jejak Sang Ratu"
 	_level_title_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
-	_level_title_label.add_theme_font_size_override("font_size", 16)
-	_level_title_label.add_theme_color_override("font_color", Color("#F3DC9F"))
+	_level_title_label.add_theme_font_size_override("font_size", 18)
+	_level_title_label.add_theme_color_override("font_color", Color("#F9DF8C"))
 	title_col.add_child(_level_title_label)
 
 	_objective_label = Label.new()
 	_objective_label.text = "Misi: Jelajahi arena sejarah."
-	_objective_label.add_theme_font_override("font", AssetLoader.get_font_ui(false))
-	_objective_label.add_theme_font_size_override("font_size", 13)
-	_objective_label.add_theme_color_override("font_color", Color("#E9DEC7"))
+	_objective_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_objective_label.add_theme_font_size_override("font_size", 14)
+	_objective_label.add_theme_color_override("font_color", Color("#FFF7E6"))
 	_objective_label.clip_text = true
 	title_col.add_child(_objective_label)
 
 	var score_pill := PanelContainer.new()
 	score_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	score_pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 5, 1, 8))
+	score_pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color("#54301C"), AssetLoader.COLOR_GOLD, 6, 2, 10))
 	hbox.add_child(score_pill)
 
 	_score_label = Label.new()
 	_score_label.text = "Skor: 0"
 	_score_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
-	_score_label.add_theme_font_size_override("font_size", 15)
-	_score_label.add_theme_color_override("font_color", Color("#F6E3B0"))
+	_score_label.add_theme_font_size_override("font_size", 16)
+	_score_label.add_theme_color_override("font_color", Color("#FFF7E6"))
 	score_pill.add_child(_score_label)
 
 	_archive_button = Button.new()
 	_archive_button.text = "Arsip (0/9)"
-	_archive_button.custom_minimum_size = Vector2(118, 36)
+	_archive_button.icon = AssetLoader.get_ui_icon("archive")
+	_archive_button.custom_minimum_size = Vector2(138, 40)
 	_archive_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_archive_button.add_theme_font_size_override("font_size", 13)
-	_archive_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
-	_archive_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+	_archive_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_archive_button.add_theme_font_size_override("font_size", 15)
+	_archive_button.add_theme_color_override("font_color", Color("#FFF7E6"))
+	_archive_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD))
+	_archive_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, Color("#F9DF8C")))
 	_archive_button.pressed.connect(_on_open_archives_pressed)
 	hbox.add_child(_archive_button)
 
 	_mute_button = Button.new()
-	_mute_button.text = "Audio: ON"
-	_mute_button.custom_minimum_size = Vector2(92, 36)
+	_mute_button.text = "Audio"
+	_mute_button.icon = AssetLoader.get_ui_icon("speaker_on")
+	_mute_button.custom_minimum_size = Vector2(106, 40)
 	_mute_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_mute_button.add_theme_font_size_override("font_size", 13)
-	_mute_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD_MUTED))
-	_mute_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.1), AssetLoader.COLOR_GOLD))
+	_mute_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_mute_button.add_theme_font_size_override("font_size", 15)
+	_mute_button.add_theme_color_override("font_color", Color("#FFF7E6"))
+	_mute_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
+	_mute_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.14), Color("#F9DF8C")))
 	_mute_button.pressed.connect(_on_mute_pressed)
 	hbox.add_child(_mute_button)
 
 	var pause_btn := Button.new()
 	pause_btn.text = "Pause"
-	pause_btn.custom_minimum_size = Vector2(82, 36)
+	pause_btn.icon = AssetLoader.get_ui_icon("pause")
+	pause_btn.custom_minimum_size = Vector2(102, 40)
 	pause_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pause_btn.add_theme_font_size_override("font_size", 13)
-	pause_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD_MUTED))
-	pause_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.1), AssetLoader.COLOR_GOLD))
+	pause_btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	pause_btn.add_theme_font_size_override("font_size", 15)
+	pause_btn.add_theme_color_override("font_color", Color("#FFF7E6"))
+	pause_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
+	pause_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.14), Color("#F9DF8C")))
 	pause_btn.pressed.connect(_toggle_pause)
 	hbox.add_child(pause_btn)
 
