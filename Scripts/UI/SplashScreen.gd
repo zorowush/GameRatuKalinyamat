@@ -152,14 +152,16 @@ func _build_ui() -> void:
 	var subtitle := Label.new()
 	subtitle.text = "Game Edukasi Sejarah Perjuangan Ratu Kalinyamat (Abad XVI)"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 20)
+	subtitle.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
+	subtitle.add_theme_font_size_override("font_size", 19)
 	subtitle.add_theme_color_override("font_color", Color("#F5EAD6"))
 	vbox.add_child(subtitle)
 
 	var course := Label.new()
 	course.text = "Prodi Rekayasa Perangkat Lunak  •  Adventure  •  Puzzle  •  Strategy"
 	course.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	course.add_theme_font_size_override("font_size", 14)
+	course.add_theme_font_override("font", AssetLoader.get_font_ui(false))
+	course.add_theme_font_size_override("font_size", 13)
 	course.add_theme_color_override("font_color", Color("#D8C59B"))
 	vbox.add_child(course)
 
@@ -167,7 +169,8 @@ func _build_ui() -> void:
 	start_btn.text = "MASUK KE MENU UTAMA  ▶"
 	start_btn.custom_minimum_size = Vector2(350, 56)
 	start_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	start_btn.add_theme_font_size_override("font_size", 17)
+	start_btn.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	start_btn.add_theme_font_size_override("font_size", 16)
 	start_btn.add_theme_color_override("font_color", Color("#F8E7BF"))
 	var wood_tex := _load_tex(UI_DIR + "panel_kayu.png")
 	if wood_tex != null:

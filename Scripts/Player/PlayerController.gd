@@ -154,12 +154,13 @@ func _build_visual() -> void:
 	name_lbl.name = "NameLabel"
 	name_lbl.text = "Ratu Kalinyamat"
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lbl.position = Vector2(-80, -60)
-	name_lbl.size = Vector2(160, 24)
+	name_lbl.position = Vector2(-90, -58)
+	name_lbl.size = Vector2(180, 24)
+	name_lbl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	name_lbl.add_theme_font_size_override("font_size", 13)
-	name_lbl.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
-	name_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
-	name_lbl.add_theme_constant_override("outline_size", 3)
+	name_lbl.add_theme_color_override("font_color", Color("#F5DFAA"))
+	name_lbl.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03, 0.95))
+	name_lbl.add_theme_constant_override("outline_size", 4)
 	add_child(name_lbl)
 
 

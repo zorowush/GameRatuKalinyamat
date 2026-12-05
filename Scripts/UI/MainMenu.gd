@@ -277,6 +277,7 @@ func _build_ui() -> void:
 	var subtitle := Label.new()
 	subtitle.text = "Game Edukasi Sejarah Perjuangan Ratu Kalinyamat"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
 	subtitle.add_theme_font_size_override("font_size", 18)
 	subtitle.add_theme_color_override("font_color", Color("#EFE5CE"))
 	subtitle.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
@@ -286,7 +287,8 @@ func _build_ui() -> void:
 	var tagline := Label.new()
 	tagline.text = "Adventure  •  Puzzle  •  Strategy"
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tagline.add_theme_font_size_override("font_size", 13)
+	tagline.add_theme_font_override("font", AssetLoader.get_font_display(false))
+	tagline.add_theme_font_size_override("font_size", 12)
 	tagline.add_theme_color_override("font_color", Color("#D2BE93"))
 	column.add_child(tagline)
 

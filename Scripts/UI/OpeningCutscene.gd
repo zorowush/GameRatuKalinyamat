@@ -206,7 +206,8 @@ func _build_ui() -> void:
 
 	_era_label = Label.new()
 	_era_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_era_label.add_theme_font_size_override("font_size", 13)
+	_era_label.add_theme_font_override("font", AssetLoader.get_font_display(false))
+	_era_label.add_theme_font_size_override("font_size", 12)
 	_era_label.add_theme_color_override("font_color", Color("#D8B86A"))
 	meta_row.add_child(_era_label)
 
@@ -214,18 +215,21 @@ func _build_ui() -> void:
 	meta_row.add_child(_source_tag_panel)
 
 	_source_tag_label = Label.new()
+	_source_tag_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	_source_tag_label.add_theme_font_size_override("font_size", 12)
 	_source_tag_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM)
 	_source_tag_panel.add_child(_source_tag_label)
 
 	_heading_label = Label.new()
-	_heading_label.add_theme_font_size_override("font_size", 24)
+	_heading_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	_heading_label.add_theme_font_size_override("font_size", 23)
 	_heading_label.add_theme_color_override("font_color", Color("#F5DFAA"))
 	vbox.add_child(_heading_label)
 
 	_narration_label = Label.new()
 	_narration_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_narration_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_narration_label.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
 	_narration_label.add_theme_font_size_override("font_size", 17)
 	_narration_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM)
 	vbox.add_child(_narration_label)
@@ -238,6 +242,7 @@ func _build_ui() -> void:
 	_reference_label = Label.new()
 	_reference_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_reference_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reference_label.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
 	_reference_label.add_theme_font_size_override("font_size", 12)
 	_reference_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
 	bottom_row.add_child(_reference_label)

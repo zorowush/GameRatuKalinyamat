@@ -1,26 +1,48 @@
 extends Node
 ## Memuat aset dari Assets/ jika tersedia, atau membangkitkan placeholder rapi
-## bertema Relief Mantingan (bata merah, krem, hijau-biru laut, emas, cokelat tua).
+## bertema Relief Mantingan & Jepara Abad XVI (kayu jati, kertas lontar, hijau keraton, emas pudar).
+## Menyediakan sistem tipografi resmi (Cinzel, Lora, Plus Jakarta Sans — SIL OFL)
+## serta pembangun StyleBox material taktil (perkamen, kayu, bingkai warisan).
 
 const COLOR_TERRACOTTA := Color("#9E3B2B")
 const COLOR_TERRACOTTA_DARK := Color("#74281C")
 const COLOR_CREAM := Color("#F5EAD6")
-const COLOR_CREAM_DARK := Color("#E2D0B1")
+const COLOR_CREAM_DARK := Color("#D8C5A3")
 const COLOR_SEA_TEAL := Color("#1E6B7B")
 const COLOR_SEA_TEAL_DARK := Color("#144954")
 const COLOR_GOLD := Color("#D4A24C")
-const COLOR_GOLD_DARK := Color("#9E7429")
+const COLOR_GOLD_MUTED := Color("#B8964B")
+const COLOR_GOLD_DARK := Color("#8C692B")
 const COLOR_DARK_BROWN := Color("#3B2418")
-const COLOR_PANEL_DARK := Color("#2B1A12")
-const COLOR_BG_DEEP := Color("#1E120C")
+const COLOR_PANEL_DARK := Color("#231914")
+const COLOR_BG_DEEP := Color("#141B17")
 const COLOR_SUCCESS := Color("#2E7D4F")
 const COLOR_ERROR := Color("#B83227")
 
-const COLOR_TAG_FAKTA := Color("#1E6B7B")
-const COLOR_TAG_TRADISI := Color("#B87D23")
-const COLOR_TAG_FIKSI := Color("#9E3B2B")
+# Palet material historis autentik (Manuskrip Lontar & Kayu Jati Keraton)
+const COLOR_PARCHMENT := Color("#F4E8D1")
+const COLOR_PARCHMENT_CARD := Color("#EBDCBE")
+const COLOR_PARCHMENT_BORDER := Color("#9C7F52")
+const COLOR_PARCHMENT_RULE := Color("#C2A880")
+const COLOR_INK := Color("#2A1B12")
+const COLOR_INK_MUTED := Color("#614937")
+const COLOR_JADE_DARK := Color("#16201A")
+const COLOR_JADE_SURFACE := Color("#1E2B23")
+const COLOR_WOOD_DARK := Color("#3D2518")
+const COLOR_WOOD_HOVER := Color("#543321")
+
+const COLOR_TAG_FAKTA := Color("#1B5D6B")
+const COLOR_TAG_TRADISI := Color("#9E6819")
+const COLOR_TAG_FIKSI := Color("#8E3426")
+
+const FONT_DISPLAY_PATH := "res://Assets/Fonts/Cinzel.ttf"
+const FONT_SERIF_PATH := "res://Assets/Fonts/Lora.ttf"
+const FONT_SERIF_ITALIC_PATH := "res://Assets/Fonts/Lora-Italic.ttf"
+const FONT_UI_PATH := "res://Assets/Fonts/PlusJakartaSans.ttf"
+const WOOD_PANEL_TEX_PATH := "res://Assets/UI/MainMenu/panel_kayu.png"
 
 var _texture_cache: Dictionary = {}
+var _font_cache: Dictionary = {}
 var _cached_theme: Theme = null
 
 
@@ -40,6 +62,38 @@ func load_json_file(path: String) -> Variant:
 		push_error("[AssetLoader] JSON tidak valid di %s (baris %d): %s" % [path, json.get_error_line(), json.get_error_message()])
 		return null
 	return json.data
+
+
+func _make_font_variation(font_path: String, weight: int, glyph_spacing: int = 0) -> Font:
+	var key := "%s_%d_%d" % [font_path, weight, glyph_spacing]
+	if _font_cache.has(key):
+		return _font_cache[key]
+	if not ResourceLoader.exists(font_path):
+		return ThemeDB.fallback_font
+	var base := load(font_path) as FontFile
+	if base == null:
+		return ThemeDB.fallback_font
+	var fv := FontVariation.new()
+	fv.base_font = base
+	fv.variation_opentype = {"wght": weight}
+	if glyph_spacing != 0:
+		fv.spacing_glyph = glyph_spacing
+	_font_cache[key] = fv
+	return fv
+
+
+func get_font_display(bold: bool = true) -> Font:
+	return _make_font_variation(FONT_DISPLAY_PATH, 700 if bold else 600, 1)
+
+
+func get_font_serif(bold: bool = false, italic: bool = false) -> Font:
+	if italic:
+		return _make_font_variation(FONT_SERIF_ITALIC_PATH, 600 if bold else 400, 0)
+	return _make_font_variation(FONT_SERIF_PATH, 700 if bold else 400, 0)
+
+
+func get_font_ui(bold: bool = false) -> Font:
+	return _make_font_variation(FONT_UI_PATH, 600 if bold else 400, 0)
 
 
 func load_texture_or_placeholder(
@@ -84,7 +138,6 @@ func _draw_motif(img: Image, w: int, h: int, motif: String, accent: Color) -> vo
 
 	match motif:
 		"crown", "player":
-			# Siluet mahkota / tokoh bangsawan Jepara
 			for x in range(cx - r, cx + r):
 				for y in range(cy + r / 3, cy + r):
 					img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), COLOR_CREAM)
@@ -92,13 +145,11 @@ func _draw_motif(img: Image, w: int, h: int, motif: String, accent: Color) -> vo
 				for y in range(cy - r / 2, cy + r / 4):
 					if (x - cx) * (x - cx) + (y - (cy - r / 8)) * (y - (cy - r / 8)) <= (r / 2) * (r / 2):
 						img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), COLOR_CREAM)
-			# Puncak mahkota emas
 			for x in range(cx - r / 2, cx + r / 2):
 				for y in range(cy - r, cy - r / 2):
 					if absi(x - cx) <= (y - (cy - r)) + 3:
 						img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), accent)
 		"scroll", "archive":
-			# Gulungan arsip sejarah
 			for x in range(cx - r, cx + r):
 				for y in range(cy - r + 4, cy + r - 4):
 					img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), COLOR_CREAM)
@@ -108,18 +159,15 @@ func _draw_motif(img: Image, w: int, h: int, motif: String, accent: Color) -> vo
 					if ly >= 0 and ly < h:
 						img.set_pixel(clampi(x, 0, w - 1), ly, COLOR_DARK_BROWN)
 		"ship", "fleet":
-			# Siluet kapal jung maritim Jepara
 			for x in range(cx - r, cx + r):
 				for y in range(cy + 2, cy + r / 2 + 4):
 					if absi(x - cx) < r - (y - cy) / 2:
 						img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), COLOR_DARK_BROWN)
-			# Layar kapal
 			for y in range(cy - r, cy + 2):
 				var span := maxi(2, int(float(y - (cy - r)) * 0.7))
 				for x in range(cx - span / 2, cx + span):
 					img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), COLOR_CREAM)
 		"challenge":
-			# Berlian / bintang tantangan
 			for x in range(cx - r, cx + r):
 				for y in range(cy - r, cy + r):
 					if absi(x - cx) + absi(y - cy) <= r:
@@ -127,7 +175,6 @@ func _draw_motif(img: Image, w: int, h: int, motif: String, accent: Color) -> vo
 					elif absi(x - cx) + absi(y - cy) <= r + 3:
 						img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), COLOR_CREAM)
 		"gate":
-			# Gapura Mantingan
 			for x in range(cx - r, cx - r / 3):
 				for y in range(cy - r, cy + r):
 					img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), accent)
@@ -138,7 +185,6 @@ func _draw_motif(img: Image, w: int, h: int, motif: String, accent: Color) -> vo
 				for y in range(cy - r - 2, cy - r / 2):
 					img.set_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1), COLOR_CREAM)
 		_:
-			# Motif ornamen belah ketupat Mantingan
 			for x in range(cx - r, cx + r):
 				for y in range(cy - r, cy + r):
 					var dist := absi(x - cx) + absi(y - cy)
@@ -168,8 +214,8 @@ func get_tag_color(source_tag: String) -> Color:
 
 func create_panel_style(
 	bg_color: Color = COLOR_PANEL_DARK,
-	border_color: Color = COLOR_GOLD,
-	corner_radius: int = 10,
+	border_color: Color = COLOR_GOLD_MUTED,
+	corner_radius: int = 6,
 	border_width: int = 2,
 	padding: int = 14
 ) -> StyleBoxFlat:
@@ -182,30 +228,102 @@ func create_panel_style(
 	sb.content_margin_right = padding
 	sb.content_margin_top = padding
 	sb.content_margin_bottom = padding
+	sb.shadow_color = Color(0.03, 0.02, 0.01, 0.34)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(0, 3)
 	return sb
 
 
-func create_button_style(bg_color: Color, border_color: Color = COLOR_GOLD) -> StyleBoxFlat:
+func create_parchment_style(padding: int = 20, corner_radius: int = 4) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = COLOR_PARCHMENT
+	sb.border_color = COLOR_PARCHMENT_BORDER
+	sb.border_width_left = 2
+	sb.border_width_right = 2
+	sb.border_width_top = 2
+	sb.border_width_bottom = 4
+	sb.set_corner_radius_all(corner_radius)
+	sb.content_margin_left = padding
+	sb.content_margin_right = padding
+	sb.content_margin_top = padding
+	sb.content_margin_bottom = padding
+	sb.shadow_color = Color(0.05, 0.03, 0.01, 0.44)
+	sb.shadow_size = 10
+	sb.shadow_offset = Vector2(0, 4)
+	return sb
+
+
+func create_parchment_card_style(padding: int = 14, accent_left: Color = COLOR_GOLD_DARK) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = COLOR_PARCHMENT_CARD
+	sb.border_width_left = 4
+	sb.border_width_right = 1
+	sb.border_width_top = 1
+	sb.border_width_bottom = 2
+	sb.border_color = accent_left
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = padding + 4
+	sb.content_margin_right = padding
+	sb.content_margin_top = padding - 2
+	sb.content_margin_bottom = padding - 2
+	return sb
+
+
+func create_heritage_panel_style(padding: int = 16, corner_radius: int = 6) -> StyleBoxFlat:
+	return create_panel_style(COLOR_JADE_DARK, COLOR_GOLD_MUTED, corner_radius, 2, padding)
+
+
+func create_wood_button_style(hover: bool = false, pressed: bool = false) -> StyleBox:
+	# Gaya tombol kayu jati kompak berbingkai emas (tidak terdistorsi pada tinggi 36-44 px)
+	var sb := StyleBoxFlat.new()
+	if pressed:
+		sb.bg_color = Color("#2E1B11")
+		sb.border_color = COLOR_GOLD
+	elif hover:
+		sb.bg_color = Color("#5C3723")
+		sb.border_color = Color("#E8C472")
+	else:
+		sb.bg_color = Color("#462919")
+		sb.border_color = COLOR_GOLD_MUTED
+	sb.border_width_left = 1
+	sb.border_width_right = 1
+	sb.border_width_top = 1
+	sb.border_width_bottom = 3
+	sb.set_corner_radius_all(5)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	sb.shadow_color = Color(0.05, 0.03, 0.01, 0.30)
+	sb.shadow_size = 4
+	sb.shadow_offset = Vector2(0, 2)
+	return sb
+
+
+func create_button_style(bg_color: Color, border_color: Color = COLOR_GOLD_MUTED) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg_color
 	sb.border_color = border_color
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
+	sb.border_width_left = 1
+	sb.border_width_right = 1
+	sb.border_width_top = 1
+	sb.border_width_bottom = 2
+	sb.set_corner_radius_all(6)
 	sb.content_margin_left = 16
 	sb.content_margin_right = 16
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 10
+	sb.content_margin_top = 9
+	sb.content_margin_bottom = 9
 	return sb
 
 
 func create_badge_style(source_tag: String) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = get_tag_color(source_tag)
-	sb.border_color = COLOR_CREAM
+	sb.border_color = Color(0.96, 0.91, 0.80, 0.85)
 	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 9
+	sb.content_margin_right = 9
 	sb.content_margin_top = 3
 	sb.content_margin_bottom = 3
 	return sb
@@ -216,22 +334,36 @@ func build_theme() -> Theme:
 		return _cached_theme
 
 	var theme := Theme.new()
-	theme.default_font_size = 16
+	var ui_regular := get_font_ui(false)
+	var ui_bold := get_font_ui(true)
+	var serif_regular := get_font_serif(false, false)
+	var serif_bold := get_font_serif(true, false)
+	var serif_italic := get_font_serif(false, true)
 
+	theme.default_font = ui_regular
+	theme.default_font_size = 15
+
+	theme.set_font("font", "Label", ui_regular)
 	theme.set_color("font_color", "Label", COLOR_CREAM)
+
+	theme.set_font("normal_font", "RichTextLabel", serif_regular)
+	theme.set_font("bold_font", "RichTextLabel", serif_bold)
+	theme.set_font("italics_font", "RichTextLabel", serif_italic)
+	theme.set_font("bold_italics_font", "RichTextLabel", get_font_serif(true, true))
 	theme.set_color("default_color", "RichTextLabel", COLOR_CREAM)
 
-	theme.set_stylebox("panel", "PanelContainer", create_panel_style(COLOR_PANEL_DARK, COLOR_GOLD, 10, 2, 14))
-	theme.set_stylebox("panel", "Panel", create_panel_style(COLOR_PANEL_DARK, COLOR_GOLD, 10, 2, 12))
+	theme.set_stylebox("panel", "PanelContainer", create_panel_style(COLOR_JADE_DARK, COLOR_GOLD_MUTED, 6, 2, 14))
+	theme.set_stylebox("panel", "Panel", create_panel_style(COLOR_JADE_DARK, COLOR_GOLD_MUTED, 6, 2, 12))
 
-	theme.set_stylebox("normal", "Button", create_button_style(COLOR_TERRACOTTA, COLOR_GOLD))
+	theme.set_font("font", "Button", ui_bold)
+	theme.set_stylebox("normal", "Button", create_button_style(COLOR_TERRACOTTA, COLOR_GOLD_MUTED))
 	theme.set_stylebox("hover", "Button", create_button_style(COLOR_TERRACOTTA.lightened(0.14), COLOR_CREAM))
 	theme.set_stylebox("pressed", "Button", create_button_style(COLOR_TERRACOTTA_DARK, COLOR_GOLD))
-	theme.set_stylebox("disabled", "Button", create_button_style(Color("#4E3C33"), Color("#786557")))
+	theme.set_stylebox("disabled", "Button", create_button_style(Color("#3C352E"), Color("#6E6357")))
 	theme.set_color("font_color", "Button", COLOR_CREAM)
 	theme.set_color("font_hover_color", "Button", Color.WHITE)
 	theme.set_color("font_pressed_color", "Button", COLOR_GOLD)
-	theme.set_color("font_disabled_color", "Button", Color("#A8988A"))
+	theme.set_color("font_disabled_color", "Button", Color("#9C9082"))
 
 	_cached_theme = theme
 	return theme

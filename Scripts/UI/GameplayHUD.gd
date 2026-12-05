@@ -1,8 +1,11 @@
 extends CanvasLayer
-## HUD Reusable untuk seluruh level: skor, objektif aktif, catatan arsip sejarah,
-## tombol audio, pause menu, dan notifikasi toast (skor & lencana).
+## HUD Reusable untuk seluruh level: bilah atas bergaya hijau keraton & emas pudar,
+## pop-up Arsip Manuskrip Lontar (ala Valiant Hearts / Pentiment), Bundel Catatan Arsip,
+## Pause Menu pada ModalLayer (layer 70), serta notifikasi toast skor & lencana.
 
 signal pause_toggled(is_paused: bool)
+
+const UI_DIR := "res://Assets/UI/MainMenu/"
 
 var _level_title_label: Label
 var _objective_label: Label
@@ -70,7 +73,7 @@ func show_toast(message: String, accent_color: Color = AssetLoader.COLOR_GOLD) -
 	if _toast_panel == null or _toast_label == null:
 		return
 	_toast_label.text = message
-	_toast_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_DARK_BROWN, accent_color, 10, 2, 12))
+	_toast_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_JADE_DARK, accent_color, 6, 2, 10))
 	_toast_panel.visible = true
 	_toast_panel.modulate.a = 1.0
 	if _toast_tween != null and _toast_tween.is_valid():
@@ -88,7 +91,11 @@ func show_archive_popup(archive_data: Dictionary, score_gained: int) -> void:
 	var tag := str(archive_data.get("source_tag", "FAKTA")).to_upper()
 	_archive_popup_tag_label.text = tag
 	_archive_popup_tag_panel.add_theme_stylebox_override("panel", AssetLoader.create_badge_style(tag))
-	var gained_note := "\n\n[color=#D4A24C][b]+%d Poin — Arsip Baru Tercatat![/b][/color]" % score_gained if score_gained > 0 else "\n\n[color=#E2D0B1](Arsip ini sudah tersimpan di Catatan Arsip Anda)[/color]"
+	var gained_note := (
+		"\n\n[color=#1E6B47][b]✓ +%d Poin — Tercatat dalam Bundel Arsip Sejarah[/b][/color]" % score_gained
+		if score_gained > 0
+		else "\n\n[color=#6B513D][i](Catatan arsip ini sudah tersimpan di bundel Anda)[/i][/color]"
+	)
 	_archive_popup_body.text = str(archive_data.get("content", "")) + gained_note
 	_archive_popup_ref.text = "Sumber: " + str(archive_data.get("reference", "-"))
 	_archive_popup_overlay.visible = true
@@ -126,17 +133,17 @@ func _refresh_labels() -> void:
 	if _score_label != null:
 		_score_label.text = "Skor: %d" % GameManager.total_score
 	if _archive_button != null:
-		_archive_button.text = "Arsip (%d)" % GameManager.get_archive_count()
+		_archive_button.text = "Arsip (%d/9)" % GameManager.get_archive_count()
 	if _objective_label != null:
 		_objective_label.text = "Misi: " + MissionManager.get_active_objective_text()
 	if _mute_button != null:
-		_mute_button.text = "🔇" if AudioManager.is_muted() else "🔊"
+		_mute_button.text = "Audio: OFF" if AudioManager.is_muted() else "Audio: ON"
 
 
 func _on_score_changed(_new_score: int, delta: int, reason: String) -> void:
 	_refresh_labels()
 	if delta > 0:
-		show_toast("+%d Poin • %s" % [delta, reason], AssetLoader.COLOR_GOLD)
+		show_toast("+%d Poin  •  %s" % [delta, reason], AssetLoader.COLOR_GOLD)
 
 
 func _on_archive_found(_archive_id: String, _archive_data: Dictionary) -> void:
@@ -164,16 +171,24 @@ func _populate_archive_list() -> void:
 		child.queue_free()
 
 	if GameManager.found_archives.is_empty():
+		var empty_card := PanelContainer.new()
+		empty_card.add_theme_stylebox_override("panel", AssetLoader.create_parchment_card_style(16, AssetLoader.COLOR_GOLD_DARK))
+		_archive_list_vbox.add_child(empty_card)
+
 		var empty_lbl := Label.new()
-		empty_lbl.text = "Belum ada arsip ditemukan. Jelajahi arena dan periksa gulungan sejarah!"
+		empty_lbl.text = "Belum ada arsip tercatat. Jelajahi arena dan periksa gulungan sejarah untuk melengkapi bundel catatan Anda!"
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_archive_list_vbox.add_child(empty_lbl)
+		empty_lbl.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
+		empty_lbl.add_theme_font_size_override("font_size", 15)
+		empty_lbl.add_theme_color_override("font_color", AssetLoader.COLOR_INK_MUTED)
+		empty_card.add_child(empty_lbl)
 		return
 
 	for aid in GameManager.found_archives.keys():
 		var entry: Dictionary = GameManager.found_archives[aid]
+		var tag := str(entry.get("source_tag", "FAKTA")).to_upper()
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD, 8, 1, 12))
+		card.add_theme_stylebox_override("panel", AssetLoader.create_parchment_card_style(14, AssetLoader.get_tag_color(tag)))
 		_archive_list_vbox.add_child(card)
 
 		var cv := VBoxContainer.new()
@@ -181,37 +196,43 @@ func _populate_archive_list() -> void:
 		card.add_child(cv)
 
 		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 10)
 		cv.add_child(top)
 
 		var t := Label.new()
 		t.text = str(entry.get("title", aid))
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		t.add_theme_font_size_override("font_size", 17)
-		t.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+		t.add_theme_font_override("font", AssetLoader.get_font_display(true))
+		t.add_theme_font_size_override("font_size", 16)
+		t.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(t)
 
-		var tag := str(entry.get("source_tag", "FAKTA")).to_upper()
 		var badge := PanelContainer.new()
 		badge.add_theme_stylebox_override("panel", AssetLoader.create_badge_style(tag))
 		top.add_child(badge)
 
 		var bl := Label.new()
 		bl.text = tag
-		bl.add_theme_font_size_override("font_size", 12)
+		bl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+		bl.add_theme_font_size_override("font_size", 11)
+		bl.add_theme_color_override("font_color", Color("#F8F1E3"))
 		badge.add_child(bl)
 
 		var body := Label.new()
 		body.text = str(entry.get("content", ""))
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
 		body.add_theme_font_size_override("font_size", 14)
+		body.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 		cv.add_child(body)
 
 		var ref := Label.new()
 		ref.text = "Sumber: " + str(entry.get("reference", "-"))
 		ref.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ref.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
 		ref.add_theme_font_size_override("font_size", 12)
-		ref.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
+		ref.add_theme_color_override("font_color", AssetLoader.COLOR_INK_MUTED)
 		cv.add_child(ref)
 
 
@@ -229,17 +250,28 @@ func _build_hud() -> void:
 	root.theme = AssetLoader.build_theme()
 	add_child(root)
 
-	# Top Bar
+	# Top Bar bergaya bilah hijau keraton & lis emas bawah tipis (seragam dengan MainMenu)
 	var top_bar := PanelContainer.new()
 	top_bar.anchor_left = 0.0
 	top_bar.anchor_right = 1.0
 	top_bar.anchor_top = 0.0
-	top_bar.offset_bottom = 66
-	top_bar.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color(0.17, 0.10, 0.07, 0.94), AssetLoader.COLOR_GOLD, 0, 2, 10))
+	top_bar.offset_bottom = 68
+	var bar_sb := StyleBoxFlat.new()
+	bar_sb.bg_color = Color(0.08, 0.12, 0.10, 0.94)
+	bar_sb.border_color = AssetLoader.COLOR_GOLD_MUTED
+	bar_sb.border_width_bottom = 2
+	bar_sb.content_margin_left = 18
+	bar_sb.content_margin_right = 18
+	bar_sb.content_margin_top = 8
+	bar_sb.content_margin_bottom = 8
+	bar_sb.shadow_color = Color(0.02, 0.02, 0.01, 0.45)
+	bar_sb.shadow_size = 8
+	bar_sb.shadow_offset = Vector2(0, 3)
+	top_bar.add_theme_stylebox_override("panel", bar_sb)
 	root.add_child(top_bar)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 14)
+	hbox.add_theme_constant_override("separation", 12)
 	top_bar.add_child(hbox)
 
 	var title_col := VBoxContainer.new()
@@ -249,44 +281,58 @@ func _build_hud() -> void:
 
 	_level_title_label = Label.new()
 	_level_title_label.text = "Jejak Sang Ratu"
-	_level_title_label.add_theme_font_size_override("font_size", 17)
-	_level_title_label.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	_level_title_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	_level_title_label.add_theme_font_size_override("font_size", 16)
+	_level_title_label.add_theme_color_override("font_color", Color("#F3DC9F"))
 	title_col.add_child(_level_title_label)
 
 	_objective_label = Label.new()
 	_objective_label.text = "Misi: Jelajahi arena sejarah."
-	_objective_label.add_theme_font_size_override("font_size", 14)
-	_objective_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM)
+	_objective_label.add_theme_font_override("font", AssetLoader.get_font_ui(false))
+	_objective_label.add_theme_font_size_override("font_size", 13)
+	_objective_label.add_theme_color_override("font_color", Color("#E9DEC7"))
 	_objective_label.clip_text = true
 	title_col.add_child(_objective_label)
 
 	var score_pill := PanelContainer.new()
-	score_pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_TERRACOTTA, AssetLoader.COLOR_GOLD, 8, 2, 8))
+	score_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	score_pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 5, 1, 8))
 	hbox.add_child(score_pill)
 
 	_score_label = Label.new()
 	_score_label.text = "Skor: 0"
-	_score_label.add_theme_font_size_override("font_size", 16)
+	_score_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	_score_label.add_theme_font_size_override("font_size", 15)
+	_score_label.add_theme_color_override("font_color", Color("#F6E3B0"))
 	score_pill.add_child(_score_label)
 
 	_archive_button = Button.new()
-	_archive_button.text = "Arsip (0)"
-	_archive_button.custom_minimum_size = Vector2(110, 38)
-	_archive_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+	_archive_button.text = "Arsip (0/9)"
+	_archive_button.custom_minimum_size = Vector2(118, 36)
+	_archive_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_archive_button.add_theme_font_size_override("font_size", 13)
+	_archive_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
+	_archive_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
 	_archive_button.pressed.connect(_on_open_archives_pressed)
 	hbox.add_child(_archive_button)
 
 	_mute_button = Button.new()
-	_mute_button.text = "🔊"
-	_mute_button.custom_minimum_size = Vector2(46, 38)
-	_mute_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD))
+	_mute_button.text = "Audio: ON"
+	_mute_button.custom_minimum_size = Vector2(92, 36)
+	_mute_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_mute_button.add_theme_font_size_override("font_size", 13)
+	_mute_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD_MUTED))
+	_mute_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.1), AssetLoader.COLOR_GOLD))
 	_mute_button.pressed.connect(_on_mute_pressed)
 	hbox.add_child(_mute_button)
 
 	var pause_btn := Button.new()
 	pause_btn.text = "Pause"
-	pause_btn.custom_minimum_size = Vector2(84, 38)
-	pause_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD))
+	pause_btn.custom_minimum_size = Vector2(82, 36)
+	pause_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pause_btn.add_theme_font_size_override("font_size", 13)
+	pause_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD_MUTED))
+	pause_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.1), AssetLoader.COLOR_GOLD))
 	pause_btn.pressed.connect(_toggle_pause)
 	hbox.add_child(pause_btn)
 
@@ -294,9 +340,9 @@ func _build_hud() -> void:
 	_toast_panel = PanelContainer.new()
 	_toast_panel.anchor_left = 0.5
 	_toast_panel.anchor_right = 0.5
-	_toast_panel.offset_left = -240
-	_toast_panel.offset_right = 240
-	_toast_panel.offset_top = 76
+	_toast_panel.offset_left = -250
+	_toast_panel.offset_right = 250
+	_toast_panel.offset_top = 78
 	_toast_panel.offset_bottom = 122
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_panel.visible = false
@@ -304,11 +350,12 @@ func _build_hud() -> void:
 
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast_label.add_theme_font_size_override("font_size", 16)
-	_toast_label.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	_toast_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_toast_label.add_theme_font_size_override("font_size", 14)
+	_toast_label.add_theme_color_override("font_color", Color("#F5DFAA"))
 	_toast_panel.add_child(_toast_label)
 
-	# Modal Layer di atas ChallengeLayer (45) & DialogueLayer (60) agar Pause/Arsip tidak pernah tersembunyi di belakang mini-game
+	# Modal Layer di atas ChallengeLayer (45) & DialogueLayer (60)
 	var modal_layer := CanvasLayer.new()
 	modal_layer.name = "ModalLayer"
 	modal_layer.layer = 70
@@ -322,11 +369,11 @@ func _build_hud() -> void:
 	modal_root.theme = AssetLoader.build_theme()
 	modal_layer.add_child(modal_root)
 
-	# Pause Overlay
+	# === Pause Overlay ===
 	_pause_overlay = _make_modal_backdrop(modal_root)
 	var pause_card := PanelContainer.new()
-	pause_card.custom_minimum_size = Vector2(400, 320)
-	pause_card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_PANEL_DARK, AssetLoader.COLOR_GOLD, 14, 3, 24))
+	pause_card.custom_minimum_size = Vector2(410, 320)
+	pause_card.add_theme_stylebox_override("panel", AssetLoader.create_heritage_panel_style(26, 8))
 	_pause_overlay.get_node("Center").add_child(pause_card)
 
 	var pv := VBoxContainer.new()
@@ -337,12 +384,22 @@ func _build_hud() -> void:
 	var pt := Label.new()
 	pt.text = "PERMAINAN DIJEDA"
 	pt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pt.add_theme_font_size_override("font_size", 24)
-	pt.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	pt.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	pt.add_theme_font_size_override("font_size", 22)
+	pt.add_theme_color_override("font_color", Color("#F5DFAA"))
 	pv.add_child(pt)
+
+	var pdiv := ColorRect.new()
+	pdiv.custom_minimum_size = Vector2(240, 1)
+	pdiv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pdiv.color = Color(0.72, 0.59, 0.29, 0.55)
+	pv.add_child(pdiv)
 
 	var resume_btn := Button.new()
 	resume_btn.text = "Lanjutkan Bermain"
+	resume_btn.custom_minimum_size = Vector2(0, 44)
+	resume_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
+	resume_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	resume_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		_toggle_pause()
@@ -351,7 +408,9 @@ func _build_hud() -> void:
 
 	var help_btn := Button.new()
 	help_btn.text = "Petunjuk Singkat"
-	help_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+	help_btn.custom_minimum_size = Vector2(0, 42)
+	help_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
+	help_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
 	help_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		_help_overlay.visible = true
@@ -360,7 +419,9 @@ func _build_hud() -> void:
 
 	var menu_btn := Button.new()
 	menu_btn.text = "Kembali ke Menu Utama"
-	menu_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_DARK_BROWN, AssetLoader.COLOR_GOLD))
+	menu_btn.custom_minimum_size = Vector2(0, 42)
+	menu_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD_MUTED))
+	menu_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.1), AssetLoader.COLOR_GOLD))
 	menu_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		_is_paused = false
@@ -369,32 +430,46 @@ func _build_hud() -> void:
 	)
 	pv.add_child(menu_btn)
 
-	# Archive List Overlay
+	# === Archive Ledger Overlay (Sampul Kayu Jati + Lembaran Perkamen) ===
 	_archive_overlay = _make_modal_backdrop(modal_root)
-	var arch_card := PanelContainer.new()
-	arch_card.custom_minimum_size = Vector2(780, 520)
-	arch_card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_PANEL_DARK, AssetLoader.COLOR_GOLD, 14, 3, 20))
-	_archive_overlay.get_node("Center").add_child(arch_card)
+	var arch_cover := PanelContainer.new()
+	arch_cover.custom_minimum_size = Vector2(820, 540)
+	arch_cover.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 6, 2, 10))
+	_archive_overlay.get_node("Center").add_child(arch_cover)
+
+	var arch_page := PanelContainer.new()
+	arch_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arch_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	arch_page.add_theme_stylebox_override("panel", AssetLoader.create_parchment_style(20, 3))
+	arch_cover.add_child(arch_page)
 
 	var av := VBoxContainer.new()
 	av.add_theme_constant_override("separation", 12)
-	arch_card.add_child(av)
+	arch_page.add_child(av)
 
 	var ah := HBoxContainer.new()
 	av.add_child(ah)
 	var at := Label.new()
-	at.text = "CATATAN ARSIP SEJARAH TERKUMPUL"
-	at.add_theme_font_size_override("font_size", 22)
-	at.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	at.text = "BUNDEL CATATAN ARSIP SEJARAH"
+	at.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	at.add_theme_font_size_override("font_size", 21)
+	at.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 	at.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ah.add_child(at)
 	var aclose := Button.new()
 	aclose.text = "Tutup ✕"
+	aclose.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
+	aclose.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	aclose.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		_archive_overlay.visible = false
 	)
 	ah.add_child(aclose)
+
+	var arule := ColorRect.new()
+	arule.custom_minimum_size = Vector2(0, 2)
+	arule.color = AssetLoader.COLOR_PARCHMENT_RULE
+	av.add_child(arule)
 
 	var ascroll := ScrollContainer.new()
 	ascroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -405,63 +480,100 @@ func _build_hud() -> void:
 	_archive_list_vbox.add_theme_constant_override("separation", 10)
 	ascroll.add_child(_archive_list_vbox)
 
-	# Single Archive Discovery Popup
+	# === Single Archive Discovery Popup (Folio Manuskrip Lontar ala Valiant Hearts / Pentiment) ===
 	_archive_popup_overlay = _make_modal_backdrop(modal_root)
+	var ap_cover := PanelContainer.new()
+	ap_cover.custom_minimum_size = Vector2(720, 420)
+	ap_cover.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 6, 2, 10))
+	_archive_popup_overlay.get_node("Center").add_child(ap_cover)
+
 	var ap_card := PanelContainer.new()
-	ap_card.custom_minimum_size = Vector2(680, 390)
-	ap_card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_PANEL_DARK, AssetLoader.COLOR_GOLD, 14, 3, 24))
-	_archive_popup_overlay.get_node("Center").add_child(ap_card)
+	ap_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ap_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ap_card.add_theme_stylebox_override("panel", AssetLoader.create_parchment_style(24, 3))
+	ap_cover.add_child(ap_card)
 
 	var apv := VBoxContainer.new()
-	apv.add_theme_constant_override("separation", 12)
+	apv.add_theme_constant_override("separation", 10)
 	ap_card.add_child(apv)
 
+	var ap_kicker := Label.new()
+	ap_kicker.text = "LEMBAR TEMUAN ARSIP SEJARAH  •  JEPARA ABAD XVI"
+	ap_kicker.add_theme_font_override("font", AssetLoader.get_font_display(false))
+	ap_kicker.add_theme_font_size_override("font_size", 11)
+	ap_kicker.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD_DARK)
+	apv.add_child(ap_kicker)
+
 	var aph := HBoxContainer.new()
+	aph.add_theme_constant_override("separation", 12)
 	apv.add_child(aph)
 
 	_archive_popup_title = Label.new()
 	_archive_popup_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_archive_popup_title.add_theme_font_override("font", AssetLoader.get_font_display(true))
 	_archive_popup_title.add_theme_font_size_override("font_size", 22)
-	_archive_popup_title.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	_archive_popup_title.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 	_archive_popup_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	aph.add_child(_archive_popup_title)
 
 	_archive_popup_tag_panel = PanelContainer.new()
+	_archive_popup_tag_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	aph.add_child(_archive_popup_tag_panel)
 
 	_archive_popup_tag_label = Label.new()
-	_archive_popup_tag_label.add_theme_font_size_override("font_size", 13)
+	_archive_popup_tag_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_archive_popup_tag_label.add_theme_font_size_override("font_size", 12)
+	_archive_popup_tag_label.add_theme_color_override("font_color", Color("#F8F1E3"))
 	_archive_popup_tag_panel.add_child(_archive_popup_tag_label)
+
+	var ap_rule := ColorRect.new()
+	ap_rule.custom_minimum_size = Vector2(0, 2)
+	ap_rule.color = AssetLoader.COLOR_PARCHMENT_RULE
+	apv.add_child(ap_rule)
 
 	_archive_popup_body = RichTextLabel.new()
 	_archive_popup_body.bbcode_enabled = true
 	_archive_popup_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_archive_popup_body.add_theme_font_override("normal_font", AssetLoader.get_font_serif(false, false))
+	_archive_popup_body.add_theme_font_override("bold_font", AssetLoader.get_font_serif(true, false))
+	_archive_popup_body.add_theme_font_override("italics_font", AssetLoader.get_font_serif(false, true))
 	_archive_popup_body.add_theme_font_size_override("normal_font_size", 16)
+	_archive_popup_body.add_theme_color_override("default_color", AssetLoader.COLOR_INK)
 	apv.add_child(_archive_popup_body)
 
+	var ap_rule2 := ColorRect.new()
+	ap_rule2.custom_minimum_size = Vector2(0, 1)
+	ap_rule2.color = AssetLoader.COLOR_PARCHMENT_RULE
+	apv.add_child(ap_rule2)
+
 	var apf := HBoxContainer.new()
+	apf.add_theme_constant_override("separation", 12)
 	apv.add_child(apf)
 
 	_archive_popup_ref = Label.new()
 	_archive_popup_ref.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_archive_popup_ref.add_theme_font_size_override("font_size", 13)
-	_archive_popup_ref.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
+	_archive_popup_ref.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
+	_archive_popup_ref.add_theme_font_size_override("font_size", 12)
+	_archive_popup_ref.add_theme_color_override("font_color", AssetLoader.COLOR_INK_MUTED)
 	_archive_popup_ref.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	apf.add_child(_archive_popup_ref)
 
 	var ap_ok := Button.new()
 	ap_ok.text = "Simpan ke Catatan ✓"
+	ap_ok.custom_minimum_size = Vector2(180, 38)
+	ap_ok.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
+	ap_ok.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	ap_ok.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		_archive_popup_overlay.visible = false
 	)
 	apf.add_child(ap_ok)
 
-	# Quick Help Overlay inside Pause
+	# === Quick Help Overlay inside Pause ===
 	_help_overlay = _make_modal_backdrop(modal_root)
 	var hc := PanelContainer.new()
-	hc.custom_minimum_size = Vector2(560, 340)
-	hc.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_PANEL_DARK, AssetLoader.COLOR_GOLD, 14, 3, 22))
+	hc.custom_minimum_size = Vector2(580, 340)
+	hc.add_theme_stylebox_override("panel", AssetLoader.create_heritage_panel_style(24, 8))
 	_help_overlay.get_node("Center").add_child(hc)
 
 	var hv := VBoxContainer.new()
@@ -470,23 +582,28 @@ func _build_hud() -> void:
 
 	var htitle := Label.new()
 	htitle.text = "PETUNJUK SINGKAT"
-	htitle.add_theme_font_size_override("font_size", 22)
-	htitle.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD)
+	htitle.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	htitle.add_theme_font_size_override("font_size", 20)
+	htitle.add_theme_color_override("font_color", Color("#F5DFAA"))
 	hv.add_child(htitle)
 
 	var hbody := Label.new()
 	hbody.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hbody.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hbody.add_theme_font_override("font", AssetLoader.get_font_ui(false))
+	hbody.add_theme_font_size_override("font_size", 15)
 	hbody.text = (
 		"• Gerak: WASD / Panah atau Klik lantai arena.\n"
-		+ "• Interaksi: Dekati NPC/Arsip/Tantangan lalu tekan E atau Klik ikonnya.\n"
-		+ "• Skor: Misi Utama +30 | Tantangan/Kuis Benar +10 | Arsip +5 | Salah 0 (bisa coba lagi).\n"
+		+ "• Interaksi: Dekati NPC / Arsip / Tantangan lalu tekan E atau Klik ikonnya.\n"
+		+ "• Skor: Misi Utama +30 | Tantangan / Kuis Benar +10 | Arsip +5 | Salah 0 (bisa coba lagi).\n"
 		+ "• Label Sumber: FAKTA (sejarah terverifikasi), TRADISI (babad/tutur), FIKSI GAME (narasi pemandu)."
 	)
 	hv.add_child(hbody)
 
 	var hclose := Button.new()
 	hclose.text = "Tutup"
+	hclose.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
+	hclose.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	hclose.pressed.connect(func():
 		AudioManager.play_sfx("click")
 		_help_overlay.visible = false
@@ -503,7 +620,7 @@ func _make_modal_backdrop(parent: Control) -> Control:
 	var dim := ColorRect.new()
 	dim.name = "Dim"
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.06, 0.03, 0.02, 0.72)
+	dim.color = Color(0.05, 0.07, 0.06, 0.72)
 	wrap.add_child(dim)
 
 	var center := CenterContainer.new()

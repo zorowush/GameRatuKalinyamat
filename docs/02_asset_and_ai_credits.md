@@ -18,6 +18,7 @@ Dokumen ini mencatat seluruh sumber referensi sejarah, asal aset visual/audio/ko
 | Aset | Sumber | Lisensi | Status |
 | :--- | :--- | :--- | :--- |
 | `icon.svg` | Template bawaan Godot Engine 4 | MIT License | Aktif |
+| Tipografi Resmi (`Cinzel.ttf` — Natanael Gama, `Lora.ttf` & `Lora-Italic.ttf` — Cyreal, `PlusJakartaSans.ttf` — Tokotype Indonesia, via Google Fonts) | Google Fonts (Open Source) | SIL Open Font License 1.1 | **Terintegrasi** (`Assets/Fonts/`) |
 | Potret Karakter (`portrait_retna_muda.png`, `portrait_ratu.png`, `portrait_sultan_trenggana.png`, `portrait_pangeran_hadiri.png`, `portrait_penasihat.png` [basis pedagang], `portrait_utusan.png`, `portrait_laksamana.png` [basis prajurit]) — `144×144` PNG | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/Characters/`) |
 | Spritesheet Animasi Jalan 4 Arah (`walk_retna_muda.png`, `walk_ratu.png`, `walk_sultan_trenggana.png`, `walk_pangeran_hadiri.png`, `walk_penasihat.png`, `walk_utusan.png`, `walk_prajurit.png`, `player_ratu.png`) — `144×192` / `48×48` PNG | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/Characters/`) |
 | Peta Latar Scrolling Pixel-Art (`bg_level1.png`, `bg_level2.png`, `bg_level3.png` — `2304×768`, dirender bersih dari tilemap tanpa baked NPC) | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/Environments/`) |
