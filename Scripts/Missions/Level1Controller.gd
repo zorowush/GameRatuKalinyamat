@@ -13,11 +13,11 @@ func _ready() -> void:
 	init_arena(
 		1,
 		"Level 1: Putri dari Demak (Keraton Demak & Danaraja)",
-		"res://Assets/Environments/bg_level1.png",
+		"res://Assets/Environments/map_level1_keraton.jpg",
 		Color("#352017"),
 		AssetLoader.COLOR_TERRACOTTA,
-		Vector2(240, 575),
-		Rect2(50, 485, 2060, 190),
+		Vector2(1024, 1120),
+		Rect2(165, 225, 1715, 1120),
 		"res://Assets/Characters/walk_retna_muda.png"
 	)
 	player.set_character_label("Retna Kencana")
@@ -43,20 +43,32 @@ func _play_intro_dialogue() -> void:
 
 
 func _spawn_level1_spots() -> void:
-	# NPC Penasihat Keraton (halaman depan Pendopo Demak)
-	spawn_spot("npc_penasihat", "Ki Wira\n(Penasihat Keraton)", "npc", Vector2(630, 555), "res://Assets/Characters/walk_penasihat.png")
+	# NPC Penasihat Keraton (halaman depan Pendopo Tengah)
+	spawn_spot("npc_penasihat", "Ki Wira\n(Penasihat Keraton)", "npc", Vector2(1024, 965), "res://Assets/Characters/walk_penasihat.png")
 
-	# 3 Arsip Sejarah Level 1 (tersebar di jalur halaman Keraton 2160x720)
-	spawn_spot("l1_arc_silsilah", "Arsip: Silsilah\nRetna Kencana", "archive", Vector2(157, 595), "res://Assets/Objects/icon_archive.png")
-	spawn_spot("l1_arc_hadiri", "Arsip: Versi Asal\nPangeran Hadiri", "archive", Vector2(1260, 625), "res://Assets/Objects/icon_archive.png")
-	spawn_spot("l1_arc_sengkalan", "Arsip: Sengkalan\n10 April 1549", "archive", Vector2(1730, 625), "res://Assets/Objects/icon_archive.png")
+	# 3 Arsip Sejarah Level 1 (tersebar di kompleks Keraton 2048x1638)
+	spawn_spot("l1_arc_silsilah", "Arsip: Silsilah\nRetna Kencana", "archive", Vector2(500, 960), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l1_arc_hadiri", "Arsip: Versi Asal\nPangeran Hadiri", "archive", Vector2(1545, 725), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l1_arc_sengkalan", "Arsip: Sengkalan\n10 April 1549", "archive", Vector2(435, 340), "res://Assets/Objects/icon_archive.png")
 
 	# 2 Tantangan Utama Level 1
-	spawn_spot("challenge_chronology", "Tantangan 1A:\nKronologi Demak", "challenge", Vector2(920, 565), "res://Assets/Objects/icon_challenge.png")
-	spawn_spot("challenge_tapa", "Tantangan 1B:\nInvestigasi Danaraja", "challenge", Vector2(1530, 560), "res://Assets/Objects/icon_challenge.png")
+	spawn_spot("challenge_chronology", "Tantangan 1A:\nKronologi Demak", "challenge", Vector2(725, 680), "res://Assets/Objects/icon_challenge.png")
+	spawn_spot("challenge_tapa", "Tantangan 1B:\nInvestigasi Danaraja", "challenge", Vector2(1630, 340), "res://Assets/Objects/icon_challenge.png")
 
-	# Gerbang Akhir Level 1 (Gapura Candi Bentar sisi kanan)
-	spawn_spot("gate_penobatan", "Gerbang Penobatan\n1549 (Tamat Lv.1)", "gate", Vector2(1975, 540), "res://Assets/Objects/icon_gate.png")
+	# Gerbang Akhir Level 1 (Tangga Dalem Ageng)
+	spawn_spot("gate_penobatan", "Gerbang Penobatan\n1549 (Tamat Lv.1)", "gate", Vector2(1024, 510), "res://Assets/Objects/icon_gate.png")
+
+
+func get_primary_objective_spot_id() -> String:
+	if not MissionManager.is_step_completed("l1_intro"):
+		return "npc_penasihat"
+	if not MissionManager.is_step_completed("l1_challenge_chronology"):
+		return "challenge_chronology"
+	if not MissionManager.is_step_completed("l1_challenge_tapa"):
+		return "challenge_tapa"
+	if not MissionManager.is_step_completed("l1_complete"):
+		return "gate_penobatan"
+	return ""
 
 
 func _sync_completed_visuals() -> void:

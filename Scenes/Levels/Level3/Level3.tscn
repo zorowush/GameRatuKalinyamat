@@ -1,7 +1,7 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Missions/Level3Controller.gd" id="1_lvl3"]
-[ext_resource type="Texture2D" path="res://Assets/Environments/bg_level3.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Assets/Environments/map_level3_malaka.jpg" id="2_bg"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_ratu.png" id="3_ratu"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_prajurit.png" id="4_prajurit"]
 [ext_resource type="Texture2D" path="res://Assets/Objects/icon_archive.png" id="5_archive"]
@@ -9,20 +9,120 @@
 [ext_resource type="Texture2D" path="res://Assets/Objects/icon_gate.png" id="7_gate"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/PlusJakartaSans.ttf" id="8_font"]
 
+[sub_resource type="RectangleShape2D" id="Rect_wall_n"]
+size = Vector2(2100, 165)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_w"]
+size = Vector2(125, 1403)
+
+[sub_resource type="RectangleShape2D" id="Rect_ocean_e"]
+size = Vector2(195, 868)
+
+[sub_resource type="RectangleShape2D" id="Rect_fortress"]
+size = Vector2(895, 550)
+
+[sub_resource type="RectangleShape2D" id="Rect_ocean_1"]
+size = Vector2(640, 383)
+
+[sub_resource type="RectangleShape2D" id="Rect_ocean_2"]
+size = Vector2(160, 418)
+
+[sub_resource type="RectangleShape2D" id="Rect_ocean_3"]
+size = Vector2(1090, 393)
+
+[sub_resource type="RectangleShape2D" id="Rect_ocean_b"]
+size = Vector2(2100, 188)
+
+[sub_resource type="RectangleShape2D" id="Rect_market_w"]
+size = Vector2(430, 285)
+
+[sub_resource type="RectangleShape2D" id="Rect_house_mw"]
+size = Vector2(190, 140)
+
+[sub_resource type="RectangleShape2D" id="Rect_monument"]
+size = Vector2(120, 115)
+
+[sub_resource type="RectangleShape2D" id="Rect_pavilion_nw"]
+size = Vector2(265, 165)
+
+[sub_resource type="RectangleShape2D" id="Rect_shipyard_e"]
+size = Vector2(370, 215)
+
+[sub_resource type="RectangleShape2D" id="Rect_dock_wh"]
+size = Vector2(240, 120)
+
 [node name="Level3" type="Node2D"]
 script = ExtResource("1_lvl3")
 
 [node name="ArenaBackground" type="Sprite2D" parent="."]
 z_index = -10
-texture_filter = 1
-scale = Vector2(0.9375, 0.9375)
+texture_filter = 2
+scale = Vector2(1.75, 1.75)
 texture = ExtResource("2_bg")
 centered = false
 metadata/_edit_lock_ = true
 
+[node name="MapCollisions" type="StaticBody2D" parent="."]
+
+[node name="WallNorth" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1050, 82.5)
+shape = SubResource("Rect_wall_n")
+
+[node name="WallWest" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(62.5, 866.5)
+shape = SubResource("Rect_wall_w")
+
+[node name="OceanEast" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(2002.5, 1134)
+shape = SubResource("Rect_ocean_e")
+
+[node name="FortressCompound" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1517.5, 390)
+shape = SubResource("Rect_fortress")
+
+[node name="OceanLeftOfPier1" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(320, 1376.5)
+shape = SubResource("Rect_ocean_1")
+
+[node name="OceanBetweenPier1And2" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(825, 1359)
+shape = SubResource("Rect_ocean_2")
+
+[node name="OceanRightOfPier2" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1555, 1371.5)
+shape = SubResource("Rect_ocean_3")
+
+[node name="OceanBottom" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1050, 1474)
+shape = SubResource("Rect_ocean_b")
+
+[node name="MarketBlockWest" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(355, 737.5)
+shape = SubResource("Rect_market_w")
+
+[node name="HouseMidWest" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(800, 885)
+shape = SubResource("Rect_house_mw")
+
+[node name="MonumentCenter" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(630, 497.5)
+shape = SubResource("Rect_monument")
+
+[node name="PavilionNorthWest" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(607.5, 277.5)
+shape = SubResource("Rect_pavilion_nw")
+
+[node name="ShipyardEast" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1675, 962.5)
+shape = SubResource("Rect_shipyard_e")
+
+[node name="DockWarehouse" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(440, 1125)
+shape = SubResource("Rect_dock_wh")
+
 [node name="PlayerStart" type="Node2D" parent="."]
 z_index = 5
-position = Vector2(220, 565)
+position = Vector2(955, 1180)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="PlayerStart"]
@@ -49,7 +149,7 @@ horizontal_alignment = 1
 z_index = 3
 
 [node name="npc_laksamana" type="Node2D" parent="Spots"]
-position = Vector2(385, 585)
+position = Vector2(945, 1005)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/npc_laksamana"]
@@ -74,7 +174,7 @@ text = "Kiai Demang Laksamana
 horizontal_alignment = 1
 
 [node name="l3_arc_1551" type="Node2D" parent="Spots"]
-position = Vector2(660, 560)
+position = Vector2(695, 1235)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l3_arc_1551"]
@@ -97,7 +197,7 @@ Malaka 1551"
 horizontal_alignment = 1
 
 [node name="l3_arc_1574" type="Node2D" parent="Spots"]
-position = Vector2(940, 575)
+position = Vector2(1335, 1020)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l3_arc_1574"]
@@ -120,7 +220,7 @@ Malaka 1574"
 horizontal_alignment = 1
 
 [node name="l3_arc_pahlawan" type="Node2D" parent="Spots"]
-position = Vector2(1455, 610)
+position = Vector2(825, 485)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l3_arc_pahlawan"]
@@ -143,7 +243,7 @@ Nasional 2023"
 horizontal_alignment = 1
 
 [node name="challenge_expedition" type="Node2D" parent="Spots"]
-position = Vector2(1220, 565)
+position = Vector2(1515, 705)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/challenge_expedition"]
@@ -166,7 +266,7 @@ Peta Strategi Malaka"
 horizontal_alignment = 1
 
 [node name="challenge_quiz" type="Node2D" parent="Spots"]
-position = Vector2(1690, 565)
+position = Vector2(620, 405)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/challenge_quiz"]
@@ -189,7 +289,7 @@ Warisan & Evaluasi"
 horizontal_alignment = 1
 
 [node name="gate_epilog" type="Node2D" parent="Spots"]
-position = Vector2(1960, 560)
+position = Vector2(820, 235)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/gate_epilog"]

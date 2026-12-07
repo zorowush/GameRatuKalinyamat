@@ -11,6 +11,7 @@ var movement_locked: bool = false
 var _click_target: Vector2 = Vector2.ZERO
 var _has_click_target: bool = false
 var _click_ripple_time: float = 0.0
+var _stuck_timer: float = 0.0
 var _sprite: Sprite2D
 var _anim_sprite: AnimatedSprite2D
 var _camera: Camera2D
@@ -33,7 +34,7 @@ func configure_camera(world_width: float, world_height: float) -> void:
 		_camera = Camera2D.new()
 		_camera.name = "Camera2D"
 		add_child(_camera)
-	if world_width > 1280.5:
+	if world_width > 1280.5 or world_height > 720.5:
 		_camera.enabled = true
 		_camera.limit_left = 0
 		_camera.limit_right = int(roundf(world_width))
@@ -55,6 +56,7 @@ func set_move_target(world_pos: Vector2) -> void:
 	)
 	_has_click_target = true
 	_click_ripple_time = 0.0
+	_stuck_timer = 0.0
 
 
 func clear_move_target() -> void:
@@ -92,9 +94,18 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = Vector2.ZERO
 
+	var prev_pos := global_position
 	move_and_slide()
 	global_position.x = clampf(global_position.x, arena_bounds.position.x, arena_bounds.end.x)
 	global_position.y = clampf(global_position.y, arena_bounds.position.y, arena_bounds.end.y)
+	if _has_click_target:
+		if global_position.distance_to(prev_pos) < 0.8 and get_slide_collision_count() > 0:
+			_stuck_timer += delta
+			if _stuck_timer >= 0.30:
+				_has_click_target = false
+				velocity = Vector2.ZERO
+		else:
+			_stuck_timer = 0.0
 	_update_animation()
 	queue_redraw()
 

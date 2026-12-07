@@ -1,7 +1,7 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Missions/Level1Controller.gd" id="1_lvl1"]
-[ext_resource type="Texture2D" path="res://Assets/Environments/bg_level1.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Assets/Environments/map_level1_keraton.jpg" id="2_bg"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_retna_muda.png" id="3_retna"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_penasihat.png" id="4_penasihat"]
 [ext_resource type="Texture2D" path="res://Assets/Objects/icon_archive.png" id="5_archive"]
@@ -9,20 +9,120 @@
 [ext_resource type="Texture2D" path="res://Assets/Objects/icon_gate.png" id="7_gate"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/PlusJakartaSans.ttf" id="8_font"]
 
+[sub_resource type="RectangleShape2D" id="Rect_wall_n"]
+size = Vector2(2048, 225)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_sl"]
+size = Vector2(950, 373)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_sr"]
+size = Vector2(948, 373)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_sg"]
+size = Vector2(150, 293)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_w"]
+size = Vector2(165, 1040)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_e"]
+size = Vector2(168, 1040)
+
+[sub_resource type="RectangleShape2D" id="Rect_pond_l"]
+size = Vector2(425, 220)
+
+[sub_resource type="RectangleShape2D" id="Rect_pond_r"]
+size = Vector2(425, 220)
+
+[sub_resource type="RectangleShape2D" id="Rect_pendopo"]
+size = Vector2(405, 290)
+
+[sub_resource type="RectangleShape2D" id="Rect_dalem"]
+size = Vector2(670, 230)
+
+[sub_resource type="RectangleShape2D" id="Rect_sayap_w"]
+size = Vector2(415, 200)
+
+[sub_resource type="RectangleShape2D" id="Rect_sayap_e"]
+size = Vector2(415, 200)
+
+[sub_resource type="RectangleShape2D" id="Rect_rumah_l"]
+size = Vector2(195, 145)
+
+[sub_resource type="RectangleShape2D" id="Rect_rumah_r"]
+size = Vector2(155, 145)
+
 [node name="Level1" type="Node2D"]
 script = ExtResource("1_lvl1")
 
 [node name="ArenaBackground" type="Sprite2D" parent="."]
 z_index = -10
-texture_filter = 1
-scale = Vector2(0.9375, 0.9375)
+texture_filter = 2
+scale = Vector2(2, 2)
 texture = ExtResource("2_bg")
 centered = false
 metadata/_edit_lock_ = true
 
+[node name="MapCollisions" type="StaticBody2D" parent="."]
+
+[node name="WallNorth" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1024, 112.5)
+shape = SubResource("Rect_wall_n")
+
+[node name="WallSouthLeft" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(475, 1451.5)
+shape = SubResource("Rect_wall_sl")
+
+[node name="WallSouthRight" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1574, 1451.5)
+shape = SubResource("Rect_wall_sr")
+
+[node name="WallSouthGate" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1025, 1491.5)
+shape = SubResource("Rect_wall_sg")
+
+[node name="WallWest" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(82.5, 745)
+shape = SubResource("Rect_wall_w")
+
+[node name="WallEast" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1964, 745)
+shape = SubResource("Rect_wall_e")
+
+[node name="PondLeft" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(442.5, 1125)
+shape = SubResource("Rect_pond_l")
+
+[node name="PondRight" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1607.5, 1125)
+shape = SubResource("Rect_pond_r")
+
+[node name="PendopoTengah" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1022.5, 725)
+shape = SubResource("Rect_pendopo")
+
+[node name="DalemAgeng" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1025, 340)
+shape = SubResource("Rect_dalem")
+
+[node name="SayapBarat" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(422.5, 550)
+shape = SubResource("Rect_sayap_w")
+
+[node name="SayapTimur" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1622.5, 550)
+shape = SubResource("Rect_sayap_e")
+
+[node name="RumahKiri" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(502.5, 837.5)
+shape = SubResource("Rect_rumah_l")
+
+[node name="RumahKanan" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1512.5, 882.5)
+shape = SubResource("Rect_rumah_r")
+
 [node name="PlayerStart" type="Node2D" parent="."]
 z_index = 5
-position = Vector2(240, 575)
+position = Vector2(1024, 1120)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="PlayerStart"]
@@ -49,7 +149,7 @@ horizontal_alignment = 1
 z_index = 3
 
 [node name="npc_penasihat" type="Node2D" parent="Spots"]
-position = Vector2(630, 555)
+position = Vector2(1024, 965)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/npc_penasihat"]
@@ -74,7 +174,7 @@ text = "Ki Wira
 horizontal_alignment = 1
 
 [node name="l1_arc_silsilah" type="Node2D" parent="Spots"]
-position = Vector2(157, 595)
+position = Vector2(500, 960)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l1_arc_silsilah"]
@@ -97,7 +197,7 @@ Retna Kencana"
 horizontal_alignment = 1
 
 [node name="l1_arc_hadiri" type="Node2D" parent="Spots"]
-position = Vector2(1260, 625)
+position = Vector2(1545, 725)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l1_arc_hadiri"]
@@ -120,7 +220,7 @@ Pangeran Hadiri"
 horizontal_alignment = 1
 
 [node name="l1_arc_sengkalan" type="Node2D" parent="Spots"]
-position = Vector2(1730, 625)
+position = Vector2(435, 340)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l1_arc_sengkalan"]
@@ -143,7 +243,7 @@ text = "Arsip: Sengkalan
 horizontal_alignment = 1
 
 [node name="challenge_chronology" type="Node2D" parent="Spots"]
-position = Vector2(920, 565)
+position = Vector2(725, 680)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/challenge_chronology"]
@@ -166,7 +266,7 @@ Kronologi Demak"
 horizontal_alignment = 1
 
 [node name="challenge_tapa" type="Node2D" parent="Spots"]
-position = Vector2(1530, 560)
+position = Vector2(1630, 340)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/challenge_tapa"]
@@ -189,7 +289,7 @@ Investigasi Danaraja"
 horizontal_alignment = 1
 
 [node name="gate_penobatan" type="Node2D" parent="Spots"]
-position = Vector2(1975, 540)
+position = Vector2(1024, 510)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/gate_penobatan"]

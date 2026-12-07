@@ -102,29 +102,54 @@ func _build_visual() -> void:
 	_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_icon_rect)
 
+	var title_pill := PanelContainer.new()
+	title_pill.position = Vector2(-100, 34)
+	title_pill.size = Vector2(200, 38)
+	title_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pill_sb := StyleBoxFlat.new()
+	pill_sb.bg_color = Color(0.06, 0.09, 0.07, 0.86)
+	pill_sb.border_color = Color(0.84, 0.68, 0.34, 0.72)
+	pill_sb.set_border_width_all(1)
+	pill_sb.set_corner_radius_all(7)
+	pill_sb.content_margin_left = 7
+	pill_sb.content_margin_right = 7
+	pill_sb.content_margin_top = 3
+	pill_sb.content_margin_bottom = 4
+	title_pill.add_theme_stylebox_override("panel", pill_sb)
+	add_child(title_pill)
+
 	_title_label = Label.new()
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_label.position = Vector2(-95, 36)
-	_title_label.size = Vector2(190, 40)
+	_title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	_title_label.add_theme_font_size_override("font_size", 12)
-	_title_label.add_theme_color_override("font_color", Color("#F8EFE0"))
-	_title_label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02, 0.95))
-	_title_label.add_theme_constant_override("outline_size", 4)
+	_title_label.add_theme_color_override("font_color", Color("#FFF6E3"))
+	_title_label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.9))
+	_title_label.add_theme_constant_override("outline_size", 2)
 	_title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_title_label)
+	title_pill.add_child(_title_label)
+
+	var prompt_sb := StyleBoxFlat.new()
+	prompt_sb.bg_color = Color(0.18, 0.12, 0.05, 0.92)
+	prompt_sb.border_color = Color("#F9DF8C")
+	prompt_sb.set_border_width_all(1)
+	prompt_sb.set_corner_radius_all(6)
+	prompt_sb.content_margin_left = 6
+	prompt_sb.content_margin_right = 6
+	prompt_sb.content_margin_top = 2
+	prompt_sb.content_margin_bottom = 2
 
 	_prompt_label = Label.new()
 	_prompt_label.text = "[E / Klik]"
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.position = Vector2(-58, -60)
-	_prompt_label.size = Vector2(116, 24)
+	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt_label.position = Vector2(-54, -64)
+	_prompt_label.size = Vector2(108, 24)
+	_prompt_label.add_theme_stylebox_override("normal", prompt_sb)
 	_prompt_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	_prompt_label.add_theme_font_size_override("font_size", 12)
-	_prompt_label.add_theme_color_override("font_color", Color("#F9DF8C"))
-	_prompt_label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02, 0.95))
-	_prompt_label.add_theme_constant_override("outline_size", 4)
+	_prompt_label.add_theme_color_override("font_color", Color("#FFF3C4"))
 	_prompt_label.visible = false
 	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_prompt_label)

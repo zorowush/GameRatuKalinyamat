@@ -12,12 +12,12 @@ var _intro_played: bool = false
 func _ready() -> void:
 	init_arena(
 		3,
-		"Level 3: Armada ke Malaka (Dewan Perang, Warisan & Evaluasi)",
-		"res://Assets/Environments/bg_level3.png",
+		"Level 3: Pesisir & Benteng Malaka (Ekspedisi, Warisan & Evaluasi)",
+		"res://Assets/Environments/map_level3_malaka.jpg",
 		Color("#241F29"),
 		AssetLoader.COLOR_TERRACOTTA_DARK,
-		Vector2(220, 565),
-		Rect2(50, 465, 2060, 195),
+		Vector2(955, 1180),
+		Rect2(125, 165, 1780, 1215),
 		"res://Assets/Characters/walk_ratu.png"
 	)
 	player.set_character_label("Ratu Kalinyamat")
@@ -43,20 +43,32 @@ func _play_intro_dialogue() -> void:
 
 
 func _spawn_level3_spots() -> void:
-	# NPC Kiai Demang Laksamana (Quilidamao) di dermaga armada 2160x720
-	spawn_spot("npc_laksamana", "Kiai Demang Laksamana\n(Quilidamao)", "npc", Vector2(385, 585), "res://Assets/Characters/walk_prajurit.png")
+	# NPC Kiai Demang Laksamana (Quilidamao) di dermaga operasi Malaka 2100x1568
+	spawn_spot("npc_laksamana", "Kiai Demang Laksamana\n(Quilidamao)", "npc", Vector2(945, 1005), "res://Assets/Characters/walk_prajurit.png")
 
 	# 3 Arsip Sejarah Level 3
-	spawn_spot("l3_arc_1551", "Arsip: Ekspedisi\nMalaka 1551", "archive", Vector2(660, 560), "res://Assets/Objects/icon_archive.png")
-	spawn_spot("l3_arc_1574", "Arsip: Ekspedisi\nMalaka 1574", "archive", Vector2(940, 575), "res://Assets/Objects/icon_archive.png")
-	spawn_spot("l3_arc_pahlawan", "Arsip: Pahlawan\nNasional 2023", "archive", Vector2(1455, 610), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l3_arc_1551", "Arsip: Ekspedisi\nMalaka 1551", "archive", Vector2(695, 1235), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l3_arc_1574", "Arsip: Ekspedisi\nMalaka 1574", "archive", Vector2(1335, 1020), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l3_arc_pahlawan", "Arsip: Pahlawan\nNasional 2023", "archive", Vector2(825, 485), "res://Assets/Objects/icon_archive.png")
 
 	# 2 Tantangan Utama Level 3
-	spawn_spot("challenge_expedition", "Tantangan 3A:\nPeta Strategi Malaka", "challenge", Vector2(1220, 565), "res://Assets/Objects/icon_challenge.png")
-	spawn_spot("challenge_quiz", "Tantangan 3B:\nWarisan & Evaluasi", "challenge", Vector2(1690, 565), "res://Assets/Objects/icon_challenge.png")
+	spawn_spot("challenge_expedition", "Tantangan 3A:\nPeta Strategi Malaka", "challenge", Vector2(1515, 705), "res://Assets/Objects/icon_challenge.png")
+	spawn_spot("challenge_quiz", "Tantangan 3B:\nWarisan & Evaluasi", "challenge", Vector2(620, 405), "res://Assets/Objects/icon_challenge.png")
 
 	# Monumen Epilog Mantingan (Tamat Game -> EndingScreen)
-	spawn_spot("gate_epilog", "Monumen Epilog\nMantingan (Tamat)", "gate", Vector2(1960, 560), "res://Assets/Objects/icon_gate.png")
+	spawn_spot("gate_epilog", "Monumen Epilog\nMantingan (Tamat)", "gate", Vector2(820, 235), "res://Assets/Objects/icon_gate.png")
+
+
+func get_primary_objective_spot_id() -> String:
+	if not MissionManager.is_step_completed("l3_intro"):
+		return "npc_laksamana"
+	if not MissionManager.is_step_completed("l3_challenge_expedition"):
+		return "challenge_expedition"
+	if not MissionManager.is_step_completed("l3_challenge_quiz"):
+		return "challenge_quiz"
+	if not MissionManager.is_step_completed("l3_complete"):
+		return "gate_epilog"
+	return ""
 
 
 func _sync_completed_visuals() -> void:

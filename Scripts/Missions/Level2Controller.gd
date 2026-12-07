@@ -13,11 +13,11 @@ func _ready() -> void:
 	init_arena(
 		2,
 		"Level 2: Kejayaan Maritim Jepara (Bandar Niaga & Diplomasi)",
-		"res://Assets/Environments/bg_level2.png",
+		"res://Assets/Environments/map_level2_pelabuhan.jpg",
 		Color("#1C353C"),
 		AssetLoader.COLOR_SEA_TEAL,
-		Vector2(210, 560),
-		Rect2(50, 455, 2060, 205),
+		Vector2(600, 960),
+		Rect2(110, 225, 1830, 1185),
 		"res://Assets/Characters/walk_ratu.png"
 	)
 	player.set_character_label("Ratu Kalinyamat")
@@ -43,21 +43,33 @@ func _play_intro_dialogue() -> void:
 
 
 func _spawn_level2_spots() -> void:
-	# NPC Syahbandar & Empu Ukir Mantingan (jalur dermaga & pasar pelabuhan 2160x720)
-	spawn_spot("npc_syahbandar", "Ki Raksa\n(Syahbandar Jepara)", "npc", Vector2(520, 585), "res://Assets/Characters/walk_penasihat.png")
-	spawn_spot("npc_sungging", "Sungging Badar Duwung\n(Seni Ukir Mantingan)", "npc", Vector2(1370, 560), "res://Assets/Characters/portrait_sungging.png")
+	# NPC Syahbandar & Empu Ukir Mantingan (Bandar Niaga Jepara 2048x1638)
+	spawn_spot("npc_syahbandar", "Ki Raksa\n(Syahbandar Jepara)", "npc", Vector2(1015, 835), "res://Assets/Characters/walk_penasihat.png")
+	spawn_spot("npc_sungging", "Sungging Badar Duwung\n(Seni Ukir Mantingan)", "npc", Vector2(390, 595), "res://Assets/Characters/portrait_sungging.png")
 
 	# 3 Arsip Maritim & Budaya Level 2
-	spawn_spot("l2_arc_couto", "Arsip: Julukan\nDiego de Couto", "archive", Vector2(360, 550), "res://Assets/Objects/icon_archive.png")
-	spawn_spot("l2_arc_commenda", "Arsip: Commenda &\n4 Pelabuhan", "archive", Vector2(1145, 535), "res://Assets/Objects/icon_archive.png")
-	spawn_spot("l2_arc_ukir", "Arsip: Seni Ukir\nMantingan", "archive", Vector2(1520, 610), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l2_arc_couto", "Arsip: Julukan\nDiego de Couto", "archive", Vector2(1570, 800), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l2_arc_commenda", "Arsip: Commenda &\n4 Pelabuhan", "archive", Vector2(1100, 1210), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l2_arc_ukir", "Arsip: Seni Ukir\nMantingan", "archive", Vector2(620, 445), "res://Assets/Objects/icon_archive.png")
 
 	# 2 Tantangan Utama Level 2
-	spawn_spot("challenge_trade", "Tantangan 2A:\nNiaga Commenda", "challenge", Vector2(855, 555), "res://Assets/Objects/icon_challenge.png")
-	spawn_spot("challenge_diplomacy", "Tantangan 2B:\nBalai Diplomasi", "challenge", Vector2(1735, 585), "res://Assets/Characters/walk_utusan.png")
+	spawn_spot("challenge_trade", "Tantangan 2A:\nNiaga Commenda", "challenge", Vector2(1475, 525), "res://Assets/Objects/icon_challenge.png")
+	spawn_spot("challenge_diplomacy", "Tantangan 2B:\nBalai Diplomasi", "challenge", Vector2(1025, 290), "res://Assets/Characters/walk_utusan.png")
 
-	# Gerbang Akhir Level 2 (Dermaga & papan peta sisi kanan)
-	spawn_spot("gate_kejayaan", "Dermaga Kejayaan\n(Tamat Lv.2)", "gate", Vector2(1990, 560), "res://Assets/Objects/icon_gate.png")
+	# Gerbang Akhir Level 2 (Dermaga Kejayaan sisi tenggara)
+	spawn_spot("gate_kejayaan", "Dermaga Kejayaan\n(Tamat Lv.2)", "gate", Vector2(1450, 1290), "res://Assets/Objects/icon_gate.png")
+
+
+func get_primary_objective_spot_id() -> String:
+	if not MissionManager.is_step_completed("l2_intro"):
+		return "npc_syahbandar"
+	if not MissionManager.is_step_completed("l2_challenge_trade"):
+		return "challenge_trade"
+	if not MissionManager.is_step_completed("l2_challenge_diplomacy"):
+		return "challenge_diplomacy"
+	if not MissionManager.is_step_completed("l2_complete"):
+		return "gate_kejayaan"
+	return ""
 
 
 func _sync_completed_visuals() -> void:

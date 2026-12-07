@@ -29,6 +29,9 @@ var _complete_overlay: Control = null
 var _ambient_motes: Array[Dictionary] = []
 var _ambient_overlay: Node2D = null
 var _ambient_time: float = 0.0
+var _compass_layer: CanvasLayer = null
+var _compass_pill: PanelContainer = null
+var _compass_label: Label = null
 
 
 func _exit_tree() -> void:
@@ -88,6 +91,7 @@ func init_arena(
 	if not GameManager.score_changed.is_connected(_on_arena_score_changed):
 		GameManager.score_changed.connect(_on_arena_score_changed)
 	_init_ambient_motes()
+	_init_objective_compass()
 
 	queue_redraw()
 
@@ -101,7 +105,7 @@ func _init_ambient_motes() -> void:
 		var seed_y := float((i * 151 + level_number * 19) % 991) / 991.0
 		_ambient_motes.append({
 			"x": seed_v * world_width,
-			"y": 90.0 + seed_y * 560.0,
+			"y": 90.0 + seed_y * maxf(560.0, world_height - 140.0),
 			"vx": 12.0 + fmod(seed_v * 37.0, 18.0),
 			"vy": -6.0 + fmod(seed_y * 23.0, 12.0),
 			"r": 1.6 + fmod(seed_v * 11.0, 2.4),
@@ -170,9 +174,10 @@ func is_interaction_locked() -> bool:
 func _process(delta: float) -> void:
 	if _ambient_overlay != null and not _ambient_motes.is_empty():
 		_ambient_time += delta
+		var mote_h := maxf(560.0, world_height - 140.0)
 		for m in _ambient_motes:
 			m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * delta, world_width)
-			m["y"] = 90.0 + fposmod(float(m["y"]) - 90.0 + float(m["vy"]) * delta, 560.0)
+			m["y"] = 90.0 + fposmod(float(m["y"]) - 90.0 + float(m["vy"]) * delta, mote_h)
 		_ambient_overlay.queue_redraw()
 
 	if player == null:
@@ -185,6 +190,8 @@ func _process(delta: float) -> void:
 		if is_instance_valid(spot):
 			var dist := player.global_position.distance_to(spot.global_position)
 			spot.set_player_near(dist <= INTERACT_RADIUS and not locked)
+
+	_update_objective_compass(locked)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -373,6 +380,89 @@ func _on_player_interact_requested(player_pos: Vector2) -> void:
 func _on_spot_interacted(_spot_id: String) -> void:
 	# Di-override oleh setiap Level Controller
 	pass
+
+
+func get_primary_objective_spot_id() -> String:
+	# Di-override oleh setiap Level Controller untuk kompas penunjuk misi off-screen
+	return ""
+
+
+func _init_objective_compass() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_compass_layer = CanvasLayer.new()
+	_compass_layer.name = "ObjectiveCompassLayer"
+	_compass_layer.layer = 25
+	add_child(_compass_layer)
+
+	_compass_pill = PanelContainer.new()
+	_compass_pill.visible = false
+	_compass_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.12, 0.09, 0.90)
+	sb.border_color = Color("#E8C46A")
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(12)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 5
+	_compass_pill.add_theme_stylebox_override("panel", sb)
+	_compass_layer.add_child(_compass_pill)
+
+	_compass_label = Label.new()
+	_compass_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_compass_label.add_theme_font_size_override("font_size", 13)
+	_compass_label.add_theme_color_override("font_color", Color("#FFF3CC"))
+	_compass_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compass_pill.add_child(_compass_label)
+
+
+func _update_objective_compass(locked: bool) -> void:
+	if _compass_pill == null or _compass_label == null:
+		return
+	if locked:
+		_compass_pill.visible = false
+		return
+	var target_id := get_primary_objective_spot_id()
+	if target_id.is_empty() or not spots.has(target_id) or not is_instance_valid(spots[target_id]):
+		_compass_pill.visible = false
+		return
+	var target_spot: Node2D = spots[target_id]
+	var canvas_xform := get_viewport().get_canvas_transform()
+	var screen_pos := canvas_xform * target_spot.global_position
+	var vp_size := get_viewport_rect().size
+	# Jika target sudah tampak di dalam layar (di bawah HUD 82px), sembunyikan panah tepi
+	if screen_pos.x >= 56.0 and screen_pos.x <= vp_size.x - 56.0 and screen_pos.y >= 92.0 and screen_pos.y <= vp_size.y - 44.0:
+		_compass_pill.visible = false
+		return
+
+	var center := Vector2(vp_size.x * 0.5, vp_size.y * 0.5 + 32.0)
+	var dir := (screen_pos - center).normalized()
+	var arrow := "▶"
+	if absf(dir.x) > absf(dir.y) * 1.4:
+		arrow = "▶" if dir.x > 0.0 else "◀"
+	elif absf(dir.y) > absf(dir.x) * 1.4:
+		arrow = "▼" if dir.y > 0.0 else "▲"
+	else:
+		if dir.x > 0.0 and dir.y < 0.0:
+			arrow = "↗"
+		elif dir.x < 0.0 and dir.y < 0.0:
+			arrow = "↖"
+		elif dir.x > 0.0 and dir.y > 0.0:
+			arrow = "↘"
+		else:
+			arrow = "↙"
+
+	var short_title := str(target_spot.get("display_title")).replace("\n", " ")
+	if short_title.length() > 26:
+		short_title = short_title.substr(0, 25) + "…"
+	_compass_label.text = "%s %s" % [arrow, short_title]
+	_compass_pill.visible = true
+	var pill_size := _compass_pill.get_combined_minimum_size()
+	var clamped_x := clampf(screen_pos.x - pill_size.x * 0.5, 16.0, vp_size.x - pill_size.x - 16.0)
+	var clamped_y := clampf(screen_pos.y - pill_size.y * 0.5, 86.0, vp_size.y - pill_size.y - 16.0)
+	_compass_pill.position = Vector2(clamped_x, clamped_y)
 
 
 func _setup_background() -> void:
