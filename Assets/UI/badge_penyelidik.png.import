@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2e2di44djjt6"
-path="res://.godot/imported/bg_level3.png-2ead01e98fa514d7d42d406d7bdfbc3f.ctex"
+uid="uid://igrxc2kcru88"
+path="res://.godot/imported/badge_penyelidik.png-b7fb9a096fefdc7efb0f4d4c9122019b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Environments/bg_level3.png"
-dest_files=["res://.godot/imported/bg_level3.png-2ead01e98fa514d7d42d406d7bdfbc3f.ctex"]
+source_file="res://Assets/UI/badge_penyelidik.png"
+dest_files=["res://.godot/imported/badge_penyelidik.png-b7fb9a096fefdc7efb0f4d4c9122019b.ctex"]
 
 [params]
 

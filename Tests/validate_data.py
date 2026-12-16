@@ -9,6 +9,7 @@ Validates:
 
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -67,6 +68,9 @@ def validate_missions() -> None:
             check(isinstance(steps, list) and len(steps) >= 4, f"missions.json level {lv} needs >= 4 steps")
             for st in steps:
                 check(bool(st.get("id")) and bool(st.get("title")), f"missions.json level {lv} step missing id/title")
+            if lv == "2":
+                step_ids = [str(st.get("id", "")) for st in steps]
+                check("l2_challenge_spice" in step_ids, "missions.json level 2 missing required step 'l2_challenge_spice'")
 
 
 def validate_references() -> None:
@@ -182,6 +186,47 @@ def validate_level2_challenges() -> None:
             correct_cnt = sum(1 for o in opts if o.get("is_correct") is True)
             check(correct_cnt == 1, f"{ctx} must have exactly 1 correct option, got {correct_cnt}")
 
+    spice = load_json("Data/Historical_Data/level2_spice_catch.json")
+    if isinstance(spice, dict):
+        validate_tag_and_ref(spice, "level2_spice_catch.json")
+        check(
+            bool(re.search(r"\bS[1-4]\b", str(spice.get("reference", "")))),
+            "level2_spice_catch.json top-level reference must cite S1-S4"
+        )
+        check(str(spice.get("challenge_id", "")) == "l2_challenge_spice", "level2_spice_catch.json challenge_id must be 'l2_challenge_spice'")
+        check(int(spice.get("duration_seconds", 0)) > 0, "level2_spice_catch.json duration_seconds must be > 0")
+        check(int(spice.get("target_score", 0)) > 0, "level2_spice_catch.json target_score must be > 0")
+        check(int(spice.get("max_durability", 0)) >= 1, "level2_spice_catch.json max_durability must be >= 1")
+        check(int(spice.get("completion_bonus_score", 0)) > 0, "level2_spice_catch.json completion_bonus_score must be > 0")
+
+        commodities = spice.get("commodities", [])
+        check(isinstance(commodities, list) and len(commodities) >= 4, f"level2_spice_catch.json must have >= 4 commodities, got {len(commodities) if isinstance(commodities, list) else 'non-list'}")
+        if isinstance(commodities, list):
+            for i, c in enumerate(commodities):
+                ctx = f"level2_spice_catch.json:commodities[{i}]"
+                check(isinstance(c, dict), f"{ctx} must be an object")
+                if isinstance(c, dict):
+                    check(bool(str(c.get("id", "")).strip()) and bool(str(c.get("name", "")).strip()), f"{ctx} missing id/name")
+                    check(bool(str(c.get("short_label", "")).strip()), f"{ctx} missing short_label")
+                    check(int(c.get("points", 0)) > 0, f"{ctx} points must be > 0")
+                    check(bool(str(c.get("historical_note", "")).strip()), f"{ctx} missing historical_note")
+                    validate_tag_and_ref(c, ctx)
+                    check(bool(re.search(r"\bS[1-4]\b", str(c.get("reference", "")))), f"{ctx} reference must cite S1-S4")
+
+        hazards = spice.get("hazards", [])
+        check(isinstance(hazards, list) and len(hazards) >= 2, f"level2_spice_catch.json must have >= 2 hazards, got {len(hazards) if isinstance(hazards, list) else 'non-list'}")
+        if isinstance(hazards, list):
+            for i, h in enumerate(hazards):
+                ctx = f"level2_spice_catch.json:hazards[{i}]"
+                check(isinstance(h, dict), f"{ctx} must be an object")
+                if isinstance(h, dict):
+                    check(bool(str(h.get("id", "")).strip()) and bool(str(h.get("name", "")).strip()), f"{ctx} missing id/name")
+                    check(bool(str(h.get("short_label", "")).strip()), f"{ctx} missing short_label")
+                    check(int(h.get("damage", 0)) >= 1, f"{ctx} damage must be >= 1")
+                    check(bool(str(h.get("historical_note", "")).strip()), f"{ctx} missing historical_note")
+                    validate_tag_and_ref(h, ctx)
+                    check(bool(re.search(r"\bS[1-4]\b", str(h.get("reference", "")))), f"{ctx} reference must cite S1-S4")
+
 
 def validate_level3_challenges() -> None:
     exp = load_json("Data/Historical_Data/level3_expedition.json")
@@ -257,6 +302,102 @@ def validate_res_paths() -> None:
             check((ROOT / rel).exists(), f"{gd.relative_to(ROOT)} references missing path: {match}")
 
 
+def _read_png_dimensions(png_path: Path) -> tuple[int, int] | None:
+    try:
+        data = png_path.read_bytes()
+        if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+            return None
+        width, height = struct.unpack(">II", data[16:24])
+        return width, height
+    except Exception:
+        return None
+
+
+def validate_required_png_assets() -> None:
+    walk_sheets = [
+        "Assets/Characters/walk_retna_muda.png",
+        "Assets/Characters/walk_ratu.png",
+        "Assets/Characters/walk_penasihat.png",
+        "Assets/Characters/walk_utusan.png",
+        "Assets/Characters/walk_prajurit.png",
+        "Assets/Characters/walk_sungging.png",
+        "Assets/Characters/walk_warga.png",
+    ]
+    for rel in walk_sheets:
+        p = ROOT / rel
+        exists_non_zero = p.exists() and p.is_file() and p.stat().st_size > 0
+        check(exists_non_zero, f"Missing or empty walk spritesheet: {rel}")
+        if exists_non_zero:
+            dims = _read_png_dimensions(p)
+            check(dims == (192, 256), f"Walk spritesheet {rel} must be 192x256 PNG, got {dims}")
+
+    other_assets = [
+        "Assets/Characters/portrait_sungging.png",
+        "Assets/Objects/icon_archive.png",
+        "Assets/Objects/icon_challenge.png",
+        "Assets/Objects/icon_gate.png",
+        "Assets/UI/badge_penyelidik.png",
+        "Assets/UI/badge_ratu_bandar.png",
+        "Assets/UI/badge_kranige_dame.png",
+        "Assets/UI/MainMenu/btn_hex_jade.png",
+        "Assets/Environments/map_level1_keraton.png",
+        "Assets/Environments/map_level2_pelabuhan.png",
+        "Assets/Environments/map_level3_malaka.png",
+        "Assets/Environments/fg_level1_keraton.png",
+        "Assets/Environments/fg_level2_pelabuhan.png",
+        "Assets/Environments/fg_level3_malaka.png",
+    ]
+    for rel in other_assets:
+        p = ROOT / rel
+        exists_non_zero = p.exists() and p.is_file() and p.stat().st_size > 0
+        check(exists_non_zero, f"Missing or empty PNG asset: {rel}")
+        if exists_non_zero:
+            dims = _read_png_dimensions(p)
+            check(dims is not None and dims[0] > 0 and dims[1] > 0, f"Invalid PNG header in {rel}")
+
+
+def validate_v2_polish_resources() -> None:
+    shader_path = ROOT / "Resources/Shaders/pixel_crisp.gdshader"
+    shader_ok = shader_path.exists() and shader_path.is_file() and shader_path.stat().st_size > 0
+    check(shader_ok, "Missing or empty shader: Resources/Shaders/pixel_crisp.gdshader")
+    if shader_ok:
+        shader_text = shader_path.read_text(encoding="utf-8")
+        check("shader_type canvas_item" in shader_text, "pixel_crisp.gdshader must declare shader_type canvas_item")
+
+    fx_path = ROOT / "Scripts/Systems/MapLivingFX.gd"
+    check(
+        fx_path.exists() and fx_path.is_file() and fx_path.stat().st_size > 0,
+        "Missing or empty script: Scripts/Systems/MapLivingFX.gd",
+    )
+
+    export_cfg = ROOT / "export_presets.cfg"
+    cfg_exists = export_cfg.exists() and export_cfg.is_file()
+    check(cfg_exists, "Missing export_presets.cfg")
+    if cfg_exists:
+        cfg_text = export_cfg.read_text(encoding="utf-8")
+        check(
+            "vram_texture_compression/for_mobile=true" in cfg_text,
+            "export_presets.cfg must set vram_texture_compression/for_mobile=true",
+        )
+
+
+def validate_no_ai_punctuation() -> None:
+    em_dash = "\u2014"
+    diamond = "\u25c6"
+    targets = (
+        sorted(DATA_DIR.rglob("*.json"))
+        + sorted(SCRIPTS_DIR.rglob("*.gd"))
+        + sorted(SCENES_DIR.rglob("*.tscn"))
+        + sorted((ROOT / "Tests").rglob("*.gd"))
+    )
+    for path in targets:
+        rel = path.relative_to(ROOT)
+        text = path.read_text(encoding="utf-8")
+        check(em_dash not in text, f"{rel} still contains forbidden em-dash (U+2014)")
+        if path.suffix in (".gd", ".tscn"):
+            check(diamond not in text, f"{rel} still contains template diamond symbol (U+25C6)")
+
+
 def main() -> int:
     print("=== Validasi Data & Struktur Proyek: Jejak Sang Ratu ===")
     validate_missions()
@@ -268,6 +409,9 @@ def main() -> int:
     validate_level2_challenges()
     validate_level3_challenges()
     validate_res_paths()
+    validate_required_png_assets()
+    validate_v2_polish_resources()
+    validate_no_ai_punctuation()
 
     print(f"Total checks passed: {checks_passed}")
     if errors:

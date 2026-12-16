@@ -1,7 +1,7 @@
 extends Node2D
 ## Titik interaktif di arena (NPC, Arsip Sejarah, Tantangan, Gerbang Akhir Level).
-## Dilengkapi animasi mengapung lembut, cincin sorotan bernafas, efek hover mouse,
-## dan dukungan spritesheet 4 arah (144x192 -> idle depan 48x48) atau ikon PNG.
+## Berporos kaki di (0, 0) untuk Y-Sorting bersama Player, lengkap dengan bayangan elips,
+## cincin sorotan bernafas, efek hover mouse, dan pemotongan dinamis spritesheet 3x4.
 
 signal interacted(spot_id: String)
 
@@ -49,7 +49,8 @@ func _process(delta: float) -> void:
 		bob = sin(_anim_time * 1.8 + _phase_offset) * 2.0
 
 	if _icon_rect != null:
-		_icon_rect.position.y = -36.0 + bob
+		var base_y := -54.0 if spot_kind == "npc" else -46.0
+		_icon_rect.position.y = base_y + bob
 		var target_scale := Vector2(1.10, 1.10) if (_hovering or is_player_near) else Vector2.ONE
 		_icon_rect.scale = _icon_rect.scale.lerp(target_scale, minf(1.0, delta * 12.0))
 	if is_player_near or not is_completed:
@@ -76,34 +77,42 @@ func trigger() -> void:
 
 
 func _draw() -> void:
-	# Bayangan tanah + cincin interaksi bernafas halus
-	draw_circle(Vector2(0, 28), 22.0, Color(0.05, 0.03, 0.02, 0.38))
+	# Bayangan kaki elips + cincin interaksi bernafas di sekitar poros tanah (0, 0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.50))
+	draw_circle(Vector2.ZERO, 20.0, Color(0.04, 0.03, 0.02, 0.42))
 	var pulse := 0.5 + 0.5 * sin(_anim_time * 3.0 + _phase_offset)
 	var active := is_player_near or _hovering
 	if active:
-		var glow_r := 38.0 + pulse * 5.0
-		draw_circle(Vector2.ZERO, glow_r, Color(0.92, 0.76, 0.38, 0.14))
+		var glow_r := 32.0 + pulse * 4.5
+		draw_circle(Vector2.ZERO, glow_r, Color(0.92, 0.76, 0.38, 0.16))
 		draw_arc(Vector2.ZERO, glow_r, 0.0, TAU, 36, Color("#F6DF9F"), 2.8)
 	elif not is_completed:
-		var idle_col := Color(0.90, 0.72, 0.36, 0.35 + pulse * 0.32) if spot_kind != "npc" else Color(0.83, 0.64, 0.30, 0.42)
-		draw_arc(Vector2.ZERO, 33.0 + pulse * 2.5, 0.0, TAU, 32, idle_col, 1.8)
+		var idle_col := Color(0.90, 0.72, 0.36, 0.38 + pulse * 0.32) if spot_kind != "npc" else Color(0.83, 0.64, 0.30, 0.45)
+		draw_arc(Vector2.ZERO, 28.0 + pulse * 2.2, 0.0, TAU, 32, idle_col, 1.8)
 	else:
-		draw_arc(Vector2.ZERO, 31.0, 0.0, TAU, 28, Color(0.35, 0.76, 0.52, 0.42), 1.4)
+		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color(0.35, 0.76, 0.52, 0.45), 1.5)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _build_visual() -> void:
 	_icon_rect = TextureRect.new()
 	_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icon_rect.position = Vector2(-36, -36)
-	_icon_rect.size = Vector2(72, 72)
-	_icon_rect.pivot_offset = Vector2(36, 36)
+	_icon_rect.position = Vector2(-29, -54)
+	_icon_rect.size = Vector2(58, 58)
+	_icon_rect.pivot_offset = Vector2(29, 54)
 	_icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_icon_rect)
 
+	var label_overlay := Node2D.new()
+	label_overlay.name = "LabelOverlay"
+	label_overlay.z_index = 6
+	label_overlay.z_as_relative = false
+	add_child(label_overlay)
+
 	var title_pill := PanelContainer.new()
-	title_pill.position = Vector2(-100, 34)
+	title_pill.position = Vector2(-100, 10)
 	title_pill.size = Vector2(200, 38)
 	title_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pill_sb := StyleBoxFlat.new()
@@ -116,7 +125,7 @@ func _build_visual() -> void:
 	pill_sb.content_margin_top = 3
 	pill_sb.content_margin_bottom = 4
 	title_pill.add_theme_stylebox_override("panel", pill_sb)
-	add_child(title_pill)
+	label_overlay.add_child(title_pill)
 
 	_title_label = Label.new()
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -144,7 +153,7 @@ func _build_visual() -> void:
 	_prompt_label.text = "[E / Klik]"
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_prompt_label.position = Vector2(-54, -64)
+	_prompt_label.position = Vector2(-54, -82)
 	_prompt_label.size = Vector2(108, 24)
 	_prompt_label.add_theme_stylebox_override("normal", prompt_sb)
 	_prompt_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
@@ -152,11 +161,11 @@ func _build_visual() -> void:
 	_prompt_label.add_theme_color_override("font_color", Color("#FFF3C4"))
 	_prompt_label.visible = false
 	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_prompt_label)
+	label_overlay.add_child(_prompt_label)
 
 	_status_label = Label.new()
 	_status_label.text = "✓"
-	_status_label.position = Vector2(22, -40)
+	_status_label.position = Vector2(18, -56)
 	_status_label.size = Vector2(26, 26)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
@@ -166,11 +175,11 @@ func _build_visual() -> void:
 	_status_label.add_theme_constant_override("outline_size", 3)
 	_status_label.visible = false
 	_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_status_label)
+	label_overlay.add_child(_status_label)
 
 	_click_btn = Button.new()
-	_click_btn.position = Vector2(-42, -42)
-	_click_btn.size = Vector2(84, 84)
+	_click_btn.position = Vector2(-38, -60)
+	_click_btn.size = Vector2(76, 76)
 	_click_btn.flat = true
 	_click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_click_btn.focus_mode = Control.FOCUS_NONE
@@ -189,6 +198,17 @@ func _build_visual() -> void:
 func _refresh_visual() -> void:
 	if _icon_rect == null:
 		return
+	_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if spot_kind == "npc":
+		_icon_rect.position = Vector2(-29, -54)
+		_icon_rect.size = Vector2(58, 58)
+		_icon_rect.pivot_offset = Vector2(29, 54)
+	else:
+		_icon_rect.position = Vector2(-24, -46)
+		_icon_rect.size = Vector2(48, 48)
+		_icon_rect.pivot_offset = Vector2(24, 46)
+
 	var bg_col := AssetLoader.COLOR_SEA_TEAL
 	var motif := "crest"
 	match spot_kind:
@@ -206,12 +226,20 @@ func _refresh_visual() -> void:
 			motif = "crown"
 
 	var tex := AssetLoader.load_texture_or_placeholder(
-		asset_path, Vector2i(72, 72), bg_col, AssetLoader.COLOR_GOLD, motif
+		asset_path, Vector2i(64, 64), bg_col, AssetLoader.COLOR_GOLD, motif
 	)
-	if tex != null and tex.get_width() == 144 and tex.get_height() == 192:
+	var is_walk_sheet := (
+		tex != null
+		and tex.get_width() >= 96
+		and tex.get_height() >= 128
+		and (asset_path.contains("walk_") or absf(float(tex.get_width()) * 4.0 - float(tex.get_height()) * 3.0) <= 4.0)
+	)
+	if is_walk_sheet:
+		var fw := maxi(1, int(tex.get_width() / 3))
+		var fh := maxi(1, int(tex.get_height() / 4))
 		var atlas := AtlasTexture.new()
 		atlas.atlas = tex
-		atlas.region = Rect2(48, 0, 48, 48)
+		atlas.region = Rect2(fw, 0, fw, fh)
 		_icon_rect.texture = atlas
 	else:
 		_icon_rect.texture = tex

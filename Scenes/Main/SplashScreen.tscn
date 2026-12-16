@@ -1,45 +1,83 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/SplashScreen.gd" id="1_splash"]
 [ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/bg_demak_senja.png" id="2_bg"]
 [ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/ukiran_sudut_jawa.png" id="3_ukiran"]
-[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/frame_emas_transparan.png" id="4_frame"]
-[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/logo_jejak_sang_ratu.png" id="5_logo"]
-[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/panel_kayu.png" id="6_panel_kayu"]
-[ext_resource type="FontFile" path="res://Assets/Fonts/Cinzel.ttf" id="7_font_display"]
-[ext_resource type="FontFile" path="res://Assets/Fonts/Lora.ttf" id="8_font_serif"]
-[ext_resource type="FontFile" path="res://Assets/Fonts/PlusJakartaSans.ttf" id="9_font_ui"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/logo_jejak_sang_ratu.png" id="4_logo"]
+[ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/panel_kayu.png" id="5_panel_kayu"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Cinzel.ttf" id="6_font_display"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Lora.ttf" id="7_font_serif"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/PlusJakartaSans.ttf" id="8_font_ui"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-content_margin_left = 28.0
-content_margin_top = 28.0
-content_margin_right = 28.0
-content_margin_bottom = 28.0
-bg_color = Color(0.11, 0.15, 0.12, 0.86)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_outer"]
+content_margin_left = 7.0
+content_margin_top = 7.0
+content_margin_right = 7.0
+content_margin_bottom = 7.0
+bg_color = Color(0.0823529, 0.117647, 0.0941176, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.831373, 0.635294, 0.298039, 1)
+border_color = Color(0.847059, 0.678431, 0.345098, 0.96)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
+shadow_color = Color(0.02, 0.02, 0.01, 0.56)
+shadow_size = 18
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_inner"]
+content_margin_left = 26.0
+content_margin_top = 18.0
+content_margin_right = 26.0
+content_margin_bottom = 18.0
+bg_color = Color(0.105882, 0.14902, 0.121569, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.831373, 0.635294, 0.298039, 0.62)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wood_normal"]
-texture = ExtResource("6_panel_kayu")
-texture_margin_left = 20.0
-texture_margin_top = 12.0
-texture_margin_right = 20.0
-texture_margin_bottom = 12.0
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+texture = ExtResource("5_panel_kayu")
+texture_margin_left = 46.0
+texture_margin_top = 15.0
+texture_margin_right = 46.0
+texture_margin_bottom = 15.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wood_hover"]
-texture = ExtResource("6_panel_kayu")
-texture_margin_left = 20.0
-texture_margin_top = 12.0
-texture_margin_right = 20.0
-texture_margin_bottom = 12.0
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+texture = ExtResource("5_panel_kayu")
+texture_margin_left = 46.0
+texture_margin_top = 15.0
+texture_margin_right = 46.0
+texture_margin_bottom = 15.0
 modulate_color = Color(1.16, 1.12, 1.06, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wood_pressed"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+texture = ExtResource("5_panel_kayu")
+texture_margin_left = 46.0
+texture_margin_top = 15.0
+texture_margin_right = 46.0
+texture_margin_bottom = 15.0
+modulate_color = Color(0.88, 0.84, 0.78, 1)
 
 [node name="SplashScreen" type="Control"]
 layout_mode = 3
@@ -51,6 +89,7 @@ grow_vertical = 2
 script = ExtResource("1_splash")
 
 [node name="Background" type="TextureRect" parent="."]
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -64,6 +103,7 @@ stretch_mode = 6
 metadata/_edit_lock_ = true
 
 [node name="DimOverlay" type="ColorRect" parent="."]
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -71,10 +111,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.08, 0.11, 0.09, 0.48)
+color = Color(0.06, 0.09, 0.075, 0.52)
 metadata/_edit_lock_ = true
 
 [node name="UkiranKiriAtas" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.92)
 layout_mode = 0
 offset_left = 20.0
 offset_top = 18.0
@@ -86,11 +127,16 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="UkiranKananAtas" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 1154.0
+modulate = Color(1, 1, 1, 0.92)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -126.0
 offset_top = 18.0
-offset_right = 1260.0
+offset_right = -20.0
 offset_bottom = 124.0
+grow_horizontal = 0
 mouse_filter = 2
 texture = ExtResource("3_ukiran")
 expand_mode = 1
@@ -98,11 +144,16 @@ stretch_mode = 5
 flip_h = true
 
 [node name="UkiranKiriBawah" type="TextureRect" parent="."]
-layout_mode = 0
+modulate = Color(1, 1, 1, 0.92)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = 596.0
+offset_top = -124.0
 offset_right = 126.0
-offset_bottom = 702.0
+offset_bottom = -18.0
+grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("3_ukiran")
 expand_mode = 1
@@ -110,11 +161,19 @@ stretch_mode = 5
 flip_v = true
 
 [node name="UkiranKananBawah" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 1154.0
-offset_top = 596.0
-offset_right = 1260.0
-offset_bottom = 702.0
+modulate = Color(1, 1, 1, 0.92)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -126.0
+offset_top = -124.0
+offset_right = -20.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
 texture = ExtResource("3_ukiran")
 expand_mode = 1
@@ -132,7 +191,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="CardHolder" type="Control" parent="CenterWrap"]
-custom_minimum_size = Vector2(800, 470)
+custom_minimum_size = Vector2(740, 420)
 layout_mode = 2
 mouse_filter = 2
 
@@ -144,77 +203,75 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_outer")
 
-[node name="CardContent" type="VBoxContainer" parent="CenterWrap/CardHolder/CardPanel"]
+[node name="InnerCard" type="PanelContainer" parent="CenterWrap/CardHolder/CardPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_inner")
+
+[node name="CardContent" type="VBoxContainer" parent="CenterWrap/CardHolder/CardPanel/InnerCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
 alignment = 1
 
-[node name="LogoHolder" type="Control" parent="CenterWrap/CardHolder/CardPanel/CardContent"]
-custom_minimum_size = Vector2(540, 180)
+[node name="LogoHolder" type="Control" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent"]
+custom_minimum_size = Vector2(470, 148)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 
-[node name="Logo" type="TextureRect" parent="CenterWrap/CardHolder/CardPanel/CardContent/LogoHolder"]
+[node name="Logo" type="TextureRect" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent/LogoHolder"]
 layout_mode = 0
-offset_right = 540.0
-offset_bottom = 180.0
+offset_right = 470.0
+offset_bottom = 148.0
 mouse_filter = 2
-texture = ExtResource("5_logo")
+texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Subtitle" type="Label" parent="CenterWrap/CardHolder/CardPanel/CardContent"]
+[node name="Subtitle" type="Label" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.960784, 0.917647, 0.839216, 1)
-theme_override_fonts/font = ExtResource("8_font_serif")
-theme_override_font_sizes/font_size = 19
+theme_override_fonts/font = ExtResource("7_font_serif")
+theme_override_font_sizes/font_size = 18
 text = "Game Edukasi Sejarah Perjuangan Ratu Kalinyamat (Abad XVI)"
 horizontal_alignment = 1
 
-[node name="CourseLabel" type="Label" parent="CenterWrap/CardHolder/CardPanel/CardContent"]
+[node name="CourseLabel" type="Label" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.847059, 0.772549, 0.607843, 1)
-theme_override_fonts/font = ExtResource("9_font_ui")
+theme_override_fonts/font = ExtResource("8_font_ui")
 theme_override_font_sizes/font_size = 13
-text = "Prodi Rekayasa Perangkat Lunak  •  Adventure  •  Puzzle  •  Strategy"
+text = "Prodi Rekayasa Perangkat Lunak  |  Petualangan Sejarah"
 horizontal_alignment = 1
 
-[node name="StartButton" type="Button" parent="CenterWrap/CardHolder/CardPanel/CardContent"]
-custom_minimum_size = Vector2(350, 56)
+[node name="Divider" type="ColorRect" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent"]
+custom_minimum_size = Vector2(420, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.83, 0.64, 0.3, 0.55)
+
+[node name="StartButton" type="Button" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent"]
+custom_minimum_size = Vector2(340, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.972549, 0.905882, 0.74902, 1)
-theme_override_fonts/font = ExtResource("7_font_display")
-theme_override_font_sizes/font_size = 16
+theme_override_fonts/font = ExtResource("6_font_display")
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxTexture_wood_normal")
 theme_override_styles/hover = SubResource("StyleBoxTexture_wood_hover")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_wood_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_wood_pressed")
+theme_override_styles/focus = SubResource("StyleBoxTexture_wood_hover")
 text = "MASUK KE MENU UTAMA  ▶"
 
-[node name="HintLabel" type="Label" parent="CenterWrap/CardHolder/CardPanel/CardContent"]
+[node name="HintLabel" type="Label" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.831373, 0.635294, 0.298039, 1)
-theme_override_fonts/font = ExtResource("9_font_ui")
-theme_override_font_sizes/font_size = 14
-text = "Klik di mana saja atau tekan Enter untuk memulai & mengaktifkan audio"
+theme_override_fonts/font = ExtResource("8_font_ui")
+theme_override_font_sizes/font_size = 13
+text = "Klik atau tekan Enter untuk mulai"
 horizontal_alignment = 1
-
-[node name="FrameEmas" type="TextureRect" parent="CenterWrap/CardHolder"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 8.0
-offset_bottom = 8.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("4_frame")
-expand_mode = 1

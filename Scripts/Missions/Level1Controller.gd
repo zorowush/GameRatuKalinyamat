@@ -1,5 +1,5 @@
 extends "res://Scripts/Systems/BaseLevelArena.gd"
-## Controller Level 1 — Putri dari Demak (Keraton Demak & Bukit Danaraja simbolis).
+## Controller Level 1: Putri dari Demak (Keraton Demak & Bukit Danaraja simbolis).
 
 const DIALOGUES_PATH := "res://Data/Dialogues/level1_dialogues.json"
 const ARCHIVES_PATH := "res://Data/Historical_Data/level1_archives.json"
@@ -13,7 +13,7 @@ func _ready() -> void:
 	init_arena(
 		1,
 		"Level 1: Putri dari Demak (Keraton Demak & Danaraja)",
-		"res://Assets/Environments/map_level1_keraton.jpg",
+		"res://Assets/Environments/map_level1_keraton.png",
 		Color("#352017"),
 		AssetLoader.COLOR_TERRACOTTA,
 		Vector2(1024, 1120),
@@ -23,6 +23,7 @@ func _ready() -> void:
 	player.set_character_label("Retna Kencana")
 	load_archives_from_json(ARCHIVES_PATH)
 	_spawn_level1_spots()
+	_setup_level1_ambiance()
 	_sync_completed_visuals()
 	DialogueManager.dialogue_finished.connect(_on_dialogue_finished)
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	super._exit_tree()
 	if DialogueManager.dialogue_finished.is_connected(_on_dialogue_finished):
 		DialogueManager.dialogue_finished.disconnect(_on_dialogue_finished)
 
@@ -57,6 +59,91 @@ func _spawn_level1_spots() -> void:
 
 	# Gerbang Akhir Level 1 (Tangga Dalem Ageng)
 	spawn_spot("gate_penobatan", "Gerbang Penobatan\n1549 (Tamat Lv.1)", "gate", Vector2(1024, 510), "res://Assets/Objects/icon_gate.png")
+
+
+func _setup_level1_ambiance() -> void:
+	# Zona kilau air kolam teratai tenang & parit luar kiri atas
+	add_water_shimmer_zone(Rect2(245, 1030, 395, 190), false)
+	add_water_shimmer_zone(Rect2(1410, 1030, 395, 190), false)
+	add_water_shimmer_zone(Rect2(16, 16, 120, 210), false)
+
+	# Lentera batu & obor hangat keraton
+	var torch_amber := Color(1.0, 0.74, 0.30)
+	add_torch_light(Vector2(880, 920), 48.0, torch_amber)
+	add_torch_light(Vector2(1165, 920), 48.0, torch_amber)
+	add_torch_light(Vector2(795, 555), 46.0, torch_amber)
+	add_torch_light(Vector2(1250, 555), 46.0, torch_amber)
+	add_torch_light(Vector2(910, 1295), 50.0, torch_amber)
+	add_torch_light(Vector2(1138, 1295), 50.0, torch_amber)
+	add_torch_light(Vector2(442, 1090), 42.0, torch_amber)
+	add_torch_light(Vector2(1607, 1090), 42.0, torch_amber)
+
+	# Umbul-umbul merah-emas keraton (tanpa simbol salib)
+	var crimson := Color("#9E2B22")
+	var gold := Color("#E8C46A")
+	add_banner(Vector2(735, 455), crimson, gold, 30.0)
+	add_banner(Vector2(1310, 455), crimson, gold, 30.0)
+	add_banner(Vector2(745, 795), crimson, gold, 28.0)
+	add_banner(Vector2(1300, 795), crimson, gold, 28.0)
+	add_banner(Vector2(855, 1315), crimson, gold, 30.0)
+	add_banner(Vector2(1190, 1315), crimson, gold, 30.0)
+
+	# Kupu-kupu keemasan & kelopak bunga di taman sari dan kolam keraton
+	add_ambient_wildlife("butterflies", 7, Rect2(260, 880, 580, 390))
+	add_ambient_wildlife("butterflies", 7, Rect2(1210, 880, 580, 390))
+	add_ambient_wildlife("butterflies", 5, Rect2(560, 430, 920, 260))
+
+	# Berkas sinar matahari pagi keraton & awan tipis
+	configure_atmosphere(Color(1.0, 0.92, 0.70), true)
+
+	# 3 NPC figuran hidup menyusuri pelataran keraton Demak-Jepara
+	var wp_abdi: Array[Vector2] = [
+		Vector2(930, 1260),
+		Vector2(1115, 1260),
+		Vector2(1115, 1030),
+		Vector2(930, 1030),
+	]
+	spawn_ambient_npc(
+		"Abdi Dalem",
+		"res://Assets/Characters/walk_warga.png",
+		wp_abdi,
+		[
+			"Kabar duka dari Demak membuat para punggawa bersiap menjaga gerbang keraton.",
+			"Taman sari dan kolam teratai tetap dirawat menanti titah Gusti Putri Retna."
+		]
+	)
+
+	var wp_prajurit: Array[Vector2] = [
+		Vector2(710, 505),
+		Vector2(1335, 505),
+		Vector2(1335, 615),
+		Vector2(710, 615),
+	]
+	spawn_ambient_npc(
+		"Prajurit Keraton",
+		"res://Assets/Characters/walk_prajurit.png",
+		wp_prajurit,
+		[
+			"Pelataran Dalem Ageng dijaga penuh siang dan malam.",
+			"Para pengawal setia menanti kepemimpinan baru atas Jepara."
+		]
+	)
+
+	var wp_utusan: Array[Vector2] = [
+		Vector2(1280, 720),
+		Vector2(1510, 720),
+		Vector2(1510, 810),
+		Vector2(1280, 810),
+	]
+	spawn_ambient_npc(
+		"Utusan Kadipaten",
+		"res://Assets/Characters/walk_utusan.png",
+		wp_utusan,
+		[
+			"Surat lontar dari Jepara dan Mantingan baru saja tiba di bangsal timur.",
+			"Penanggalan sengkalan tahun 1549 dicatat rapi oleh para carik keraton."
+		]
+	)
 
 
 func get_primary_objective_spot_id() -> String:
@@ -119,8 +206,8 @@ func _on_dialogue_finished(dialogue_id: String, _flags: Array) -> void:
 			GameManager.complete_level(1)
 			mark_spot_completed("gate_penobatan")
 			show_level_complete_modal(
-				"LEVEL 1 SELESAI — PENOBATAN 1549!",
-				"Anda berhasil merangkai kronologi konflik Demak dan menganalisis tafsir simbolis Pertapaan Danaraja secara kritis.\n\nRetna Kencana kini resmi memimpin Jepara sebagai Ratu Kalinyamat. Level 2 (Kejayaan Maritim Jepara) telah terbuka!",
+				"LEVEL 1 SELESAI: PENOBATAN 1549",
+				"Kronologi konflik Demak dan tafsir Bukit Danaraja berhasil Anda selesaikan.\n\nRetna Kencana kini bergelar Ratu Kalinyamat. Level 2 telah terbuka.",
 				GameManager.BADGE_LEVEL_1,
 				SceneManager.SCENE_LEVEL_2,
 				"Lanjut ke Level 2 ▶"

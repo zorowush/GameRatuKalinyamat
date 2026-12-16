@@ -1,7 +1,7 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Missions/Level2Controller.gd" id="1_lvl2"]
-[ext_resource type="Texture2D" path="res://Assets/Environments/map_level2_pelabuhan.jpg" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Assets/Environments/map_level2_pelabuhan.png" id="2_bg"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_ratu.png" id="3_ratu"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_penasihat.png" id="4_penasihat"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_utusan.png" id="5_utusan"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Objects/icon_challenge.png" id="7_challenge"]
 [ext_resource type="Texture2D" path="res://Assets/Objects/icon_gate.png" id="8_gate"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/PlusJakartaSans.ttf" id="9_font"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/walk_sungging.png" id="10_sungging"]
 
 [sub_resource type="RectangleShape2D" id="Rect_wall_n"]
 size = Vector2(2048, 225)
@@ -35,10 +36,10 @@ size = Vector2(553, 448)
 size = Vector2(2048, 228)
 
 [sub_resource type="RectangleShape2D" id="Rect_wh_ne"]
-size = Vector2(435, 240)
+size = Vector2(435, 195)
 
 [sub_resource type="RectangleShape2D" id="Rect_wh_me"]
-size = Vector2(240, 145)
+size = Vector2(240, 110)
 
 [sub_resource type="RectangleShape2D" id="Rect_shipyard"]
 size = Vector2(365, 225)
@@ -47,16 +48,52 @@ size = Vector2(365, 225)
 size = Vector2(165, 130)
 
 [sub_resource type="RectangleShape2D" id="Rect_pendopo_w"]
-size = Vector2(345, 205)
+size = Vector2(345, 160)
 
 [sub_resource type="RectangleShape2D" id="Rect_pond_w"]
 size = Vector2(270, 140)
 
 [sub_resource type="RectangleShape2D" id="Rect_hall_sw"]
-size = Vector2(225, 185)
+size = Vector2(225, 140)
 
 [sub_resource type="RectangleShape2D" id="Rect_harbormaster"]
-size = Vector2(175, 105)
+size = Vector2(175, 80)
+
+[sub_resource type="RectangleShape2D" id="Rect_mkt_nw"]
+size = Vector2(170, 105)
+
+[sub_resource type="RectangleShape2D" id="Rect_mkt_sw"]
+size = Vector2(180, 220)
+
+[sub_resource type="RectangleShape2D" id="Rect_mkt_ne"]
+size = Vector2(170, 105)
+
+[sub_resource type="RectangleShape2D" id="Rect_mkt_se"]
+size = Vector2(185, 230)
+
+[sub_resource type="RectangleShape2D" id="Rect_nw_comp"]
+size = Vector2(455, 125)
+
+[sub_resource type="RectangleShape2D" id="Rect_west_houses"]
+size = Vector2(245, 115)
+
+[sub_resource type="RectangleShape2D" id="Rect_sw_tower"]
+size = Vector2(90, 140)
+
+[sub_resource type="RectangleShape2D" id="Rect_e_crane"]
+size = Vector2(90, 170)
+
+[sub_resource type="RectangleShape2D" id="Rect_seawall_l"]
+size = Vector2(400, 40)
+
+[sub_resource type="RectangleShape2D" id="Rect_seawall_ml"]
+size = Vector2(375, 40)
+
+[sub_resource type="RectangleShape2D" id="Rect_seawall_mr"]
+size = Vector2(225, 40)
+
+[sub_resource type="RectangleShape2D" id="Rect_seawall_r"]
+size = Vector2(385, 40)
 
 [node name="Level2" type="Node2D"]
 script = ExtResource("1_lvl2")
@@ -104,11 +141,11 @@ position = Vector2(1024, 1524)
 shape = SubResource("Rect_ocean_b")
 
 [node name="WarehouseNorthEast" type="CollisionShape2D" parent="MapCollisions"]
-position = Vector2(1657.5, 345)
+position = Vector2(1657.5, 367.5)
 shape = SubResource("Rect_wh_ne")
 
 [node name="WarehouseMidEast" type="CollisionShape2D" parent="MapCollisions"]
-position = Vector2(1590, 657.5)
+position = Vector2(1590, 675)
 shape = SubResource("Rect_wh_me")
 
 [node name="ShipyardHull" type="CollisionShape2D" parent="MapCollisions"]
@@ -120,7 +157,7 @@ position = Vector2(1022.5, 490)
 shape = SubResource("Rect_monument")
 
 [node name="PendopoWest" type="CollisionShape2D" parent="MapCollisions"]
-position = Vector2(402.5, 457.5)
+position = Vector2(402.5, 480)
 shape = SubResource("Rect_pendopo_w")
 
 [node name="LotusPondWest" type="CollisionShape2D" parent="MapCollisions"]
@@ -128,12 +165,60 @@ position = Vector2(330, 820)
 shape = SubResource("Rect_pond_w")
 
 [node name="HallSouthWest" type="CollisionShape2D" parent="MapCollisions"]
-position = Vector2(627.5, 742.5)
+position = Vector2(627.5, 765)
 shape = SubResource("Rect_hall_sw")
 
 [node name="HarborMasterOffice" type="CollisionShape2D" parent="MapCollisions"]
-position = Vector2(1022.5, 957.5)
+position = Vector2(1022.5, 970)
 shape = SubResource("Rect_harbormaster")
+
+[node name="MarketNorthWest" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(800, 345)
+shape = SubResource("Rect_mkt_nw")
+
+[node name="MarketSouthWest" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(805, 585)
+shape = SubResource("Rect_mkt_sw")
+
+[node name="MarketNorthEast" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1240, 345)
+shape = SubResource("Rect_mkt_ne")
+
+[node name="MarketSouthEast" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1240, 595)
+shape = SubResource("Rect_mkt_se")
+
+[node name="NorthWestCompound" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(375, 210)
+shape = SubResource("Rect_nw_comp")
+
+[node name="WestSideHouses" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(240, 665)
+shape = SubResource("Rect_west_houses")
+
+[node name="SouthWestWatchtower" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(235, 975)
+shape = SubResource("Rect_sw_tower")
+
+[node name="EastCraneTower" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1835, 650)
+shape = SubResource("Rect_e_crane")
+
+[node name="SeawallLeft" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(310, 1085)
+shape = SubResource("Rect_seawall_l")
+
+[node name="SeawallMidLeft" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(830, 1085)
+shape = SubResource("Rect_seawall_ml")
+
+[node name="SeawallMidRight" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1265, 1125)
+shape = SubResource("Rect_seawall_mr")
+
+[node name="SeawallRight" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1715, 1145)
+shape = SubResource("Rect_seawall_r")
 
 [node name="PlayerStart" type="Node2D" parent="."]
 z_index = 5
@@ -142,10 +227,10 @@ metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="PlayerStart"]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(0.95, 0.95)
 texture = ExtResource("3_ratu")
 region_enabled = true
-region_rect = Rect2(48, 0, 48, 48)
+region_rect = Rect2(64, 0, 64, 64)
 
 [node name="NameLabel" type="Label" parent="PlayerStart"]
 offset_left = -90.0
@@ -169,10 +254,10 @@ metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/npc_syahbandar"]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(0.95, 0.95)
 texture = ExtResource("4_penasihat")
 region_enabled = true
-region_rect = Rect2(48, 0, 48, 48)
+region_rect = Rect2(64, 0, 64, 64)
 
 [node name="Label" type="Label" parent="Spots/npc_syahbandar"]
 offset_left = -95.0
@@ -193,12 +278,11 @@ position = Vector2(390, 595)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/npc_sungging"]
-modulate = Color(1, 0.9, 0.72, 1)
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("4_penasihat")
+scale = Vector2(0.95, 0.95)
+texture = ExtResource("10_sungging")
 region_enabled = true
-region_rect = Rect2(48, 0, 48, 48)
+region_rect = Rect2(64, 0, 64, 64)
 
 [node name="Label" type="Label" parent="Spots/npc_sungging"]
 offset_left = -95.0
@@ -312,10 +396,10 @@ metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/challenge_diplomacy"]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(0.95, 0.95)
 texture = ExtResource("5_utusan")
 region_enabled = true
-region_rect = Rect2(48, 0, 48, 48)
+region_rect = Rect2(64, 0, 64, 64)
 
 [node name="Label" type="Label" parent="Spots/challenge_diplomacy"]
 offset_left = -95.0
@@ -329,6 +413,29 @@ theme_override_fonts/font = ExtResource("9_font")
 theme_override_font_sizes/font_size = 12
 text = "Tantangan 2B:
 Balai Diplomasi"
+horizontal_alignment = 1
+
+[node name="challenge_spice" type="Node2D" parent="Spots"]
+position = Vector2(1745, 760)
+metadata/_edit_group_ = true
+
+[node name="Preview" type="Sprite2D" parent="Spots/challenge_spice"]
+texture_filter = 1
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("7_challenge")
+
+[node name="Label" type="Label" parent="Spots/challenge_spice"]
+offset_left = -95.0
+offset_top = 36.0
+offset_right = 95.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 12
+text = "Tantangan 2C:
+Bongkar Muat Rempah"
 horizontal_alignment = 1
 
 [node name="gate_kejayaan" type="Node2D" parent="Spots"]

@@ -1,5 +1,5 @@
 extends "res://Scripts/Systems/BaseLevelArena.gd"
-## Controller Level 3 — Armada ke Malaka, Galeri Warisan, Evaluasi 10 Soal & Epilog.
+## Controller Level 3: Armada ke Malaka, Galeri Warisan, Evaluasi 10 Soal & Epilog.
 
 const DIALOGUES_PATH := "res://Data/Dialogues/level3_dialogues.json"
 const ARCHIVES_PATH := "res://Data/Historical_Data/level3_archives.json"
@@ -13,7 +13,7 @@ func _ready() -> void:
 	init_arena(
 		3,
 		"Level 3: Pesisir & Benteng Malaka (Ekspedisi, Warisan & Evaluasi)",
-		"res://Assets/Environments/map_level3_malaka.jpg",
+		"res://Assets/Environments/map_level3_malaka.png",
 		Color("#241F29"),
 		AssetLoader.COLOR_TERRACOTTA_DARK,
 		Vector2(955, 1180),
@@ -23,6 +23,7 @@ func _ready() -> void:
 	player.set_character_label("Ratu Kalinyamat")
 	load_archives_from_json(ARCHIVES_PATH)
 	_spawn_level3_spots()
+	_setup_level3_ambiance()
 	_sync_completed_visuals()
 	DialogueManager.dialogue_finished.connect(_on_dialogue_finished)
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	super._exit_tree()
 	if DialogueManager.dialogue_finished.is_connected(_on_dialogue_finished):
 		DialogueManager.dialogue_finished.disconnect(_on_dialogue_finished)
 
@@ -48,7 +50,7 @@ func _spawn_level3_spots() -> void:
 
 	# 3 Arsip Sejarah Level 3
 	spawn_spot("l3_arc_1551", "Arsip: Ekspedisi\nMalaka 1551", "archive", Vector2(695, 1235), "res://Assets/Objects/icon_archive.png")
-	spawn_spot("l3_arc_1574", "Arsip: Ekspedisi\nMalaka 1574", "archive", Vector2(1335, 1020), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l3_arc_1574", "Arsip: Ekspedisi\nMalaka 1574", "archive", Vector2(1400, 1020), "res://Assets/Objects/icon_archive.png")
 	spawn_spot("l3_arc_pahlawan", "Arsip: Pahlawan\nNasional 2023", "archive", Vector2(825, 485), "res://Assets/Objects/icon_archive.png")
 
 	# 2 Tantangan Utama Level 3
@@ -57,6 +59,100 @@ func _spawn_level3_spots() -> void:
 
 	# Monumen Epilog Mantingan (Tamat Game -> EndingScreen)
 	spawn_spot("gate_epilog", "Monumen Epilog\nMantingan (Tamat)", "gate", Vector2(820, 235), "res://Assets/Objects/icon_gate.png")
+
+
+func _setup_level3_ambiance() -> void:
+	# Kilau air laut Selat Malaka di sisi selatan & timur pelabuhan
+	add_water_shimmer_zone(Rect2(120, 1155, 515, 360))
+	add_water_shimmer_zone(Rect2(750, 1155, 150, 360))
+	add_water_shimmer_zone(Rect2(1015, 1175, 960, 340))
+	add_water_shimmer_zone(Rect2(1910, 720, 180, 480))
+
+	# Zona papan kayu dermaga untuk partikel & audio langkah kaki
+	add_wood_dock_zone(Rect2(635, 1045, 115, 335))
+	add_wood_dock_zone(Rect2(900, 1045, 115, 335))
+	add_wood_dock_zone(Rect2(1650, 1090, 240, 130))
+
+	# Obor penjaga benteng, menara pengawas & lentera dermaga Malaka
+	var torch_warm := Color(1.0, 0.68, 0.24)
+	add_torch_light(Vector2(1435, 585), 54.0, torch_warm)
+	add_torch_light(Vector2(1595, 585), 54.0, torch_warm)
+	add_torch_light(Vector2(1940, 665), 50.0, torch_warm)
+	add_torch_light(Vector2(115, 1020), 48.0, torch_warm)
+	add_torch_light(Vector2(645, 1045), 46.0, torch_warm)
+	add_torch_light(Vector2(1022, 1045), 46.0, torch_warm)
+	add_torch_light(Vector2(1660, 1085), 48.0, torch_warm)
+	add_torch_light(Vector2(565, 520), 44.0, torch_warm)
+	add_torch_light(Vector2(695, 520), 44.0, torch_warm)
+	add_torch_light(Vector2(520, 345), 44.0, torch_warm)
+	add_torch_light(Vector2(695, 345), 44.0, torch_warm)
+
+	# Umbul-umbul merah-emas armada Nusantara (tanpa simbol salib)
+	var crimson := Color("#9E2B22")
+	var gold := Color("#E8C46A")
+	add_banner(Vector2(630, 1055), crimson, gold, 30.0)
+	add_banner(Vector2(1035, 1060), crimson, gold, 30.0)
+	add_banner(Vector2(1790, 1110), crimson, gold, 28.0)
+	add_banner(Vector2(540, 505), crimson, gold, 28.0)
+	add_banner(Vector2(720, 505), crimson, gold, 28.0)
+	add_banner(Vector2(1415, 650), crimson, gold, 32.0)
+	add_banner(Vector2(1615, 650), crimson, gold, 32.0)
+
+	# Burung camar pelabuhan meluncur di atas Selat Malaka & tebing timur
+	add_ambient_wildlife("seagulls", 7, Rect2(140, 960, 1860, 520))
+	add_ambient_wildlife("seagulls", 3, Rect2(1620, 180, 440, 760))
+
+	# Sinar mentari senja pesisir & awan tipis
+	configure_atmosphere(Color(1.0, 0.86, 0.62), true)
+
+	# 3 NPC figuran hidup menyusuri pesisir & dermaga Malaka
+	var wp_prajurit: Array[Vector2] = [
+		Vector2(1060, 740),
+		Vector2(1460, 740),
+		Vector2(1460, 825),
+		Vector2(1060, 825),
+	]
+	spawn_ambient_npc(
+		"Prajurit Armada",
+		"res://Assets/Characters/walk_prajurit.png",
+		wp_prajurit,
+		[
+			"Kapal jong raksasa Jepara membawa meriam besar menuju Selat Malaka.",
+			"Formasi pasukan siap menanti perintah Kiai Demang Laksamana."
+		]
+	)
+
+	var wp_warga: Array[Vector2] = [
+		Vector2(620, 620),
+		Vector2(890, 620),
+		Vector2(890, 770),
+		Vector2(620, 770),
+	]
+	spawn_ambient_npc(
+		"Warga Pesisir",
+		"res://Assets/Characters/walk_warga.png",
+		wp_warga,
+		[
+			"Para perajin dan pelaut membantu perbekalan armada sejak fajar.",
+			"Kisah keteguhan Ratu Kalinyamat bergema di seluruh pesisir Nusantara."
+		]
+	)
+
+	var wp_utusan: Array[Vector2] = [
+		Vector2(955, 1290),
+		Vector2(955, 1015),
+		Vector2(1025, 1015),
+		Vector2(1025, 790),
+	]
+	spawn_ambient_npc(
+		"Utusan Nusantara",
+		"res://Assets/Characters/walk_utusan.png",
+		wp_utusan,
+		[
+			"Kabar koalisi maritim dari Johor dan Aceh telah berlabuh di dermaga.",
+			"Pengepungan laut Malaka menjadi bukti keberanian sang Ratu Jepara."
+		]
+	)
 
 
 func get_primary_objective_spot_id() -> String:

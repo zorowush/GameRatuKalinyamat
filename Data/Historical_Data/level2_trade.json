@@ -1,7 +1,7 @@
 {
   "challenge_id": "l2_challenge_trade",
   "title": "Tantangan 2A: Simulasi Niaga Commenda & Rute Komoditas (6 Giliran)",
-  "commenda_info": "Sistem Commenda: Penguasa/pemodal Jepara membiayai muatan kapal dan nakhoda berlayar dari 4 pelabuhan (Jepara, Juana, Rembang, Lasem) ke bandar Nusantara, lalu keuntungan dibagi adil saat kapal kembali.",
+  "commenda_info": "Sistem Commenda: Pemodal Jepara membiayai muatan dan nakhoda kapal dari 4 pelabuhan (Jepara, Juana, Rembang, Lasem), lalu membagi laba saat kapal pulang.",
   "source_tag": "FAKTA",
   "reference": "Chusnul Hayati dkk. (2000), UNDIP (S1)",
   "ports": ["Malaka", "Maluku", "Banten", "Makassar"],
@@ -10,67 +10,67 @@
       "id": "trade_1",
       "commodity": "Beras Pedalaman Jawa",
       "origin_port": "Pelabuhan Jepara & Juana",
-      "description": "Bandar dagang internasional di Semenanjung sangat bergantung pada pasokan beras Jawa sebagai bahan pangan utama penduduk dan pelaut.",
+      "description": "Bandar internasional di Selat Malaka sangat bergantung pada beras Jawa sebagai pangan pokok penduduk dan pelaut.",
       "correct_port": "Malaka",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1)",
-      "feedback_correct": "Tepat! Beras dari Jepara dan Juana merupakan pasokan pangan vital bagi bandar Malaka sebelum dan semasa konflik perdagangan.",
-      "feedback_wrong": "Belum tepat. Pikirkan bandar dagang besar di Selat yang sangat membutuhkan impor pangan beras Jawa dalam jumlah besar."
+      "feedback_correct": "Tepat! Beras dari Jepara dan Juana adalah pasokan pangan vital bagi bandar Malaka.",
+      "feedback_wrong": "Belum tepat. Cari bandar internasional di Selat yang sangat membutuhkan impor beras Jawa."
     },
     {
       "id": "trade_2",
       "commodity": "Beras & Kain Barter Rempah",
       "origin_port": "Pelabuhan Jepara",
-      "description": "Kapal commenda Jepara membawa beras dan kebutuhan pokok untuk ditukar langsung dengan cengkih dan pala di kepulauan rempah timur Nusantara.",
+      "description": "Kapal commenda Jepara membawa beras untuk ditukar langsung dengan cengkih dan pala di kepulauan rempah timur.",
       "correct_port": "Maluku",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1)",
-      "feedback_correct": "Benar! Pedagang Jepara berlayar jauh ke Maluku menukar beras Jawa dengan cengkih dan pala bernilai tinggi.",
-      "feedback_wrong": "Kurang tepat. Kepulauan penghasil utama cengkih dan pala Nusantara terletak di wilayah timur (Maluku)."
+      "feedback_correct": "Benar! Pedagang Jepara berlayar ke Maluku menukar beras dengan cengkih dan pala bernilai tinggi.",
+      "feedback_wrong": "Kurang tepat. Pusat penghasil utama cengkih dan pala terletak di wilayah timur (Maluku)."
     },
     {
       "id": "trade_3",
       "commodity": "Kayu Jati & Gula Jawa",
       "origin_port": "Pelabuhan Rembang & Lasem",
-      "description": "Kesultanan di ujung barat Pulau Jawa yang berkembang sebagai bandar lada besar memerlukan kayu jati untuk galangan kapal serta gula dari pesisir utara Jawa.",
+      "description": "Bandar lada utama di ujung barat Pulau Jawa memerlukan kayu jati galangan kapal serta pasokan gula.",
       "correct_port": "Banten",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1)",
-      "feedback_correct": "Tepat! Rembang dan Lasem memasok kayu jati unggulan serta gula ke bandar lada Banten di barat Jawa.",
-      "feedback_wrong": "Belum tepat. Bandar lada utama di ujung barat Pulau Jawa adalah Banten."
+      "feedback_correct": "Tepat! Rembang dan Lasem memasok kayu jati unggulan dan gula ke bandar lada Banten.",
+      "feedback_wrong": "Belum tepat. Bandar lada utama di ujung barat Jawa adalah Banten."
     },
     {
       "id": "trade_4",
       "commodity": "Kapuk & Palawija Pesisir",
       "origin_port": "Pelabuhan Juana & Jepara",
-      "description": "Bandar transit strategis di Sulawesi Selatan menghubungkan perdagangan Jawa dengan kawasan timur Indonesia, membutuhkan kapuk dan palawija pesisir.",
+      "description": "Bandar transit di Sulawesi Selatan ini menghubungkan Jawa dengan Indonesia Timur dan membutuhkan kapuk serta palawija.",
       "correct_port": "Makassar",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1)",
-      "feedback_correct": "Benar! Makassar menjadi penghubung utama perniagaan maritim antara Jawa Utara dan perairan Indonesia Timur.",
-      "feedback_wrong": "Kurang tepat. Bandar dagang strategis di Sulawesi Selatan adalah Makassar."
+      "feedback_correct": "Benar! Makassar menghubungkan niaga maritim Jawa Utara dengan perairan Indonesia Timur.",
+      "feedback_wrong": "Kurang tepat. Bandar strategis di Sulawesi Selatan adalah Makassar."
     },
     {
       "id": "trade_5",
       "commodity": "Muatan Rempah Transito (Cengkih & Pala)",
       "origin_port": "Pelabuhan Jepara (Transit)",
-      "description": "Rempah yang dikumpulkan kapal commenda Jepara dari timur disalurkan pula ke bandar lada barat Jawa yang ramai dikunjungi saudagar Gujarat dan Tiongkok.",
+      "description": "Rempah dari timur disalurkan ke bandar lada barat Jawa yang ramai dikunjungi saudagar Gujarat dan Tiongkok.",
       "correct_port": "Banten",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1)",
-      "feedback_correct": "Tepat! Melalui Banten, rempah transito dari jaringan dagang Jepara tersambung ke perdagangan Samudra Hindia.",
-      "feedback_wrong": "Belum tepat. Bandar barat Jawa yang menjadi tujuan saudagar Gujarat dan Tiongkok untuk lada dan rempah adalah Banten."
+      "feedback_correct": "Tepat! Lewat Banten, rempah jaringan Jepara tersambung ke niaga Samudra Hindia.",
+      "feedback_wrong": "Belum tepat. Bandar barat Jawa tujuan saudagar Gujarat dan Tiongkok adalah Banten."
     },
     {
       "id": "trade_6",
       "commodity": "Kayu Jati Galangan & Logistik Beras",
       "origin_port": "4 Pelabuhan (Jepara, Juana, Rembang, Lasem)",
-      "description": "Untuk mempererat jaringan dagang dan persiapan logistik perlawanan maritim di timur, pasokan kapal dan beras diarahkan pula mendukung sekutu di kepulauan rempah.",
+      "description": "Pasokan kapal dan beras diarahkan membantu sekutu maritim di kepulauan rempah timur Nusantara.",
       "correct_port": "Maluku",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)",
-      "feedback_correct": "Luar biasa! Jaringan niaga Jepara ke Maluku bukan hanya menguntungkan secara ekonomi commenda, melainkan juga membuka jalur diplomasi dengan Hitu (Ambon).",
-      "feedback_wrong": "Belum tepat. Wilayah kepulauan rempah di timur yang juga menjalin persekutuan dengan Jepara adalah Maluku."
+      "feedback_correct": "Tepat! Jalur dagang ke Maluku juga membuka aliansi militer Jepara dengan Hitu (Ambon).",
+      "feedback_wrong": "Belum tepat. Kepulauan rempah timur yang bersekutu dengan Jepara adalah Maluku."
     }
   ]
 }

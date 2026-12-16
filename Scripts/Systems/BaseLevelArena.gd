@@ -1,13 +1,17 @@
 extends Node2D
 class_name BaseLevelArena
 ## Kelas dasar arena 2D untuk Level 1, 2, dan 3.
-## Mengelola latar scrolling horizontal (2160x720), HUD, pemain beranimasi 4 arah,
-## daftar InteractableSpot, klik-untuk-jalan, dan modal tantangan/selesai level.
+## Mengelola latar scrolling, Y-Sorting entitas dunia, AStarGrid2D pathfinding,
+## lapisan kanopi depan, efek air/dermaga, AmbientNPC, minimap snapshot, HUD, dan modal tantangan.
 
 const HUD_SCENE := preload("res://Scenes/UI/GameplayHUD.tscn")
 const PLAYER_SCENE := preload("res://Scenes/Characters/Player.tscn")
 const SPOT_SCENE := preload("res://Scenes/Interactables/InteractableSpot.tscn")
+const AMBIENT_NPC_SCRIPT := preload("res://Scripts/Systems/AmbientNPC.gd")
+const MAP_LIVING_FX_SCRIPT := preload("res://Scripts/Systems/MapLivingFX.gd")
+const PIXEL_CRISP_SHADER_PATH := "res://Resources/Shaders/pixel_crisp.gdshader"
 const INTERACT_RADIUS := 135.0
+const NAV_CELL_SIZE := 24.0
 
 var level_number: int = 1
 var level_title: String = ""
@@ -23,12 +27,21 @@ var player: CharacterBody2D
 var spots: Dictionary = {}
 var archives_data: Dictionary = {}
 
+var _world_entities: Node2D = null
+var _astar: AStarGrid2D = null
+var _foreground_canopy: Sprite2D = null
+var _foreground_canopy_image: Image = null
+var _living_fx: Node2D = null
+var _pixel_crisp_material: ShaderMaterial = null
+var _ambient_npcs: Array[Node2D] = []
+
 var _challenge_layer: CanvasLayer
 var _active_challenge: Node = null
 var _complete_overlay: Control = null
 var _ambient_motes: Array[Dictionary] = []
 var _ambient_overlay: Node2D = null
 var _ambient_time: float = 0.0
+var _ambient_redraw_accum: float = 0.0
 var _compass_layer: CanvasLayer = null
 var _compass_pill: PanelContainer = null
 var _compass_label: Label = null
@@ -37,6 +50,12 @@ var _compass_label: Label = null
 func _exit_tree() -> void:
 	if GameManager.score_changed.is_connected(_on_arena_score_changed):
 		GameManager.score_changed.disconnect(_on_arena_score_changed)
+	_foreground_canopy_image = null
+	_living_fx = null
+	_pixel_crisp_material = null
+	_ambient_npcs.clear()
+	_ambient_motes.clear()
+	_astar = null
 
 
 func init_arena(
@@ -59,6 +78,13 @@ func init_arena(
 	AudioManager.play_bgm("bgm_level%d" % level_number)
 
 	_setup_background()
+	_init_living_fx()
+
+	_world_entities = Node2D.new()
+	_world_entities.name = "WorldEntities"
+	_world_entities.y_sort_enabled = true
+	_world_entities.z_index = 0
+	add_child(_world_entities)
 
 	var start_pos := player_start
 	var start_marker := get_node_or_null("PlayerStart") as Node2D
@@ -69,19 +95,26 @@ func init_arena(
 
 	player = PLAYER_SCENE.instantiate()
 	player.position = start_pos
+	player.z_index = 0
 	if walk_bounds.size.x > 0.0 and walk_bounds.size.y > 0.0:
 		player.arena_bounds = walk_bounds
 	else:
 		player.arena_bounds = Rect2(64, 115, maxf(1152.0, world_width - 128.0), 550)
 	player.interact_requested.connect(_on_player_interact_requested)
-	add_child(player)
+	_world_entities.add_child(player)
 	player.set_walk_spritesheet(player_walk_sheet)
 	player.configure_camera(world_width, world_height)
-	player.z_index = 5
+
+	_build_navigation_grid()
+	player.path_provider = Callable(self, "compute_walk_path")
+
+	_setup_foreground_canopy()
 
 	hud = HUD_SCENE.instantiate()
 	add_child(hud)
 	hud.set_level_title(level_title)
+	if hud.has_method("set_minimap_provider"):
+		hud.call("set_minimap_provider", Callable(self, "get_minimap_snapshot"))
 
 	_challenge_layer = CanvasLayer.new()
 	_challenge_layer.name = "ChallengeLayer"
@@ -94,6 +127,232 @@ func init_arena(
 	_init_objective_compass()
 
 	queue_redraw()
+
+
+func _build_navigation_grid() -> void:
+	_astar = AStarGrid2D.new()
+	var cols := ceili(world_width / NAV_CELL_SIZE) + 1
+	var rows := ceili(world_height / NAV_CELL_SIZE) + 1
+	_astar.region = Rect2i(0, 0, cols, rows)
+	_astar.cell_size = Vector2(NAV_CELL_SIZE, NAV_CELL_SIZE)
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_astar.update()
+
+	var obstacle_rects: Array[Rect2] = []
+	var map_col := get_node_or_null("MapCollisions")
+	if map_col != null:
+		var col_offset := Vector2.ZERO
+		if map_col is Node2D:
+			col_offset = (map_col as Node2D).position
+		for child in map_col.get_children():
+			if child is CollisionShape2D:
+				var cs := child as CollisionShape2D
+				if cs.disabled:
+					continue
+				if cs.shape is RectangleShape2D:
+					var rect_shape := cs.shape as RectangleShape2D
+					var top_left := col_offset + cs.position - (rect_shape.size * 0.5)
+					obstacle_rects.append(Rect2(top_left, rect_shape.size).grow(12.0))
+
+	var bounds: Rect2 = player.arena_bounds if player != null else Rect2(0, 0, world_width, world_height)
+	for gy in range(rows):
+		for gx in range(cols):
+			var center := Vector2((float(gx) + 0.5) * NAV_CELL_SIZE, (float(gy) + 0.5) * NAV_CELL_SIZE)
+			var blocked := not bounds.has_point(center)
+			if not blocked:
+				for obs in obstacle_rects:
+					if obs.has_point(center):
+						blocked = true
+						break
+			if blocked:
+				_astar.set_point_solid(Vector2i(gx, gy), true)
+
+
+func compute_walk_path(from_world: Vector2, to_world: Vector2) -> PackedVector2Array:
+	var bounds: Rect2 = player.arena_bounds if player != null else Rect2(0, 0, world_width, world_height)
+	var from_clamped := Vector2(
+		clampf(from_world.x, bounds.position.x, bounds.end.x),
+		clampf(from_world.y, bounds.position.y, bounds.end.y)
+	)
+	var to_clamped := Vector2(
+		clampf(to_world.x, bounds.position.x, bounds.end.x),
+		clampf(to_world.y, bounds.position.y, bounds.end.y)
+	)
+	if _astar == null:
+		return PackedVector2Array([to_clamped])
+
+	var start_cell := _world_to_nav_cell(from_clamped)
+	var end_cell := _world_to_nav_cell(to_clamped)
+	if _astar.is_point_solid(start_cell):
+		start_cell = _find_nearest_walkable_cell(start_cell, 10)
+	var target_walkable := not _astar.is_point_solid(end_cell)
+	if not target_walkable:
+		end_cell = _find_nearest_walkable_cell(end_cell, 10)
+
+	if _astar.is_point_solid(start_cell) or _astar.is_point_solid(end_cell):
+		return PackedVector2Array([to_clamped])
+
+	var grid_pts := _astar.get_point_path(start_cell, end_cell)
+	if grid_pts.is_empty():
+		return PackedVector2Array([to_clamped])
+
+	var half_cell := Vector2(NAV_CELL_SIZE * 0.5, NAV_CELL_SIZE * 0.5)
+	var path_world := PackedVector2Array()
+	for pt in grid_pts:
+		path_world.append(pt + half_cell)
+	if target_walkable and path_world.size() > 0:
+		path_world[path_world.size() - 1] = to_clamped
+	return path_world
+
+
+func _world_to_nav_cell(pos: Vector2) -> Vector2i:
+	var reg := _astar.region
+	var gx := clampi(int(pos.x / NAV_CELL_SIZE), reg.position.x, reg.end.x - 1)
+	var gy := clampi(int(pos.y / NAV_CELL_SIZE), reg.position.y, reg.end.y - 1)
+	return Vector2i(gx, gy)
+
+
+func _find_nearest_walkable_cell(origin: Vector2i, max_radius: int) -> Vector2i:
+	var reg := _astar.region
+	var best_cell := origin
+	var best_dist_sq := INF
+	for radius in range(1, max_radius + 1):
+		var found := false
+		for dy in range(-radius, radius + 1):
+			for dx in range(-radius, radius + 1):
+				if absi(dx) != radius and absi(dy) != radius:
+					continue
+				var cand := Vector2i(origin.x + dx, origin.y + dy)
+				if not reg.has_point(cand):
+					continue
+				if not _astar.is_point_solid(cand):
+					var d_sq := float(dx * dx + dy * dy)
+					if d_sq < best_dist_sq:
+						best_dist_sq = d_sq
+						best_cell = cand
+						found = true
+		if found:
+			return best_cell
+	return origin
+
+
+func _setup_foreground_canopy() -> void:
+	var fg_path := ""
+	match level_number:
+		1:
+			fg_path = "res://Assets/Environments/fg_level1_keraton.png"
+		2:
+			fg_path = "res://Assets/Environments/fg_level2_pelabuhan.png"
+		3:
+			fg_path = "res://Assets/Environments/fg_level3_malaka.png"
+
+	if fg_path.is_empty() or not ResourceLoader.exists(fg_path):
+		return
+	var fg_tex := load(fg_path) as Texture2D
+	if fg_tex == null:
+		return
+
+	_foreground_canopy = Sprite2D.new()
+	_foreground_canopy.name = "ForegroundCanopy"
+	_foreground_canopy.texture = fg_tex
+	_foreground_canopy.centered = false
+	_foreground_canopy.position = Vector2.ZERO
+	_foreground_canopy.z_index = 12
+
+	var bg_sprite := get_node_or_null("ArenaBackground") as Sprite2D
+	if bg_sprite != null:
+		_foreground_canopy.scale = bg_sprite.scale
+	_foreground_canopy.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var crisp_mat := _get_pixel_crisp_material()
+	if crisp_mat != null:
+		_foreground_canopy.material = crisp_mat
+	add_child(_foreground_canopy)
+
+	if DisplayServer.get_name() != "headless":
+		_foreground_canopy_image = fg_tex.get_image()
+
+
+func _init_living_fx() -> void:
+	if _living_fx != null and is_instance_valid(_living_fx):
+		_living_fx.queue_free()
+	_living_fx = MAP_LIVING_FX_SCRIPT.new() as Node2D
+	_living_fx.name = "MapLivingFX"
+	_living_fx.set("world_size", Vector2(world_width, world_height))
+	add_child(_living_fx)
+
+
+func add_water_shimmer_zone(rect: Rect2, is_ocean: bool = true) -> void:
+	if _living_fx != null:
+		_living_fx.call("add_water_zone", rect, is_ocean)
+
+
+func add_torch_light(pos: Vector2, radius: float = 52.0, col: Color = Color(1.0, 0.72, 0.28)) -> void:
+	if _living_fx != null:
+		_living_fx.call("add_torch_light", pos, radius, col)
+
+
+func add_banner(
+	pos: Vector2,
+	primary_col: Color = Color("#9E2B22"),
+	trim_col: Color = Color("#E8C46A"),
+	height: float = 28.0
+) -> void:
+	if _living_fx != null:
+		_living_fx.call("add_banner", pos, primary_col, trim_col, height)
+
+
+func add_ambient_wildlife(kind: String, count: int, bounds: Rect2) -> void:
+	if _living_fx != null:
+		_living_fx.call("add_ambient_wildlife", kind, count, bounds)
+
+
+func configure_atmosphere(warmth: Color = Color(1.0, 0.90, 0.68), sunbeams_enabled: bool = true) -> void:
+	if _living_fx != null and sunbeams_enabled:
+		_living_fx.call("enable_sunbeams_and_clouds", warmth)
+
+
+func add_wood_dock_zone(rect: Rect2) -> void:
+	if player != null:
+		player.wood_zones.append(rect)
+
+
+func spawn_ambient_npc(
+	npc_title: String,
+	sheet_path: String,
+	waypoints: Array[Vector2],
+	barks: Array[String]
+) -> Node2D:
+	var npc := AMBIENT_NPC_SCRIPT.new() as Node2D
+	npc.z_index = 0
+	npc.call("setup_npc", npc_title, sheet_path, waypoints, barks, player)
+	if _world_entities != null:
+		_world_entities.add_child(npc)
+	else:
+		add_child(npc)
+	_ambient_npcs.append(npc)
+	return npc
+
+
+func get_minimap_snapshot() -> Dictionary:
+	var spot_entries: Array[Dictionary] = []
+	for sid in spots.keys():
+		var s: Node2D = spots[sid]
+		if is_instance_valid(s):
+			spot_entries.append({
+				"id": str(sid),
+				"pos": s.global_position,
+				"kind": str(s.get("spot_kind")),
+				"completed": bool(s.get("is_completed")),
+			})
+	var p_pos := player.global_position if (player != null and is_instance_valid(player)) else Vector2.ZERO
+	return {
+		"bg_path": bg_asset_path,
+		"world_size": Vector2(world_width, world_height),
+		"player_pos": p_pos,
+		"primary_spot_id": get_primary_objective_spot_id(),
+		"spots": spot_entries,
+	}
 
 
 func _init_ambient_motes() -> void:
@@ -172,13 +431,28 @@ func is_interaction_locked() -> bool:
 
 
 func _process(delta: float) -> void:
-	if _ambient_overlay != null and not _ambient_motes.is_empty():
-		_ambient_time += delta
-		var mote_h := maxf(560.0, world_height - 140.0)
-		for m in _ambient_motes:
-			m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * delta, world_width)
-			m["y"] = 90.0 + fposmod(float(m["y"]) - 90.0 + float(m["vy"]) * delta, mote_h)
-		_ambient_overlay.queue_redraw()
+	_ambient_time += delta
+	if _ambient_overlay != null and not _ambient_motes.is_empty() and DisplayServer.get_name() != "headless":
+		_ambient_redraw_accum += delta
+		if _ambient_redraw_accum >= (1.0 / 24.0):
+			var step_dt := _ambient_redraw_accum
+			_ambient_redraw_accum = 0.0
+			var mote_h := maxf(560.0, world_height - 140.0)
+			for m in _ambient_motes:
+				m["x"] = fposmod(float(m["x"]) + float(m["vx"]) * step_dt, world_width)
+				m["y"] = 90.0 + fposmod(float(m["y"]) - 90.0 + float(m["vy"]) * step_dt, mote_h)
+			_ambient_overlay.queue_redraw()
+
+	if _foreground_canopy != null and _foreground_canopy_image != null and player != null and is_instance_valid(player):
+		var torso := player.global_position + Vector2(0, -26)
+		var sc := _foreground_canopy.scale
+		var px := int(torso.x / maxf(0.01, sc.x))
+		var py := int(torso.y / maxf(0.01, sc.y))
+		var target_alpha := 1.0
+		if px >= 0 and py >= 0 and px < _foreground_canopy_image.get_width() and py < _foreground_canopy_image.get_height():
+			if _foreground_canopy_image.get_pixel(px, py).a > 0.15:
+				target_alpha = 0.75
+		_foreground_canopy.modulate.a = lerpf(_foreground_canopy.modulate.a, target_alpha, minf(1.0, delta * 10.0))
 
 	if player == null:
 		return
@@ -213,10 +487,13 @@ func spawn_spot(spot_id: String, title: String, kind: String, pos: Vector2, asse
 
 	var spot := SPOT_SCENE.instantiate()
 	spot.position = final_pos
-	spot.z_index = 3
+	spot.z_index = 0
 	spot.setup(spot_id, title, kind, asset_path)
 	spot.interacted.connect(_handle_spot_interacted)
-	add_child(spot)
+	if _world_entities != null:
+		_world_entities.add_child(spot)
+	else:
+		add_child(spot)
 	spots[spot_id] = spot
 	return spot
 
@@ -236,7 +513,8 @@ func load_archives_from_json(json_path: String) -> void:
 	var data: Variant = AssetLoader.load_json_file(json_path)
 	archives_data.clear()
 	if data is Dictionary and data.get("archives") is Array:
-		for item in data["archives"]:
+		var arch_list: Array = data["archives"]
+		for item in arch_list:
 			if item is Dictionary and item.has("id"):
 				archives_data[str(item["id"])] = item
 
@@ -276,6 +554,16 @@ func open_challenge_scene(scene_path: String, on_completed: Callable) -> void:
 		)
 
 
+func _resolve_badge_icon_path(badge_name: String) -> String:
+	if badge_name == GameManager.BADGE_LEVEL_1 or level_number == 1:
+		return "res://Assets/UI/badge_penyelidik.png"
+	if badge_name == GameManager.BADGE_LEVEL_2 or level_number == 2:
+		return "res://Assets/UI/badge_ratu_bandar.png"
+	if badge_name == GameManager.BADGE_LEVEL_3 or level_number == 3:
+		return "res://Assets/UI/badge_kranige_dame.png"
+	return ""
+
+
 func show_level_complete_modal(heading: String, summary_text: String, badge_name: String, next_scene: String, next_btn_text: String) -> void:
 	if _complete_overlay != null:
 		_complete_overlay.queue_free()
@@ -295,13 +583,13 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 	_complete_overlay.add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(660, 390)
+	card.custom_minimum_size = Vector2(660, 440)
 	card.add_theme_stylebox_override("panel", AssetLoader.create_heritage_panel_style(28, 8))
 	center.add_child(card)
 
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 12)
 	card.add_child(vbox)
 
 	var h := Label.new()
@@ -313,6 +601,18 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 	vbox.add_child(h)
 
 	if not badge_name.is_empty():
+		var badge_path := _resolve_badge_icon_path(badge_name)
+		if not badge_path.is_empty() and ResourceLoader.exists(badge_path):
+			var badge_tex := load(badge_path) as Texture2D
+			if badge_tex != null:
+				var badge_icon := TextureRect.new()
+				badge_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				badge_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				badge_icon.custom_minimum_size = Vector2(84, 84)
+				badge_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				badge_icon.texture = badge_tex
+				vbox.add_child(badge_icon)
+
 		var b := Label.new()
 		b.text = "★ Lencana Kehormatan: %s ★" % badge_name
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -432,8 +732,8 @@ func _update_objective_compass(locked: bool) -> void:
 	var canvas_xform := get_viewport().get_canvas_transform()
 	var screen_pos := canvas_xform * target_spot.global_position
 	var vp_size := get_viewport_rect().size
-	# Jika target sudah tampak di dalam layar (di bawah HUD 82px), sembunyikan panah tepi
-	if screen_pos.x >= 56.0 and screen_pos.x <= vp_size.x - 56.0 and screen_pos.y >= 92.0 and screen_pos.y <= vp_size.y - 44.0:
+	# Jika target atau label/ikonnya masih tampak di dalam layar, sembunyikan panah tepi agar tidak bertumpuk
+	if screen_pos.x >= -40.0 and screen_pos.x <= vp_size.x + 40.0 and screen_pos.y >= 34.0 and screen_pos.y <= vp_size.y + 8.0:
 		_compass_pill.visible = false
 		return
 
@@ -465,12 +765,29 @@ func _update_objective_compass(locked: bool) -> void:
 	_compass_pill.position = Vector2(clamped_x, clamped_y)
 
 
+func _get_pixel_crisp_material() -> ShaderMaterial:
+	if _pixel_crisp_material != null:
+		return _pixel_crisp_material
+	if not ResourceLoader.exists(PIXEL_CRISP_SHADER_PATH):
+		return null
+	var sh := load(PIXEL_CRISP_SHADER_PATH) as Shader
+	if sh == null:
+		return null
+	_pixel_crisp_material = ShaderMaterial.new()
+	_pixel_crisp_material.shader = sh
+	return _pixel_crisp_material
+
+
 func _setup_background() -> void:
 	_has_bg_texture = false
 	world_width = 1280.0
 	world_height = 720.0
+	var crisp_mat := _get_pixel_crisp_material()
 	var existing_bg := get_node_or_null("ArenaBackground") as Sprite2D
 	if existing_bg != null and existing_bg.texture != null:
+		existing_bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		if crisp_mat != null:
+			existing_bg.material = crisp_mat
 		var ex_size := existing_bg.texture.get_size()
 		if ex_size.x > 0.0 and ex_size.y > 0.0:
 			world_width = maxf(1280.0, ex_size.x * absf(existing_bg.scale.x))
@@ -485,7 +802,9 @@ func _setup_background() -> void:
 			sprite.texture = tex
 			sprite.centered = false
 			sprite.position = Vector2.ZERO
-			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			if crisp_mat != null:
+				sprite.material = crisp_mat
 			var tex_size := tex.get_size()
 			if tex_size.x > 0.0 and tex_size.y > 0.0:
 				var scale_y := 720.0 / tex_size.y

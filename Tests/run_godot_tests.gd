@@ -25,6 +25,10 @@ func _ready() -> void:
 	_test_instantiate_all_scenes()
 	_test_pause_layering_and_interaction_lock()
 	_test_all_six_minigames()
+	_test_spice_catch_and_level2_requirements()
+	_test_arena_world_rpg_and_hud()
+	_test_ui_screens_with_badges()
+	_test_v2_polish_screens_and_hud()
 
 	# Clean up temporary test save WITHOUT ever overwriting real user://save_data.json
 	GameManager.reset_progress()
@@ -53,7 +57,7 @@ func _assert(cond: bool, msg: String) -> void:
 
 
 func _test_input_map_actions() -> void:
-	print("[1/10] Testing InputMap keyboard actions (WASD/Arrows/E/ESC/Enter)...")
+	print("[1/14] Testing InputMap keyboard actions (WASD/Arrows/E/ESC/Enter)...")
 	var checks := [
 		["move_up", KEY_W],
 		["move_up", KEY_UP],
@@ -80,7 +84,7 @@ func _test_input_map_actions() -> void:
 
 
 func _test_game_manager_scoring_and_edge_cases() -> void:
-	print("[2/10] Testing GameManager scoring, badges, unlock boundaries & quiz high-water mark...")
+	print("[2/14] Testing GameManager scoring, badges, unlock boundaries & quiz high-water mark...")
 	GameManager.reset_progress()
 
 	_assert(GameManager.total_score == 0, "Initial score must be 0")
@@ -142,7 +146,7 @@ func _test_game_manager_scoring_and_edge_cases() -> void:
 
 
 func _test_game_manager_persistence_and_reset() -> void:
-	print("[3/10] Testing Save/Load JSON persistence and corrupt file resilience...")
+	print("[3/14] Testing Save/Load JSON persistence and corrupt file resilience...")
 	var save_err := GameManager.save_game()
 	_assert(save_err == OK, "save_game() to test path must succeed")
 
@@ -170,13 +174,19 @@ func _test_game_manager_persistence_and_reset() -> void:
 
 
 func _test_mission_manager_persistence_and_reset() -> void:
-	print("[4/10] Testing MissionManager across levels 1-3, mid-level persistence & auto-reset...")
+	print("[4/14] Testing MissionManager across levels 1-3, mid-level persistence & auto-reset...")
 	GameManager.reset_progress()
 	for lv in [1, 2, 3]:
 		MissionManager.start_level_missions(lv)
 		var steps := MissionManager.get_level_steps(lv)
-		_assert(steps.size() == 4, "Level %d must have 4 mission steps" % lv)
+		var expected_steps := 5 if lv == 2 else 4
+		_assert(steps.size() == expected_steps, "Level %d must have %d mission steps (got %d)" % [lv, expected_steps, steps.size()])
 		_assert(not MissionManager.get_active_objective_text().is_empty(), "Level %d active objective must be non-empty" % lv)
+	var l2_ids: Array[String] = []
+	for st in MissionManager.get_level_steps(2):
+		if st is Dictionary:
+			l2_ids.append(str((st as Dictionary).get("id", "")))
+	_assert(l2_ids.has("l2_challenge_spice"), "Level 2 missions must include l2_challenge_spice")
 
 	MissionManager.complete_step("l1_intro", false)
 	MissionManager.complete_step("l1_challenge_chronology", false)
@@ -195,7 +205,7 @@ func _test_mission_manager_persistence_and_reset() -> void:
 
 
 func _test_asset_loader_and_fallbacks() -> void:
-	print("[5/10] Testing AssetLoader JSON loading, fallback textures & tag styles...")
+	print("[5/14] Testing AssetLoader JSON loading, fallback textures & tag styles...")
 	var tex := AssetLoader.load_texture_or_placeholder("res://Assets/NonExistent/test.png", Vector2i(64, 64), AssetLoader.COLOR_TERRACOTTA, AssetLoader.COLOR_GOLD, "ship")
 	_assert(tex != null and tex.get_width() == 64 and tex.get_height() == 64, "Fallback procedural texture must be 64x64")
 	var bad_json: Variant = AssetLoader.load_json_file("res://Data/does_not_exist.json")
@@ -206,19 +216,26 @@ func _test_asset_loader_and_fallbacks() -> void:
 
 
 func _test_audio_manager() -> void:
-	print("[6/10] Testing AudioManager mute toggle & safe playback...")
+	print("[6/14] Testing AudioManager mute toggle, step SFX, map_toggle & safe playback...")
 	var initial_muted := AudioManager.is_muted()
 	AudioManager.toggle_mute()
 	_assert(AudioManager.is_muted() != initial_muted, "toggle_mute flips state")
 	AudioManager.set_muted(false)
+	_assert(AudioManager.get("_step_player") != null, "AudioManager creates dedicated _step_player")
+	_assert(AudioManager.call("_resolve_sfx_stream", "step_stone") != null, "AudioManager has step_stone SFX")
+	_assert(AudioManager.call("_resolve_sfx_stream", "step_wood") != null, "AudioManager has step_wood SFX")
+	_assert(AudioManager.call("_resolve_sfx_stream", "map_toggle") != null, "AudioManager has map_toggle SFX")
 	AudioManager.play_sfx("click")
+	AudioManager.play_sfx("map_toggle")
+	AudioManager.play_step_sfx(false)
+	AudioManager.play_step_sfx(true)
 	AudioManager.play_bgm("bgm_menu")
 	AudioManager.stop_bgm()
 	_assert(true, "AudioManager playback calls completed without crash")
 
 
 func _test_dialogue_manager_edge_cases() -> void:
-	print("[7/10] Testing DialogueManager valid/invalid IDs, choices & silent cancel...")
+	print("[7/14] Testing DialogueManager valid/invalid IDs, choices & silent cancel...")
 	var bad := DialogueManager.start_dialogue_from_file("res://Data/Dialogues/level1_dialogues.json", "unknown_id")
 	_assert(bad == false and not DialogueManager.is_dialogue_active(), "Unknown dialogue_id must safely return false")
 
@@ -251,7 +268,7 @@ func _test_dialogue_manager_edge_cases() -> void:
 
 
 func _test_instantiate_all_scenes() -> void:
-	print("[8/10] Instantiating & entering SceneTree for ALL 19 playable/UI scenes...")
+	print("[8/14] Instantiating & entering SceneTree for ALL 20 playable/UI scenes...")
 	var scene_paths := [
 		"res://Scenes/Main/SplashScreen.tscn",
 		"res://Scenes/Main/MainMenu.tscn",
@@ -267,6 +284,7 @@ func _test_instantiate_all_scenes() -> void:
 		"res://Scenes/Challenges/TapaInvestigation.tscn",
 		"res://Scenes/Challenges/CommendaTradeGame.tscn",
 		"res://Scenes/Challenges/DiplomacyGame.tscn",
+		"res://Scenes/Challenges/SpiceCatchGame.tscn",
 		"res://Scenes/Challenges/ExpeditionStrategyGame.tscn",
 		"res://Scenes/Challenges/HeritageQuizGame.tscn",
 		"res://Scenes/Levels/Level1/Level1.tscn",
@@ -300,7 +318,7 @@ func _test_instantiate_all_scenes() -> void:
 
 
 func _test_pause_layering_and_interaction_lock() -> void:
-	print("[9/10] Testing HUD ModalLayer above ChallengeLayer & interaction lock guard...")
+	print("[9/14] Testing HUD ModalLayer above ChallengeLayer & interaction lock guard...")
 	GameManager.reset_progress()
 	var lv1 := (load("res://Scenes/Levels/Level1/Level1.tscn") as PackedScene).instantiate()
 	add_child(lv1)
@@ -329,7 +347,7 @@ func _test_pause_layering_and_interaction_lock() -> void:
 
 
 func _test_all_six_minigames() -> void:
-	print("[10/10] Testing ALL 6 live mini-game state machines...")
+	print("[10/14] Testing ALL 6 live mini-game state machines...")
 	GameManager.reset_progress()
 
 	# 1. ChronologyPuzzle (1A)
@@ -373,7 +391,7 @@ func _test_all_six_minigames() -> void:
 	remove_child(trade)
 	trade.free()
 
-	# 4. DiplomacyGame (2B) — all 3 envoys (Johor, Hitu, Aceh)
+	# 4. DiplomacyGame (2B): all 3 envoys (Johor, Hitu, Aceh)
 	var dip := (load("res://Scenes/Challenges/DiplomacyGame.tscn") as PackedScene).instantiate()
 	add_child(dip)
 	var dip_done := [false]
@@ -398,7 +416,7 @@ func _test_all_six_minigames() -> void:
 	remove_child(dip)
 	dip.free()
 
-	# 5. ExpeditionStrategyGame (3A) — spirit depletion, retry recovery, 4 scenarios + reflection phase
+	# 5. ExpeditionStrategyGame (3A): spirit depletion, retry recovery, 4 scenarios + reflection phase
 	var exp := (load("res://Scenes/Challenges/ExpeditionStrategyGame.tscn") as PackedScene).instantiate()
 	add_child(exp)
 	var exp_done := [false]
@@ -439,7 +457,7 @@ func _test_all_six_minigames() -> void:
 	remove_child(exp)
 	exp.free()
 
-	# 6. HeritageQuizGame (3B) — 7/10 awards De Kranige Dame, replay does not duplicate points or lower best %
+	# 6. HeritageQuizGame (3B): 7/10 awards De Kranige Dame, replay does not duplicate points or lower best %
 	var quiz := (load("res://Scenes/Challenges/HeritageQuizGame.tscn") as PackedScene).instantiate()
 	add_child(quiz)
 	quiz.call("_start_quiz")
@@ -455,3 +473,186 @@ func _test_all_six_minigames() -> void:
 	_assert(not bool(quiz.get("_q_tag_panel").visible), "3B: Results screen hides previous question source tag")
 	remove_child(quiz)
 	quiz.free()
+
+
+func _test_spice_catch_and_level2_requirements() -> void:
+	print("[11/14] Testing SpiceCatchGame (2C) & Level 2 3-challenge completion gate...")
+	GameManager.reset_progress()
+
+	var spice := (load("res://Scenes/Challenges/SpiceCatchGame.tscn") as PackedScene).instantiate()
+	add_child(spice)
+	_assert(int(spice.get("_score")) == 0 and int(spice.get("_durability")) == 3, "2C: Initial score 0 & durability 3")
+
+	spice.call("simulate_catch_item_for_test", false)
+	var score_after_catch := int(spice.get("_score"))
+	_assert(score_after_catch > 0, "2C: simulate_catch_item_for_test(false) increases score (%d)" % score_after_catch)
+
+	spice.call("simulate_catch_item_for_test", true)
+	_assert(int(spice.get("_durability")) == 2, "2C: simulate_catch_item_for_test(true) reduces durability to 2")
+
+	var spice_done := [false]
+	spice.connect("challenge_completed", func(s: bool): spice_done[0] = s)
+	var score_before_win := GameManager.total_score
+	spice.call("force_win_for_test")
+	_assert(bool(spice.get("_game_won")) == true, "2C: force_win_for_test marks game won")
+	_assert(GameManager.total_score == score_before_win + 35, "2C: Winning awards +35 score bonus once")
+	spice.call("_on_win_confirm_pressed")
+	_assert(spice_done[0] == true, "2C: Win confirm emits challenge_completed(true)")
+	remove_child(spice)
+	spice.free()
+
+	# Level2Controller must require trade + diplomacy + spice
+	GameManager.reset_progress()
+	var lv2 := (load("res://Scenes/Levels/Level2/Level2.tscn") as PackedScene).instantiate()
+	add_child(lv2)
+	MissionManager.complete_step("l2_challenge_trade", false)
+	MissionManager.complete_step("l2_challenge_diplomacy", false)
+	lv2.call("_try_complete_level2")
+	_assert(not DialogueManager.is_dialogue_active(), "Level 2 gate blocks completion without l2_challenge_spice")
+	_assert(not MissionManager.are_required_steps_completed(["l2_challenge_trade", "l2_challenge_diplomacy", "l2_challenge_spice"]), "Level 2 required steps incomplete before spice")
+
+	MissionManager.complete_step("l2_challenge_spice", false)
+	_assert(MissionManager.are_required_steps_completed(["l2_challenge_trade", "l2_challenge_diplomacy", "l2_challenge_spice"]), "Level 2 required steps complete with trade + diplomacy + spice")
+	remove_child(lv2)
+	lv2.free()
+
+
+func _test_arena_world_rpg_and_hud() -> void:
+	print("[12/14] Testing WorldEntities Y-Sort, ForegroundCanopy, MapLivingFX, LabelOverlay, AStarGrid2D & Minimap HUD...")
+	GameManager.reset_progress()
+
+	for lv_path in [
+		"res://Scenes/Levels/Level1/Level1.tscn",
+		"res://Scenes/Levels/Level2/Level2.tscn",
+		"res://Scenes/Levels/Level3/Level3.tscn",
+	]:
+		var arena := (load(lv_path) as PackedScene).instantiate()
+		add_child(arena)
+		var we := arena.get("_world_entities") as Node2D
+		_assert(we != null and we.y_sort_enabled == true, "%s: WorldEntities exists with y_sort_enabled == true" % lv_path)
+		var living_fx := arena.get_node_or_null("MapLivingFX") as Node2D
+		_assert(living_fx != null, "%s: BaseLevelArena creates MapLivingFX node" % lv_path)
+		var bg_spr := arena.get_node_or_null("ArenaBackground") as Sprite2D
+		_assert(bg_spr != null and bg_spr.texture != null and bg_spr.material is ShaderMaterial, "%s: ArenaBackground uses pixel_crisp ShaderMaterial" % lv_path)
+		var fg := arena.get_node_or_null("ForegroundCanopy") as Sprite2D
+		_assert(fg != null and fg.texture != null and fg.z_index == 12, "%s: ForegroundCanopy loaded with texture & z_index 12" % lv_path)
+		_assert(fg != null and fg.material is ShaderMaterial, "%s: ForegroundCanopy uses pixel_crisp ShaderMaterial" % lv_path)
+
+		var spots_var: Variant = arena.get("spots")
+		var spots_dict: Dictionary = spots_var if spots_var is Dictionary else {}
+		_assert(not spots_dict.is_empty(), "%s: Arena spawns InteractableSpots" % lv_path)
+		if not spots_dict.is_empty():
+			var first_spot_var: Variant = spots_dict.values()[0]
+			var first_spot := first_spot_var as Node2D
+			var lbl_overlay := first_spot.get_node_or_null("LabelOverlay") as Node2D if first_spot != null else null
+			_assert(lbl_overlay != null and lbl_overlay.z_index == 6 and lbl_overlay.z_as_relative == false, "%s: InteractableSpot has LabelOverlay (z_index=6, z_as_relative=false)" % lv_path)
+
+		var amb_var: Variant = arena.get("_ambient_npcs")
+		var amb_cnt := (amb_var as Array).size() if amb_var is Array else 0
+		_assert(amb_cnt >= 3, "%s: Spawns >= 3 AmbientNPCs (got %d)" % [lv_path, amb_cnt])
+
+		if lv_path.ends_with("Level1.tscn"):
+			# Route from south courtyard (1024, 1080) to north courtyard (1024, 540) around PendopoTengah (820..1225, 675..865)
+			var path_var: Variant = arena.call("compute_walk_path", Vector2(1024, 1080), Vector2(1024, 540))
+			var path: PackedVector2Array = path_var if path_var is PackedVector2Array else PackedVector2Array()
+			_assert(path.size() >= 4, "Level 1 A* path around PendopoTengah has >= 4 waypoints (got %d)" % path.size())
+			var pendopo_rect := Rect2(820.0, 675.0, 405.0, 190.0)
+			var hits_obstacle := false
+			var detours_side := false
+			for pt in path:
+				if pendopo_rect.has_point(pt):
+					hits_obstacle = true
+				if pt.x < 830.0 or pt.x > 1215.0:
+					detours_side = true
+			_assert(not hits_obstacle and detours_side, "Level 1 A* path routes cleanly around PendopoTengah without entering obstacle")
+
+			# Spawn extra AmbientNPC & verify cleanup
+			var wps: Array[Vector2] = [Vector2(950, 1100), Vector2(1080, 1100)]
+			var barks: Array[String] = ["Uji patroli"]
+			var spawned := arena.call("spawn_ambient_npc", "Uji NPC", "res://Assets/Characters/walk_warga.png", wps, barks) as Node2D
+			_assert(spawned != null and spawned.get_parent() == we, "spawn_ambient_npc attaches NPC under WorldEntities")
+
+			# Test GameplayHUD minimap toggle
+			var hud_node := arena.get("hud") as CanvasLayer
+			_assert(hud_node != null and bool(hud_node.call("is_minimap_expanded")) == true, "GameplayHUD minimap starts expanded")
+			hud_node.call("toggle_minimap")
+			_assert(bool(hud_node.call("is_minimap_expanded")) == false, "GameplayHUD toggle_minimap() collapses minimap")
+			hud_node.call("toggle_minimap")
+			_assert(bool(hud_node.call("is_minimap_expanded")) == true, "GameplayHUD toggle_minimap() expands minimap")
+
+		remove_child(arena)
+		arena.free()
+
+
+func _test_ui_screens_with_badges() -> void:
+	print("[13/14] Testing redesigned LevelSelect, Instructions, About & Ending screens...")
+	GameManager.reset_progress()
+	GameManager.complete_level(1)
+	GameManager.complete_level(2)
+	GameManager.complete_level(3)
+	GameManager.record_quiz_result(8, 10)
+
+	for ui_path in [
+		"res://Scenes/UI/LevelSelectScreen.tscn",
+		"res://Scenes/UI/InstructionsScreen.tscn",
+		"res://Scenes/UI/AboutScreen.tscn",
+		"res://Scenes/UI/EndingScreen.tscn",
+	]:
+		var ui := (load(ui_path) as PackedScene).instantiate()
+		_assert(ui != null, "Redesigned UI instantiated: %s" % ui_path)
+		add_child(ui)
+		_assert(ui.is_inside_tree(), "Redesigned UI entered SceneTree: %s" % ui_path)
+		remove_child(ui)
+		ui.free()
+
+
+func _test_v2_polish_screens_and_hud() -> void:
+	print("[14/14] Testing v2 MainMenu, SplashScreen & GameplayHUD touch/fullscreen controls...")
+	GameManager.reset_progress()
+
+	# MainMenu v2 assertions
+	var menu := (load("res://Scenes/Main/MainMenu.tscn") as PackedScene).instantiate()
+	add_child(menu)
+	_assert(menu.get_node_or_null("UtilBar/FullscreenButton") is Button, "MainMenu has UtilBar/FullscreenButton")
+	_assert(menu.find_child("BangunanPendopo", true, false) == null, "MainMenu removed floating BangunanPendopo")
+	_assert(menu.find_child("MasjidTajug", true, false) == null, "MainMenu removed floating MasjidTajug")
+	_assert(menu.get_node_or_null("BangunanKeraton") != null, "MainMenu has grounded BangunanKeraton")
+	_assert(menu.get_node_or_null("PerahuLayar") != null, "MainMenu has right-sea PerahuLayar")
+	var lvl_btn := menu.get_node_or_null("CenterColumn/MenuButtons/LevelSelectButton") as Button
+	_assert(lvl_btn != null, "MainMenu has LevelSelectButton")
+	if lvl_btn != null:
+		var lvl_sb := lvl_btn.get_theme_stylebox("normal")
+		var lvl_tex_sb := lvl_sb as StyleBoxTexture
+		_assert(
+			lvl_tex_sb != null and lvl_tex_sb.texture != null and lvl_tex_sb.texture.resource_path.ends_with("btn_hex_jade.png"),
+			"MainMenu LevelSelectButton styled with btn_hex_jade.png StyleBoxTexture"
+		)
+	remove_child(menu)
+	menu.free()
+
+	# SplashScreen v2 assertions
+	var splash := (load("res://Scenes/Main/SplashScreen.tscn") as PackedScene).instantiate()
+	add_child(splash)
+	_assert(splash.find_child("FrameEmas", true, false) == null, "SplashScreen removed stretched FrameEmas")
+	_assert(splash.find_child("CardPanel", true, false) != null, "SplashScreen has heritage CardPanel")
+	_assert(splash.find_child("StartButton", true, false) is BaseButton, "SplashScreen has StartButton")
+	remove_child(splash)
+	splash.free()
+
+	# GameplayHUD v2 touch controls & fullscreen button assertions
+	var hud := (load("res://Scenes/UI/GameplayHUD.tscn") as PackedScene).instantiate()
+	add_child(hud)
+	_assert(hud.find_child("FullscreenButton", true, false) is Button, "GameplayHUD has FullscreenButton")
+	_assert(hud.find_child("TouchToggleButton", true, false) is Button, "GameplayHUD has TouchToggleButton in Pause Menu")
+	_assert(hud.has_method("set_touch_controls_enabled"), "GameplayHUD exposes set_touch_controls_enabled()")
+	_assert(hud.has_method("is_touch_controls_enabled"), "GameplayHUD exposes is_touch_controls_enabled()")
+	var touch_overlay := hud.find_child("MobileTouchControls", true, false) as Control
+	_assert(touch_overlay != null, "GameplayHUD builds MobileTouchControls overlay")
+	hud.call("set_touch_controls_enabled", true)
+	_assert(bool(hud.call("is_touch_controls_enabled")) == true, "GameplayHUD set_touch_controls_enabled(true) updates getter")
+	_assert(touch_overlay != null and touch_overlay.visible == true, "GameplayHUD shows MobileTouchControls when enabled")
+	hud.call("set_touch_controls_enabled", false)
+	_assert(bool(hud.call("is_touch_controls_enabled")) == false, "GameplayHUD set_touch_controls_enabled(false) updates getter")
+	_assert(touch_overlay != null and touch_overlay.visible == false, "GameplayHUD hides MobileTouchControls when disabled")
+	remove_child(hud)
+	hud.free()

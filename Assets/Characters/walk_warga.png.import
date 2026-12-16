@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1djeuqtt77sg"
-path="res://.godot/imported/bg_level1.png-86479a78cad68301f3458e9c308c8cde.ctex"
+uid="uid://cpn5s41roojyr"
+path="res://.godot/imported/walk_warga.png-f0f12c8b1c91926904f1ed93b9ac1f84.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Environments/bg_level1.png"
-dest_files=["res://.godot/imported/bg_level1.png-86479a78cad68301f3458e9c308c8cde.ctex"]
+source_file="res://Assets/Characters/walk_warga.png"
+dest_files=["res://.godot/imported/walk_warga.png-f0f12c8b1c91926904f1ed93b9ac1f84.ctex"]
 
 [params]
 

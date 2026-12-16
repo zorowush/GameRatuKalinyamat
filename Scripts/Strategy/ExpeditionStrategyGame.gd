@@ -63,7 +63,7 @@ func _show_scenario() -> void:
 		_map_widget.call("set_expedition_progress", _idx, _scenarios.size())
 
 	var sc: Dictionary = _scenarios[_idx]
-	_era_label.text = "Babak %d/%d — %s" % [_idx + 1, _scenarios.size(), str(sc.get("era", ""))]
+	_era_label.text = "Babak %d/%d: %s" % [_idx + 1, _scenarios.size(), str(sc.get("era", ""))]
 	_situation_label.text = str(sc.get("situation", ""))
 
 	var tag := str(sc.get("source_tag", "FAKTA")).to_upper()

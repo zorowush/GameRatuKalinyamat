@@ -1,7 +1,7 @@
 extends Node
-## Menampilkan dialog naratif dari Data/Dialogues/*.json bergaya manuskrip lontar
-## terinspirasi A Space for the Unbound (posisi bawah ramping + tag nama terpisah)
-## & Pentiment (tekstur perkamen, tinta sepia, efek ketik bertahap, marginalia sumber).
+## Menampilkan dialog naratif dari Data/Dialogues/*.json bergaya manuskrip Nusantara
+## terinspirasi Uncharted Waters II & A Space for the Unbound (posisi bawah ramping,
+## tag nama terpisah, tinta sepia di atas lontar krem, dan sitasi sumber ringkas).
 
 signal dialogue_started(dialogue_id: String)
 signal dialogue_finished(dialogue_id: String, chosen_flags: Array)
@@ -160,7 +160,7 @@ func _show_current_line() -> void:
 	var portrait_path := str(line.get("portrait", ""))
 
 	_speaker_label.text = speaker
-	_role_label.text = ("— " + role) if not role.is_empty() else ""
+	_role_label.text = ("(%s)" % role) if not role.is_empty() else ""
 	_role_label.visible = not role.is_empty()
 
 	_tag_label.text = source_tag
@@ -196,7 +196,7 @@ func _show_current_line() -> void:
 				btn.add_theme_font_size_override("font_size", 14)
 				btn.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 				btn.add_theme_color_override("font_hover_color", AssetLoader.COLOR_CREAM)
-				btn.add_theme_stylebox_override("normal", AssetLoader.create_parchment_card_style(10, AssetLoader.COLOR_TERRACOTTA))
+				btn.add_theme_stylebox_override("normal", AssetLoader.create_parchment_card_style(6, AssetLoader.COLOR_TERRACOTTA))
 				btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
 				btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD))
 				var flag := str(c.get("flag", ""))
@@ -290,8 +290,8 @@ func _build_overlay_ui() -> void:
 	var top_tabs := HBoxContainer.new()
 	top_tabs.anchor_left = 0.08
 	top_tabs.anchor_right = 0.92
-	top_tabs.anchor_top = 0.56
-	top_tabs.anchor_bottom = 0.625
+	top_tabs.anchor_top = 0.635
+	top_tabs.anchor_bottom = 0.698
 	top_tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
 	top_tabs.add_theme_constant_override("separation", 10)
 	top_tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -365,48 +365,48 @@ func _build_overlay_ui() -> void:
 	var bezel := PanelContainer.new()
 	bezel.anchor_left = 0.08
 	bezel.anchor_right = 0.92
-	bezel.anchor_top = 0.62
-	bezel.anchor_bottom = 0.955
-	bezel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 5, 2, 6))
+	bezel.anchor_top = 0.692
+	bezel.anchor_bottom = 0.96
+	bezel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 5, 2, 5))
 	_dock_holder.add_child(bezel)
 
 	# Lembaran Kertas Lontar / Perkamen (isi utama dialog)
 	_panel = PanelContainer.new()
 	_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_panel.add_theme_stylebox_override("panel", AssetLoader.create_parchment_style(16, 3))
+	_panel.add_theme_stylebox_override("panel", AssetLoader.create_parchment_style(12, 3))
 	_panel.gui_input.connect(_on_panel_gui_input)
 	bezel.add_child(_panel)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 18)
+	hbox.add_theme_constant_override("separation", 16)
 	_panel.add_child(hbox)
 
 	# Bingkai Potret Tokoh ala lukisan miniatur berlis perunggu
 	var portrait_wrap := PanelContainer.new()
-	portrait_wrap.custom_minimum_size = Vector2(132, 132)
+	portrait_wrap.custom_minimum_size = Vector2(114, 114)
 	portrait_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var p_style := StyleBoxFlat.new()
 	p_style.bg_color = AssetLoader.COLOR_JADE_DARK
 	p_style.border_color = AssetLoader.COLOR_GOLD_DARK
 	p_style.set_border_width_all(3)
 	p_style.set_corner_radius_all(4)
-	p_style.content_margin_left = 5
-	p_style.content_margin_right = 5
-	p_style.content_margin_top = 5
-	p_style.content_margin_bottom = 5
+	p_style.content_margin_left = 4
+	p_style.content_margin_right = 4
+	p_style.content_margin_top = 4
+	p_style.content_margin_bottom = 4
 	portrait_wrap.add_theme_stylebox_override("panel", p_style)
 	hbox.add_child(portrait_wrap)
 
 	_portrait_rect = TextureRect.new()
 	_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait_rect.custom_minimum_size = Vector2(116, 116)
+	_portrait_rect.custom_minimum_size = Vector2(102, 102)
 	portrait_wrap.add_child(_portrait_rect)
 
 	var vbox := VBoxContainer.new()
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 6)
 	hbox.add_child(vbox)
 
 	# Teks narasi utama: Serif literer Lora warna tinta sepia gelap di atas lontar
@@ -417,13 +417,15 @@ func _build_overlay_ui() -> void:
 	_body_label.add_theme_font_override("normal_font", AssetLoader.get_font_serif(false, false))
 	_body_label.add_theme_font_override("bold_font", AssetLoader.get_font_serif(true, false))
 	_body_label.add_theme_font_override("italics_font", AssetLoader.get_font_serif(false, true))
-	_body_label.add_theme_font_size_override("normal_font_size", 17)
+	_body_label.add_theme_font_size_override("normal_font_size", 18)
+	_body_label.add_theme_font_size_override("bold_font_size", 18)
+	_body_label.add_theme_font_size_override("italics_font_size", 18)
 	_body_label.add_theme_color_override("default_color", AssetLoader.COLOR_INK)
 	_body_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	vbox.add_child(_body_label)
 
 	_choices_box = VBoxContainer.new()
-	_choices_box.add_theme_constant_override("separation", 6)
+	_choices_box.add_theme_constant_override("separation", 4)
 	_choices_box.visible = false
 	vbox.add_child(_choices_box)
 

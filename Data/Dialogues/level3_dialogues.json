@@ -9,7 +9,7 @@
           "portrait": "res://Assets/Characters/portrait_laksamana.png",
           "source_tag": "FAKTA",
           "reference": "Chusnul Hayati dkk. (2000) (S1) & Sulistyanto (2019) (S2)",
-          "text": "Kanjeng Ratu, kapal-kapal jung kayu jati dari galangan Jepara telah siap berlayar menuju Selat Malaka. Catatan Portugis menyebut namaku Quilidamao — pemimpin armada besar Jepara dalam ekspedisi 1574."
+          "text": "Kapal jung kayu jati Jepara siap berlayar ke Malaka, Kanjeng Ratu. Catatan Portugis mengeja namaku sebagai Quilidamao, pemimpin armada ekspedisi 1574."
         },
         {
           "speaker": "Ratu Kalinyamat",
@@ -17,7 +17,7 @@
           "portrait": "res://Assets/Characters/portrait_ratu.png",
           "source_tag": "FAKTA",
           "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)",
-          "text": "Kita menghadapi benteng dan meriam kapal Portugis yang sangat kuat. Dua kali Jepara mengerahkan kekuatan maritim ke Malaka — pada 1551 membantu Johor, dan pada 1574 membantu Aceh. Sejarah tidak hanya mencatat kemenangan, tetapi juga keberanian dan pelajaran dari setiap kegagalan."
+          "text": "Kita mengirim armada ke Malaka dua kali: tahun 1551 membantu Johor dan tahun 1574 membantu Aceh. Sejarah juga mencatat keberanian di balik kegagalan militer."
         },
         {
           "speaker": "Kiai Demang Laksamana (Quilidamao)",
@@ -25,7 +25,7 @@
           "portrait": "res://Assets/Characters/portrait_laksamana.png",
           "source_tag": "FIKSI GAME",
           "reference": "Alur misi Level 3 (S1, S2, S4)",
-          "text": "Pelajari 3 arsip ekspedisi di pangkalan ini, lalu jalankan dua tantangan penutup: (1) Peta Strategi & Refleksi Ekspedisi Malaka 1551 & 1574, serta (2) Pendopo Galeri Warisan & Evaluasi 10 Soal sebelum menuju Monumen Epilog Mantingan."
+          "text": "Pelajari 3 arsip ekspedisi, lalu selesaikan Peta Strategi Malaka serta Galeri Warisan dan Evaluasi 10 Soal sebelum menuju Monumen Mantingan."
         }
       ]
     },
@@ -37,15 +37,15 @@
           "portrait": "res://Assets/Characters/portrait_ratu.png",
           "source_tag": "FAKTA",
           "reference": "Hayati dkk. (2000) (S1), El-Zastrow (2020) & Beni Jo (2023) (S4)",
-          "text": "Ratu Kalinyamat wafat pada tahun 1579 dan dimakamkan di kompleks Masjid Mantingan, Jepara. Meski kedua ekspedisi ke Malaka tidak berhasil merebut benteng Portugis, keberaniannya membangun kekuatan ekonomi, budaya ukir, dan armada Nusantara tetap dikenang."
+          "text": "Ratu Kalinyamat wafat pada 1579 dan dimakamkan di Masjid Mantingan, Jepara. Meski ekspedisi Malaka belum menembus benteng Portugis, kiprahnya tetap abadi."
         },
         {
           "speaker": "Narator Sejarah",
           "role": "Pahlawan Nasional Republik Indonesia",
           "portrait": "res://Assets/Characters/portrait_ratu.png",
           "source_tag": "FAKTA",
-          "reference": "Keputusan Presiden RI / Tirto.id — Beni Jo (2023) (S4)",
-          "text": "Atas jasa besarnya dalam sejarah maritim, diplomasi, dan perlawanan terhadap kolonialisme, Pemerintah Republik Indonesia secara resmi menetapkan Ratu Kalinyamat sebagai Pahlawan Nasional Indonesia pada tanggal 10 November 2023."
+          "reference": "Keputusan Presiden RI / Tirto.id: Beni Jo (2023) (S4)",
+          "text": "Atas jasa besarnya di bidang maritim, diplomasi, dan perlawanan kolonialisme, Ratu Kalinyamat ditetapkan sebagai Pahlawan Nasional Indonesia pada 10 November 2023."
         }
       ]
     }

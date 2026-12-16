@@ -1,17 +1,17 @@
 {
   "challenge_id": "l1_challenge_chronology",
   "title": "Tantangan 1A: Urutan Kronologi Konflik Demak",
-  "instruction": "Susun 5 peristiwa sejarah konflik suksesi Kesultanan Demak berikut dari yang PALING AWAL (urutan 1) hingga PALING AKHIR (urutan 5), lalu tekan 'Periksa Urutan'.",
+  "instruction": "Susun 5 peristiwa konflik Demak berikut dari urutan 1 (paling awal) hingga 5 (paling akhir), lalu klik 'Periksa Urutan'.",
   "source_tag": "FAKTA",
   "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)",
-  "success_summary": "Tepat sekali! Anda berhasil merangkai kronologi konflik Demak secara runtut: dari pembunuhan Pangeran Sekar Seda ing Lepen, balas dendam Arya Penangsang terhadap Sunan Prawata (1549) dan Pangeran Hadiri, laku prihatin di Danaraja, hingga sayembara Hadiwijaya dan penobatan Ratu Kalinyamat sebagai penguasa Jepara (1549/1550).",
+  "success_summary": "Tepat! Kronologi konflik Demak tersusun runtut dari gugurnya Pangeran Sekar, balas dendam Arya Penangsang (1549), pertapaan Danaraja, hingga penobatan Ratu Kalinyamat (1549/1550).",
   "events": [
     {
       "id": "ev_1",
       "order": 1,
       "year_hint": "Awal Konflik Suksesi",
       "title": "Gugurnya Pangeran Sekar Seda ing Lepen",
-      "description": "Pangeran Sekar (ayah Arya Penangsang) dibunuh oleh suruhan Sunan Prawata dalam perebutan tahta Demak, memicu dendam keluarga Jipang.",
+      "description": "Pangeran Sekar (ayah Arya Penangsang) dibunuh suruhan Sunan Prawata dalam perebutan takhta Demak, memicu dendam Jipang.",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)"
     },
@@ -20,7 +20,7 @@
       "order": 2,
       "year_hint": "1549 M",
       "title": "Wafatnya Sunan Prawata oleh Suruhan Arya Penangsang",
-      "description": "Arya Penangsang dari Jipang membalas dendam dengan mengutus Rangkut untuk membunuh Sunan Prawata beserta istrinya.",
+      "description": "Arya Penangsang membalas dendam dengan mengutus Rangkut untuk membunuh Sunan Prawata beserta istrinya.",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)"
     },
@@ -29,7 +29,7 @@
       "order": 3,
       "year_hint": "1549 M",
       "title": "Gugurnya Pangeran Hadiri saat Pulang dari Kudus",
-      "description": "Setelah Retna Kencana dan Pangeran Hadiri mengadu kepada Sunan Kudus namun tidak memperoleh keadilan, Pangeran Hadiri dihadang dan gugur di perjalanan pulang menuju Kalinyamat.",
+      "description": "Setelah gagal mendapat keadilan dari Sunan Kudus, Pangeran Hadiri dihadang dan gugur saat pulang ke Kalinyamat.",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1) & Sulistyanto (2019) (S2)"
     },
@@ -38,7 +38,7 @@
       "order": 4,
       "year_hint": "Bukit Danaraja",
       "title": "Pertapaan Danaraja & Sayembara Keadilan",
-      "description": "Retna Kencana melakukan laku prihatin simbolis di Bukit Danaraja dan menjanjikan hadiah bagi siapa pun yang mampu menghentikan kekejaman Arya Penangsang.",
+      "description": "Retna Kencana menjalani laku prihatin simbolis di Bukit Danaraja dan menggelar sayembara melawan Arya Penangsang.",
       "source_tag": "TRADISI",
       "reference": "Sulistyanto (2019) (S2) & Achmad (2020) (S3)"
     },
@@ -47,7 +47,7 @@
       "order": 5,
       "year_hint": "10 April 1549 / 1550",
       "title": "Gugurnya Arya Penangsang & Penobatan Ratu Kalinyamat",
-      "description": "Hadiwijaya (Pajang) bersama Ki Ageng Pemanahan, Ki Penjawi, Ki Juru Mrentani, dan Sutawijaya berhasil menaklukkan Arya Penangsang. Retna Kencana kemudian dinobatkan menjadi Ratu Kalinyamat di Jepara.",
+      "description": "Hadiwijaya bersama Ki Ageng Pemanahan, Ki Penjawi, dan Sutawijaya menaklukkan Arya Penangsang. Retna Kencana lalu dinobatkan sebagai Ratu Kalinyamat.",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)"
     }

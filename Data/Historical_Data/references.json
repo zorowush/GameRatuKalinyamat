@@ -1,6 +1,6 @@
 {
   "game_title": "Jejak Sang Ratu: Kejayaan Jepara",
-  "course": "Mata Kuliah Game Programming — Prodi Rekayasa Perangkat Lunak (Semester 5)",
+  "course": "Mata Kuliah Game Programming | Prodi Rekayasa Perangkat Lunak (Semester 5)",
   "lecturer": "A. Faiq Abror",
   "team": [
     {
@@ -19,7 +19,7 @@
       "scope": "Desain UI/UX tema Relief Mantingan, aset visual & audio, pengujian manual 6 skenario & log bug."
     }
   ],
-  "historical_policy": "Setiap narasi di dalam permainan dipisahkan secara eksplisit menggunakan label FAKTA (berbasis sumber multi-referensi), TRADISI (babad, cerita rakyat, atau tradisi tutur), dan FIKSI GAME (tokoh pembantu/pemandu). Adegan pertapaan Danaraja disajikan secara simbolis (siluet & kabut, tanpa ketelanjangan), dan hasil Ekspedisi Malaka 1551 & 1574 disajikan objektif sesuai catatan sejarah.",
+  "historical_policy": "Setiap narasi memakai label FAKTA (berbasis sumber multi-referensi), TRADISI (babad atau tutur rakyat), dan FIKSI GAME (pemandu). Adegan Danaraja ditampilkan simbolis (siluet dan kabut), dan hasil Ekspedisi Malaka 1551 & 1574 disajikan objektif.",
   "references": [
     {
       "code": "S1",
@@ -41,7 +41,7 @@
     },
     {
       "code": "S4",
-      "citation": "Ngatawi El-Zastrow (2020) FIN UNUSIA & Beni Jo (2023) Tirto.id — Dokumentasi penetapan resmi Ratu Kalinyamat sebagai Pahlawan Nasional RI (10 November 2023).",
+      "citation": "Ngatawi El-Zastrow (2020) FIN UNUSIA & Beni Jo (2023) Tirto.id: Penetapan resmi Ratu Kalinyamat sebagai Pahlawan Nasional RI (10 November 2023).",
       "source_tag": "FAKTA",
       "reference": "El-Zastrow (2020) & Beni Jo (2023)"
     }

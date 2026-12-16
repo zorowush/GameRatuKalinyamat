@@ -27,3 +27,6 @@ desktop.ini
 *.bak
 *.swp
 *~
+
+# Catatan ringkasan lokal pengembang
+PROJECT_SUMMARY_FOR_CLAUDE.md

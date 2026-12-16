@@ -7,118 +7,118 @@
   "scenarios": [
     {
       "id": "exp_1551_prep",
-      "era": "Ekspedisi 1551 — Aliansi Johor",
+      "era": "Ekspedisi 1551: Aliansi Johor",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)",
-      "situation": "Jepara mengerahkan 40 kapal dari total 200 kapal sekutu Johor dengan sekitar 4.000–5.000 prajurit (sumber lain menyebut ~1.000 prajurit). Benteng A Famosa Portugis sangat kokoh dari sisi laut. Keputusan taktis apa yang paling masuk akal sebelum mendarat?",
+      "situation": "Jepara mengerahkan 40 kapal (dari 200 kapal sekutu Johor) dan sekitar 4.000-5.000 prajurit. Benteng batu Portugis dijaga meriam berat. Keputusan taktis apa yang paling masuk akal sebelum mendarat?",
       "options": [
         {
-          "text": "Menyerbu langsung dinding meriam benteng di siang bolong tanpa berkoordinasi dengan pasukan Johor.",
+          "text": "Menyerbu langsung dinding meriam di siang hari tanpa koordinasi dengan Johor.",
           "is_correct": false,
-          "feedback": "Berisiko fatal! Meriam benteng dan kapal galeon Portugis unggul dalam daya tembak jarak jauh bila diserbu tanpa koordinasi."
+          "feedback": "Berisiko fatal! Meriam benteng dan galeon Portugis unggul di jarak jauh bila diserbu tanpa koordinasi."
         },
         {
-          "text": "Menggabungkan serangan pendaratan dengan pasukan sekutu Johor sambil mengepung jalur pasokan kota Malaka.",
+          "text": "Menggabungkan serangan darat-laut bersama Johor sambil memutus jalur pasokan Malaka.",
           "is_correct": true,
-          "feedback": "Tepat! Koordinasi dengan pasukan sekutu Johor sempat menekan pertahanan luar Malaka, meski kemudian pertempuran berubah berat."
+          "feedback": "Tepat! Koordinasi dengan sekutu Johor sempat menekan pertahanan luar Malaka."
         },
         {
-          "text": "Meninggalkan seluruh kapal di tengah laut tanpa penjagaan dan membakar perbekalan sendiri.",
+          "text": "Meninggalkan kapal tanpa penjagaan dan membakar perbekalan sendiri.",
           "is_correct": false,
-          "feedback": "Keliru! Menjaga kapal dan logistik adalah kunci hidup-mati armada maritim jarak jauh."
+          "feedback": "Keliru! Kapal dan logistik adalah penentu kelangsungan armada laut."
         }
       ]
     },
     {
       "id": "exp_1551_storm",
-      "era": "Ekspedisi 1551 — Badai di Selat Malaka",
+      "era": "Ekspedisi 1551: Badai di Selat Malaka",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1)",
-      "situation": "Di tengah pengepungan 1551, panglima pasukan gugur dan badai besar menghantam perairan hingga menenggelamkan atau mendamparkan sekitar 20 kapal Jepara. Bagaimana sikap strategis yang bijak dalam kondisi tersebut?",
+      "situation": "Di tengah pengepungan 1551, panglima gugur dan badai besar menenggelamkan atau mendamparkan sekitar 20 kapal Jepara. Langkah strategis apa yang paling bijak?",
       "options": [
         {
-          "text": "Melakukan penarikan mundur teratur untuk menyelamatkan sisa prajurit dan kapal agar kekuatan Jepara tetap utuh.",
+          "text": "Menarik mundur armada secara teratur demi menyelamatkan sisa kapal dan prajurit Jepara.",
           "is_correct": true,
-          "feedback": "Tepat! Secara historis, ekspedisi 1551 berakhir dengan kegagalan militer akibat korban gugur dan badai yang merusak 20 kapal; menyelamatkan sisa armada memungkinkan Jepara tetap berjaya dan bangkit kembali."
+          "feedback": "Tepat! Secara historis ekspedisi 1551 gagal, tetapi penarikan mundur menyelamatkan sisa armada agar Jepara dapat bangkit kembali."
         },
         {
-          "text": "Memaksa sisa kapal rusak berlayar melawan pusat badai menuju tembakan meriam Portugis.",
+          "text": "Memaksa kapal rusak berlayar menembus pusat badai menuju meriam Portugis.",
           "is_correct": false,
-          "feedback": "Kurang tepat. Memaksakan serangan saat armada porak-poranda oleh badai hanya akan menghabisi seluruh prajurit tanpa peluang menang."
+          "feedback": "Kurang tepat. Memaksakan serangan di tengah badai hanya akan menghabisi seluruh prajurit."
         }
       ]
     },
     {
       "id": "exp_1574_arrival",
-      "era": "Ekspedisi 1574 — Armada Besar Kiai Demang Laksamana",
+      "era": "Ekspedisi 1574: Armada Kiai Demang Laksamana",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1) & Sulistyanto (2019) (S2)",
-      "situation": "Pada 1574, Jepara mengirim 300 kapal (termasuk 80 kapal jung besar berkapasitas 400 ton) dan 15.000 prajurit dipimpin Kiai Demang Laksamana (Quilidamao). Namun setibanya di Malaka, armada Aceh ternyata sudah lebih dulu mundur dan 30 kapal Jepara sempat terbakar serangan Portugis. Apa langkah paling realistis untuk menjaga tekanan?",
+      "situation": "Tahun 1574, Jepara mengirim 300 kapal (80 jung 400 ton) dan 15.000 prajurit dipimpin Kiai Demang Laksamana (Quilidamao). Namun Aceh sudah lebih dulu mundur dan 30 kapal terbakar. Apa langkah paling realistis?",
       "options": [
         {
-          "text": "Membangun blokade sungai/pelabuhan Malaka sambil mengamankan kapal logistik dan mengevaluasi pertahanan benteng.",
+          "text": "Membangun blokade pelabuhan Malaka sambil menjaga ketat kapal logistik armada.",
           "is_correct": true,
-          "feedback": "Tepat! Secara historis, Kiai Demang Laksamana melakukan blokade selama sekitar 3 bulan untuk memutus pasokan Malaka, meski ancaman terhadap jalur logistik sendiri sangat besar."
+          "feedback": "Tepat! Kiai Demang Laksamana memblokade Malaka sekitar 3 bulan untuk menekan pasokan Portugis."
         },
         {
           "text": "Langsung menyerahkan 80 kapal jung besar kepada Portugis tanpa perlawanan.",
           "is_correct": false,
-          "feedback": "Keliru. Armada Jepara tetap berjuang melakukan pengepungan selama 3 bulan sebelum kondisi logistik memaksa penarikan mundur."
+          "feedback": "Keliru. Armada Jepara tetap melakukan pengepungan selama 3 bulan."
         }
       ]
     },
     {
       "id": "exp_1574_logistics",
-      "era": "Ekspedisi 1574 — Krisis Logistik setelah 3 Bulan Blokade",
+      "era": "Ekspedisi 1574: Krisis Logistik Blokade",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1)",
-      "situation": "Setelah 3 bulan blokade, Portugis berhasil merebut 6 kapal logistik pengangkut pangan dan perlengkapan armada Jepara. Persediaan prajurit menipis dan perundingan damai tidak mencapai kesepakatan. Apa keputusan historis yang diambil armada?",
+      "situation": "Setelah 3 bulan blokade, Portugis merebut 6 kapal logistik Jepara. Persediaan pangan menipis dan perundingan gagal. Keputusan historis apa yang diambil armada?",
       "options": [
         {
-          "text": "Mengakhiri pengepungan dan menarik armada kembali ke Jepara karena jalur logistik terputus dan keunggulan meriam Portugis sulit ditembus.",
+          "text": "Mengakhiri pengepungan dan kembali ke Jepara karena jalur logistik terputus dan benteng sulit ditembus.",
           "is_correct": true,
-          "feedback": "Benar secara historis! Ekspedisi 1574 gagal merebut Malaka dan terpaksa mundur setelah 6 kapal logistik direbut Portugis. Namun operasi 300 kapal ini membuktikan besarnya kapasitas maritim Jepara di mata Eropa."
+          "feedback": "Benar! Ekspedisi 1574 gagal merebut Malaka setelah 6 kapal logistik direbut, tetapi menunjukkan kekuatan besar armada Jepara."
         },
         {
-          "text": "Mengklaim Malaka telah jatuh dan menuliskan kemenangan fiktif dalam sejarah.",
+          "text": "Mengklaim Malaka jatuh dan menuliskan kemenangan fiktif dalam sejarah.",
           "is_correct": false,
-          "feedback": "Tidak tepat! Prinsip sejarah yang jujur mengharuskan kita mencatat hasil objektif apa adanya dan memetik pelajaran strategis darinya."
+          "feedback": "Tidak tepat! Sejarah yang jujur mencatat hasil apa adanya sebagai bahan evaluasi."
         }
       ]
     }
   ],
   "reflection": {
     "title": "Refleksi Objektif: Mengapa Ekspedisi Malaka 1551 & 1574 Gagal Secara Militer?",
-    "prompt": "Hasil sejarah TIDAK diubah: kedua ekspedisi Jepara ke Malaka belum berhasil merebut benteng Portugis. Centang SEMUA 4 faktor historis penyebab kegagalan militer yang benar, lalu tekan 'Periksa Refleksi ✓'!",
+    "prompt": "Sejarah mencatat kedua ekspedisi belum berhasil merebut Malaka. Centang 4 faktor historis penyebabnya, lalu klik 'Periksa Refleksi ✓'.",
     "source_tag": "FAKTA",
     "reference": "Analisis historiografi Hayati dkk. (2000) (S1) & Sulistyanto (2019) (S2)",
     "factors": [
       {
         "id": "fac_tech",
-        "text": "Keunggulan teknologi kapal perang (galeon) dan daya tembak meriam serta benteng batu Portugis.",
+        "text": "Keunggulan kapal galeon, meriam jarak jauh, dan benteng batu Portugis.",
         "is_true": true
       },
       {
         "id": "fac_timing",
-        "text": "Kurangnya sinkronisasi koordinasi waktu antar sekutu (pada 1574 armada Jepara tiba setelah Aceh mundur).",
+        "text": "Kurangnya sinkronisasi waktu sekutu (tahun 1574 Jepara tiba setelah Aceh mundur).",
         "is_true": true
       },
       {
         "id": "fac_logistics",
-        "text": "Kerentanan jalur logistik jarak jauh (6 kapal perbekalan direbut Portugis setelah blokade 3 bulan).",
+        "text": "Kerentanan jalur logistik jarak jauh (6 kapal perbekalan direbut Portugis).",
         "is_true": true
       },
       {
         "id": "fac_weather",
-        "text": "Faktor alam/cuaca ekstrem (badai 1551 menenggelamkan/mendamparkan sekitar 20 kapal Jepara).",
+        "text": "Faktor cuaca ekstrem (badai 1551 merusak sekitar 20 kapal Jepara).",
         "is_true": true
       },
       {
         "id": "fac_myth",
-        "text": "Karena Jepara tidak memiliki galangan kapal maupun pelaut berpengalaman sama sekali.",
+        "text": "Jepara tidak memiliki galangan kapal maupun pelaut berpengalaman.",
         "is_true": false
       }
     ],
-    "summary": "Analisis luar biasa! Meskipun gagal secara militer karena keunggulan meriam Portugis, koordinasi waktu sekutu, kerentanan logistik, dan badai, keberanian Ratu Kalinyamat mengerahkan hingga 300 kapal dan 15.000 prajurit menunjukkan kedaulatan maritim Nusantara yang disegani."
+    "summary": "Tepat! Walau kalah secara militer akibat keunggulan meriam Portugis, waktu sekutu, logistik, dan badai, pengerahan 300 kapal membuktikan kedaulatan maritim Jepara yang disegani."
   }
 }

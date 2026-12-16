@@ -82,7 +82,7 @@ func _on_check_pressed() -> void:
 		_feedback_label.text = (
 			"[color=#9E2F24][b]✕ Urutan belum tepat (0 Poin).[/b][/color] "
 			+ "[b]%d dari 5 kartu[/b] sudah berada di posisi benar. Tinjau ulang kartu pada urutan [b]%s[/b]. " % [right_count, pos_str]
-			+ "[i]Petunjuk: Pikirkan hubungan sebab-akibat — peristiwa awal apa yang memicu dendam Arya Penangsang, dan peristiwa apa yang menjadi puncak pelantikan penguasa Jepara?[/i]"
+			+ "[i]Petunjuk: Mulai dari peristiwa pemicu dendam Arya Penangsang hingga penobatan penguasa Jepara.[/i]"
 		)
 		_render_cards(false)
 

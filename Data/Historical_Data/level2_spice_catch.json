@@ -1,0 +1,69 @@
+{
+  "challenge_id": "l2_challenge_spice",
+  "title": "Tantangan 2C: Bongkar Muat Rempah Dermaga Jepara",
+  "instruction": "Gerakkan keranjang rotan (A/D, Panah, atau Mouse) untuk menangkap rempah dari kapal jung dan hindari muatan rusak!",
+  "duration_seconds": 45,
+  "target_score": 160,
+  "max_durability": 3,
+  "completion_bonus_score": 35,
+  "source_tag": "FAKTA",
+  "reference": "Chusnul Hayati dkk. (2000), UNDIP (S1)",
+  "commodities": [
+    {
+      "id": "cengkih_pala",
+      "name": "Cengkih & Pala Maluku",
+      "short_label": "Rempah",
+      "points": 15,
+      "historical_note": "Pedagang commenda Jepara berlayar ke Maluku menukar beras Jawa dengan cengkih dan pala.",
+      "source_tag": "FAKTA",
+      "reference": "Hayati dkk. (2000) (S1)"
+    },
+    {
+      "id": "beras_pesisir",
+      "name": "Beras Pesisir Demak-Jepara",
+      "short_label": "Beras",
+      "points": 10,
+      "historical_note": "Beras Jepara dan Juana menjadi pasokan pangan pokok bagi bandar Malaka dan pesisir Nusantara.",
+      "source_tag": "FAKTA",
+      "reference": "Hayati dkk. (2000) (S1)"
+    },
+    {
+      "id": "kayu_jati",
+      "name": "Kayu Jati Galangan Lasem",
+      "short_label": "Jati",
+      "points": 12,
+      "historical_note": "Rembang dan Lasem memasok kayu jati unggulan untuk galangan kapal jung Jepara.",
+      "source_tag": "FAKTA",
+      "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)"
+    },
+    {
+      "id": "peti_commenda",
+      "name": "Peti Kontrak Commenda",
+      "short_label": "Commenda",
+      "points": 25,
+      "historical_note": "Lewat sistem commenda abad ke-16, pemodal Jepara membiayai kapal dagang dengan sistem bagi hasil.",
+      "source_tag": "FAKTA",
+      "reference": "Hayati dkk. (2000) (S1) & Sulistyanto (2019) (S2)"
+    }
+  ],
+  "hazards": [
+    {
+      "id": "karung_basah",
+      "name": "Karung Basah Air Laut",
+      "short_label": "Karung Basah",
+      "damage": 1,
+      "historical_note": "Rembesan air laut di kapal dapat merusak mutu beras dan rempah jika ikut terbongkar.",
+      "source_tag": "FIKSI GAME",
+      "reference": "Mekanik simulasi bongkar muat berdasarkan konteks niaga maritim Hayati dkk. (2000) (S1)"
+    },
+    {
+      "id": "kayu_lapuk",
+      "name": "Kayu Lapuk",
+      "short_label": "Kayu Lapuk",
+      "damage": 1,
+      "historical_note": "Kayu lapuk tidak layak dipakai membangun kapal jung dan dapat merusak keranjang bongkar muat.",
+      "source_tag": "FIKSI GAME",
+      "reference": "Mekanik simulasi galangan kapal berdasarkan catatan kayu jati Hayati dkk. (2000) (S1)"
+    }
+  ]
+}

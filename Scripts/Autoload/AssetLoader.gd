@@ -1,7 +1,7 @@
 extends Node
 ## Memuat aset dari Assets/ jika tersedia, atau membangkitkan placeholder rapi
 ## bertema Relief Mantingan & Jepara Abad XVI (kayu jati, kertas lontar, hijau keraton, emas pudar).
-## Menyediakan sistem tipografi resmi (Cinzel, Lora, Plus Jakarta Sans — SIL OFL)
+## Menyediakan sistem tipografi resmi (Cinzel, Lora, Plus Jakarta Sans - SIL OFL)
 ## serta pembangun StyleBox material taktil (perkamen, kayu, bingkai warisan).
 
 const COLOR_TERRACOTTA := Color("#9E3B2B")
@@ -365,7 +365,7 @@ func build_theme() -> Theme:
 	theme.set_color("font_pressed_color", "Button", COLOR_GOLD)
 	theme.set_color("font_disabled_color", "Button", Color("#9C9082"))
 
-	# CheckBox tidak boleh mewarisi latar merah Button — gunakan gaya transparan agar kontras di perkamen
+	# CheckBox tidak boleh mewarisi latar merah Button; gunakan gaya transparan agar kontras di perkamen
 	var cb_empty := StyleBoxEmpty.new()
 	cb_empty.content_margin_left = 4
 	cb_empty.content_margin_right = 6

@@ -1,7 +1,7 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Missions/Level3Controller.gd" id="1_lvl3"]
-[ext_resource type="Texture2D" path="res://Assets/Environments/map_level3_malaka.jpg" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Assets/Environments/map_level3_malaka.png" id="2_bg"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_ratu.png" id="3_ratu"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/walk_prajurit.png" id="4_prajurit"]
 [ext_resource type="Texture2D" path="res://Assets/Objects/icon_archive.png" id="5_archive"]
@@ -50,6 +50,33 @@ size = Vector2(370, 215)
 
 [sub_resource type="RectangleShape2D" id="Rect_dock_wh"]
 size = Vector2(240, 120)
+
+[sub_resource type="RectangleShape2D" id="Rect_seawall_w"]
+size = Vector2(495, 42)
+
+[sub_resource type="RectangleShape2D" id="Rect_seawall_m"]
+size = Vector2(135, 42)
+
+[sub_resource type="RectangleShape2D" id="Rect_seawall_ce"]
+size = Vector2(630, 42)
+
+[sub_resource type="RectangleShape2D" id="Rect_wh_sc"]
+size = Vector2(245, 125)
+
+[sub_resource type="RectangleShape2D" id="Rect_crane_sc"]
+size = Vector2(100, 90)
+
+[sub_resource type="RectangleShape2D" id="Rect_upper_wh"]
+size = Vector2(255, 355)
+
+[sub_resource type="RectangleShape2D" id="Rect_house_em"]
+size = Vector2(150, 130)
+
+[sub_resource type="RectangleShape2D" id="Rect_cottages_nc"]
+size = Vector2(145, 185)
+
+[sub_resource type="RectangleShape2D" id="Rect_watchtower_e"]
+size = Vector2(96, 130)
 
 [node name="Level3" type="Node2D"]
 script = ExtResource("1_lvl3")
@@ -120,6 +147,42 @@ shape = SubResource("Rect_shipyard_e")
 position = Vector2(440, 1125)
 shape = SubResource("Rect_dock_wh")
 
+[node name="SeawallWest" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(375, 1045)
+shape = SubResource("Rect_seawall_w")
+
+[node name="SeawallMid" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(825, 1045)
+shape = SubResource("Rect_seawall_m")
+
+[node name="SeawallCenterEast" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1335, 1110)
+shape = SubResource("Rect_seawall_ce")
+
+[node name="WarehouseSouthCenter" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1165, 935)
+shape = SubResource("Rect_wh_sc")
+
+[node name="CraneSouthCenter" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1325, 1050)
+shape = SubResource("Rect_crane_sc")
+
+[node name="UpperWestHouses" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(260, 365)
+shape = SubResource("Rect_upper_wh")
+
+[node name="HouseEastOfMonument" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(945, 495)
+shape = SubResource("Rect_house_em")
+
+[node name="CottagesNorthCenter" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(935, 280)
+shape = SubResource("Rect_cottages_nc")
+
+[node name="WatchtowerEast" type="CollisionShape2D" parent="MapCollisions"]
+position = Vector2(1940, 715)
+shape = SubResource("Rect_watchtower_e")
+
 [node name="PlayerStart" type="Node2D" parent="."]
 z_index = 5
 position = Vector2(955, 1180)
@@ -127,16 +190,16 @@ metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="PlayerStart"]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(0.95, 0.95)
 texture = ExtResource("3_ratu")
 region_enabled = true
-region_rect = Rect2(48, 0, 48, 48)
+region_rect = Rect2(64, 0, 64, 64)
 
 [node name="NameLabel" type="Label" parent="PlayerStart"]
 offset_left = -90.0
-offset_top = -58.0
+offset_top = -74.0
 offset_right = 90.0
-offset_bottom = -34.0
+offset_bottom = -50.0
 theme_override_colors/font_color = Color(0.960784, 0.87451, 0.666667, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 0.95)
 theme_override_constants/outline_size = 4
@@ -154,16 +217,16 @@ metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/npc_laksamana"]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(0.95, 0.95)
 texture = ExtResource("4_prajurit")
 region_enabled = true
-region_rect = Rect2(48, 0, 48, 48)
+region_rect = Rect2(64, 0, 64, 64)
 
 [node name="Label" type="Label" parent="Spots/npc_laksamana"]
 offset_left = -95.0
-offset_top = 36.0
+offset_top = 10.0
 offset_right = 95.0
-offset_bottom = 76.0
+offset_bottom = 50.0
 theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
 theme_override_constants/outline_size = 4
@@ -179,14 +242,14 @@ metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l3_arc_1551"]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(0.75, 0.75)
 texture = ExtResource("5_archive")
 
 [node name="Label" type="Label" parent="Spots/l3_arc_1551"]
 offset_left = -95.0
-offset_top = 36.0
+offset_top = 10.0
 offset_right = 95.0
-offset_bottom = 76.0
+offset_bottom = 50.0
 theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
 theme_override_constants/outline_size = 4
@@ -197,19 +260,19 @@ Malaka 1551"
 horizontal_alignment = 1
 
 [node name="l3_arc_1574" type="Node2D" parent="Spots"]
-position = Vector2(1335, 1020)
+position = Vector2(1400, 1020)
 metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l3_arc_1574"]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(0.75, 0.75)
 texture = ExtResource("5_archive")
 
 [node name="Label" type="Label" parent="Spots/l3_arc_1574"]
 offset_left = -95.0
-offset_top = 36.0
+offset_top = 10.0
 offset_right = 95.0
-offset_bottom = 76.0
+offset_bottom = 50.0
 theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
 theme_override_constants/outline_size = 4
@@ -225,14 +288,14 @@ metadata/_edit_group_ = true
 
 [node name="Preview" type="Sprite2D" parent="Spots/l3_arc_pahlawan"]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(0.75, 0.75)
 texture = ExtResource("5_archive")
 
 [node name="Label" type="Label" parent="Spots/l3_arc_pahlawan"]
 offset_left = -95.0
-offset_top = 36.0
+offset_top = 10.0
 offset_right = 95.0
-offset_bottom = 76.0
+offset_bottom = 50.0
 theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
 theme_override_constants/outline_size = 4
@@ -253,9 +316,9 @@ texture = ExtResource("6_challenge")
 
 [node name="Label" type="Label" parent="Spots/challenge_expedition"]
 offset_left = -95.0
-offset_top = 36.0
+offset_top = 10.0
 offset_right = 95.0
-offset_bottom = 76.0
+offset_bottom = 50.0
 theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
 theme_override_constants/outline_size = 4
@@ -276,9 +339,9 @@ texture = ExtResource("6_challenge")
 
 [node name="Label" type="Label" parent="Spots/challenge_quiz"]
 offset_left = -95.0
-offset_top = 36.0
+offset_top = 10.0
 offset_right = 95.0
-offset_bottom = 76.0
+offset_bottom = 50.0
 theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
 theme_override_constants/outline_size = 4
@@ -299,9 +362,9 @@ texture = ExtResource("7_gate")
 
 [node name="Label" type="Label" parent="Spots/gate_epilog"]
 offset_left = -95.0
-offset_top = 36.0
+offset_top = 10.0
 offset_right = 95.0
-offset_bottom = 76.0
+offset_bottom = 50.0
 theme_override_colors/font_color = Color(0.972549, 0.937255, 0.878431, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.04, 0.02, 0.95)
 theme_override_constants/outline_size = 4

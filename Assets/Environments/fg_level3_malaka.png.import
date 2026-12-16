@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvaqv2h87yqp"
-path="res://.godot/imported/bg_menu.png-d6945395531588b22dd049fe493ef952.ctex"
+uid="uid://cn4otkinui6bs"
+path="res://.godot/imported/fg_level3_malaka.png-9af76a7d084ec93ed7d445d9d3185ef8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Environments/bg_menu.png"
-dest_files=["res://.godot/imported/bg_menu.png-d6945395531588b22dd049fe493ef952.ctex"]
+source_file="res://Assets/Environments/fg_level3_malaka.png"
+dest_files=["res://.godot/imported/fg_level3_malaka.png-9af76a7d084ec93ed7d445d9d3185ef8.ctex"]
 
 [params]
 

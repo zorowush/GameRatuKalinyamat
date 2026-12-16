@@ -10,6 +10,7 @@ const TRACK_ALIASES := {
 
 var _bgm_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
+var _step_player: AudioStreamPlayer
 var _bgm_tween: Tween
 var _current_bgm_name: String = ""
 var _web_audio_unlocked: bool = false
@@ -27,6 +28,10 @@ func _ready() -> void:
 	_sfx_player.name = "SFXPlayer"
 	add_child(_sfx_player)
 
+	_step_player = AudioStreamPlayer.new()
+	_step_player.name = "StepPlayer"
+	add_child(_step_player)
+
 	_muted = bool(GameManager.player_settings.get("muted", false))
 	_apply_volumes()
 	_build_fallback_sfx()
@@ -42,6 +47,9 @@ func _exit_tree() -> void:
 	if _sfx_player != null:
 		_sfx_player.stop()
 		_sfx_player.stream = null
+	if _step_player != null:
+		_step_player.stop()
+		_step_player.stream = null
 	_synth_sfx.clear()
 
 
@@ -118,12 +126,7 @@ func stop_bgm() -> void:
 		_bgm_player.stop()
 
 
-func play_sfx(sfx_name: String) -> void:
-	if _muted:
-		return
-	if OS.has_feature("web") and not _web_audio_unlocked:
-		_web_audio_unlocked = true
-
+func _resolve_sfx_stream(sfx_name: String) -> AudioStream:
 	var stream: AudioStream = null
 	var ogg_path := "res://Assets/Audio/SFX/sfx_%s.ogg" % sfx_name
 	var wav_path := "res://Assets/Audio/SFX/sfx_%s.wav" % sfx_name
@@ -132,6 +135,16 @@ func play_sfx(sfx_name: String) -> void:
 		stream = AssetLoader.load_audio_or_null(wav_path)
 	if stream == null and _synth_sfx.has(sfx_name):
 		stream = _synth_sfx[sfx_name]
+	return stream
+
+
+func play_sfx(sfx_name: String) -> void:
+	if _muted:
+		return
+	if OS.has_feature("web") and not _web_audio_unlocked:
+		_web_audio_unlocked = true
+
+	var stream := _resolve_sfx_stream(sfx_name)
 	if stream == null:
 		return
 
@@ -140,6 +153,25 @@ func play_sfx(sfx_name: String) -> void:
 	_apply_volumes()
 	if AudioServer.get_driver_name() != "Dummy":
 		_sfx_player.play()
+
+
+func play_step_sfx(on_wood: bool) -> void:
+	if _muted or _step_player == null:
+		return
+	if AudioServer.get_driver_name() == "Dummy" or DisplayServer.get_name() == "headless":
+		return
+	if OS.has_feature("web") and not _web_audio_unlocked:
+		return
+
+	var sfx_name := "step_wood" if on_wood else "step_stone"
+	var stream := _resolve_sfx_stream(sfx_name)
+	if stream == null:
+		return
+
+	_step_player.stop()
+	_step_player.stream = stream
+	_apply_volumes()
+	_step_player.play()
 
 
 func set_muted(muted: bool) -> void:
@@ -175,6 +207,8 @@ func _apply_volumes() -> void:
 		_bgm_player.volume_db = _get_target_bgm_db()
 	if _sfx_player != null:
 		_sfx_player.volume_db = linear_to_db(sfx_lin)
+	if _step_player != null:
+		_step_player.volume_db = linear_to_db(sfx_lin * 0.45)
 
 
 func _build_fallback_sfx() -> void:
@@ -184,6 +218,70 @@ func _build_fallback_sfx() -> void:
 	_synth_sfx["wrong"] = _make_percussive_wav([264.0, 220.0], 0.14, 0.25)
 	_synth_sfx["archive"] = _make_percussive_wav([528.0, 660.0, 880.0], 0.11, 0.26)
 	_synth_sfx["badge"] = _make_percussive_wav([440.0, 528.0, 660.0, 880.0, 1056.0], 0.12, 0.30)
+	_synth_sfx["step_stone"] = _make_step_wav(false)
+	_synth_sfx["step_wood"] = _make_step_wav(true)
+	_synth_sfx["map_toggle"] = _make_map_toggle_wav()
+
+
+func _make_step_wav(is_wood: bool) -> AudioStreamWAV:
+	var sample_rate := 22050
+	var duration := 0.042 if is_wood else 0.032
+	var total_samples := maxi(1, int(roundf(float(sample_rate) * duration)))
+	var bytes := PackedByteArray()
+	bytes.resize(total_samples * 2)
+
+	for i in range(total_samples):
+		var t := float(i) / float(sample_rate)
+		var progress := float(i) / float(total_samples)
+		var attack := minf(1.0, progress * 18.0)
+		var wave := 0.0
+		if is_wood:
+			# Ketukan papan kayu dermaga yang berongga dan hangat (0.042s)
+			var freq := lerpf(155.0, 105.0, progress)
+			var env := attack * exp(-progress * 8.2)
+			wave = (sin(TAU * freq * t) * 0.66 + sin(TAU * 285.0 * t) * 0.34) * 0.24 * env
+		else:
+			# Langkah lembut di atas batu keraton (0.032s)
+			var freq := lerpf(190.0, 92.0, progress)
+			var env := attack * exp(-progress * 11.0)
+			var tap := sin(TAU * 430.0 * t) * exp(-progress * 18.0) * 0.22
+			wave = (sin(TAU * freq * t) * 0.78 + tap) * 0.20 * env
+		var s16 := int(clampf(wave, -1.0, 1.0) * 32767.0)
+		bytes.encode_s16(i * 2, s16)
+
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sample_rate
+	wav.stereo = false
+	wav.data = bytes
+	return wav
+
+
+func _make_map_toggle_wav() -> AudioStreamWAV:
+	var sample_rate := 22050
+	var duration := 0.055
+	var total_samples := maxi(1, int(roundf(float(sample_rate) * duration)))
+	var bytes := PackedByteArray()
+	bytes.resize(total_samples * 2)
+
+	for i in range(total_samples):
+		var t := float(i) / float(sample_rate)
+		var progress := float(i) / float(total_samples)
+		var attack := minf(1.0, progress * 16.0)
+		var env := attack * exp(-progress * 6.5)
+		var freq := 660.0 if progress < 0.45 else 880.0
+		var chime := sin(TAU * freq * t) * 0.72 + sin(TAU * freq * 2.0 * t) * 0.20
+		var crisp := sin(TAU * 1760.0 * t) * exp(-progress * 14.0) * 0.14
+		var sample_val := (chime + crisp) * 0.22 * env
+		var s16 := int(clampf(sample_val, -1.0, 1.0) * 32767.0)
+		bytes.encode_s16(i * 2, s16)
+
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sample_rate
+	wav.stereo = false
+	wav.data = bytes
+	return wav
 
 
 func _make_percussive_wav(freqs: Array, note_duration: float, amplitude: float) -> AudioStreamWAV:

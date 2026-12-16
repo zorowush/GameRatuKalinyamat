@@ -80,7 +80,7 @@ func _load_slides() -> void:
 		_slides = [
 			{
 				"id": "fallback_1",
-				"era_label": "JEPARA  •  ABAD KE-16",
+				"era_label": "JEPARA  |  ABAD KE-16",
 				"heading": "Jejak Sang Ratu: Kejayaan Jepara",
 				"visual_preset": "maritime_coast",
 				"source_tag": "FAKTA",
@@ -330,7 +330,7 @@ func _build_stage_visuals(preset: String) -> void:
 			var batik := _make_image(UI_DIR + "border_batik_kawung.png", Vector2(390, 245), Vector2(500, 64))
 			_stage_holder.add_child(batik)
 			var badges_hint := Label.new()
-			badges_hint.text = "FAKTA  •  TRADISI  •  FIKSI GAME"
+			badges_hint.text = "FAKTA  |  TRADISI  |  FIKSI GAME"
 			badges_hint.position = Vector2(340, 326)
 			badges_hint.size = Vector2(600, 36)
 			badges_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -344,7 +344,7 @@ func _show_slide(idx: int) -> void:
 	var slide: Dictionary = _slides[_current_index]
 	_build_stage_visuals(str(slide.get("visual_preset", "maritime_coast")))
 
-	_progress_label.text = "PROLOG CERITA  •  SLIDE %d / %d" % [_current_index + 1, _slides.size()]
+	_progress_label.text = "PROLOG  |  SLIDE %d / %d" % [_current_index + 1, _slides.size()]
 	_era_label.text = str(slide.get("era_label", ""))
 	_heading_label.text = str(slide.get("heading", ""))
 
