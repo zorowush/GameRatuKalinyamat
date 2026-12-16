@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/MainMenu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://Assets/UI/MainMenu/bg_demak_senja.png" id="2_bg"]
@@ -44,54 +44,6 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.960784, 0.87451, 0.666667, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_normal"]
-content_margin_left = 14.0
-content_margin_top = 7.0
-content_margin_right = 14.0
-content_margin_bottom = 7.0
-bg_color = Color(0.24, 0.13, 0.1, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.831373, 0.541176, 0.352941, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_hover"]
-content_margin_left = 14.0
-content_margin_top = 7.0
-content_margin_right = 14.0
-content_margin_bottom = 7.0
-bg_color = Color(0.36, 0.18, 0.13, 0.98)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.960784, 0.721569, 0.537255, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_disabled"]
-content_margin_left = 14.0
-content_margin_top = 7.0
-content_margin_right = 14.0
-content_margin_bottom = 7.0
-bg_color = Color(0.14, 0.12, 0.11, 0.78)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.431373, 0.376471, 0.32549, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -325,51 +277,26 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -444.0
+offset_left = -266.0
 offset_top = 18.0
 offset_right = -140.0
-offset_bottom = 56.0
+offset_bottom = 58.0
 grow_horizontal = 0
 theme_override_constants/separation = 8
 alignment = 2
 
-[node name="MuteButton" type="Button" parent="UtilBar"]
-custom_minimum_size = Vector2(96, 36)
+[node name="MenuButton" type="Button" parent="UtilBar"]
+custom_minimum_size = Vector2(114, 40)
 layout_mode = 2
+focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.968627, 0.901961, 1)
 theme_override_fonts/font = ExtResource("16_font_ui")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_normal")
-text = "Audio"
-
-[node name="FullscreenButton" type="Button" parent="UtilBar"]
-custom_minimum_size = Vector2(94, 36)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 0.968627, 0.901961, 1)
-theme_override_fonts/font = ExtResource("16_font_ui")
-theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_normal")
-text = "Layar"
-
-[node name="ResetButton" type="Button" parent="UtilBar"]
-custom_minimum_size = Vector2(96, 36)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 0.941176, 0.862745, 1)
-theme_override_colors/font_disabled_color = Color(0.607843, 0.54902, 0.482353, 1)
-theme_override_fonts/font = ExtResource("16_font_ui")
-theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = SubResource("StyleBoxFlat_reset_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_reset_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_reset_normal")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_reset_disabled")
-text = "Reset"
+text = "Menu"
 
 [node name="CenterColumn" type="VBoxContainer" parent="."]
 layout_mode = 1

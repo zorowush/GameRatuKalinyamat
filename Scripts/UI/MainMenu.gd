@@ -4,13 +4,13 @@ extends Control
 ## di MainMenu.tscn agar tetap bisa digeser dan disunting langsung di Editor 2D Godot.
 
 const OCEAN_FX_RECT := Rect2(760.0, 465.0, 500.0, 130.0)
+const SETTINGS_DRAWER_SCRIPT := preload("res://Scripts/UI/SettingsDrawer.gd")
 
 var _play_texture_btn: BaseButton
 var _continue_btn: Button
 var _stats_label: Label
-var _mute_button: Button
-var _fullscreen_button: Button
-var _reset_button: Button
+var _menu_button: Button
+var _settings_drawer: Control
 var _confirm_dialog: ConfirmationDialog
 
 var _boat_node: Control
@@ -117,24 +117,24 @@ func _bind_scene_nodes() -> void:
 	if _logo_node != null:
 		_logo_base_y = _logo_node.position.y
 
-	# Bar utilitas pojok kanan atas (Audio, Layar, Reset)
-	_mute_button = get_node_or_null("UtilBar/MuteButton") as Button
-	if _mute_button != null:
-		_mute_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-		_mute_button.icon = AssetLoader.get_ui_icon("speaker_on")
-		_mute_button.pressed.connect(_on_mute_pressed)
+	# Bar utilitas pojok kanan atas: 1 tombol Menu Hamburger berisi suara, layar & reset
+	_menu_button = get_node_or_null("UtilBar/MenuButton") as Button
+	if _menu_button != null:
+		_menu_button.focus_mode = Control.FOCUS_NONE
+		_menu_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+		_menu_button.icon = AssetLoader.get_ui_icon("hamburger")
+		_menu_button.pressed.connect(_toggle_settings_drawer)
 
-	_fullscreen_button = get_node_or_null("UtilBar/FullscreenButton") as Button
-	if _fullscreen_button != null:
-		_fullscreen_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-		_fullscreen_button.icon = _build_fullscreen_icon(Color("#F9DF8C"))
-		_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
-
-	_reset_button = get_node_or_null("UtilBar/ResetButton") as Button
-	if _reset_button != null:
-		_reset_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-		_reset_button.icon = AssetLoader.get_ui_icon("reset", Color("#F5C396"))
-		_reset_button.pressed.connect(_on_reset_pressed)
+	# Panel samping kanan pengaturan (Hamburger Drawer)
+	_settings_drawer = SETTINGS_DRAWER_SCRIPT.new()
+	_settings_drawer.name = "SettingsDrawer"
+	add_child(_settings_drawer)
+	_settings_drawer.call("setup", "main_menu")
+	if _settings_drawer.has_signal("reset_requested"):
+		_settings_drawer.connect("reset_requested", func():
+			_settings_drawer.call("close_drawer", false)
+			_on_reset_pressed()
+		)
 
 	# Terapkan bobot font variabel (tanpa menimpa ukuran/warna/teks yang diedit di Inspector)
 	var subtitle: Label = get_node_or_null("CenterColumn/Subtitle") as Label
@@ -196,33 +196,21 @@ func _bind_scene_nodes() -> void:
 	_confirm_dialog.confirmed.connect(_on_reset_confirmed)
 
 
-func _build_fullscreen_icon(col: Color) -> Texture2D:
-	# Ikon 4 sudut bingkai layar penuh (24x24 RGBA tanpa garis silang)
-	var sz: int = 24
-	var img := Image.create_empty(sz, sz, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for i in range(6):
-		for t in range(2):
-			# Kiri atas
-			img.set_pixel(4 + i, 4 + t, col)
-			img.set_pixel(4 + t, 4 + i, col)
-			# Kanan atas
-			img.set_pixel(sz - 5 - i, 4 + t, col)
-			img.set_pixel(sz - 5 - t, 4 + i, col)
-			# Kiri bawah
-			img.set_pixel(4 + i, sz - 5 - t, col)
-			img.set_pixel(4 + t, sz - 5 - i, col)
-			# Kanan bawah
-			img.set_pixel(sz - 5 - i, sz - 5 - t, col)
-			img.set_pixel(sz - 5 - t, sz - 5 - i, col)
-	return ImageTexture.create_from_image(img)
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") and _settings_drawer != null and bool(_settings_drawer.call("is_open")):
+		AudioManager.play_sfx("click")
+		_settings_drawer.call("close_drawer", true)
+		get_viewport().set_input_as_handled()
 
 
-func _is_fullscreen_active() -> bool:
-	if DisplayServer.get_name() == "headless":
-		return false
-	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
-	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+func _toggle_settings_drawer() -> void:
+	AudioManager.play_sfx("click")
+	if _settings_drawer == null:
+		return
+	if bool(_settings_drawer.call("is_open")):
+		_settings_drawer.call("close_drawer", true)
+	else:
+		_settings_drawer.call("open_drawer")
 
 
 func _bind_image_button_feedback(btn: BaseButton, on_pressed: Callable) -> void:
@@ -248,16 +236,8 @@ func _refresh_status() -> void:
 			GameManager.badges.size(),
 		]
 		_stats_label.tooltip_text = "Lencana: %s" % badge_str
-	if _mute_button != null:
-		var muted: bool = AudioManager.is_muted()
-		_mute_button.text = "Mati" if muted else "Audio"
-		_mute_button.icon = AssetLoader.get_ui_icon("speaker_off" if muted else "speaker_on")
-	if _fullscreen_button != null:
-		var is_fs: bool = _is_fullscreen_active()
-		_fullscreen_button.text = "Jendela" if is_fs else "Layar"
-		_fullscreen_button.tooltip_text = "Kembali ke mode jendela" if is_fs else "Tampilkan layar penuh (Fullscreen)"
-	if _reset_button != null:
-		_reset_button.disabled = not has_save and not GameManager.opening_cutscene_seen
+	if _settings_drawer != null:
+		_settings_drawer.call("refresh_state")
 
 
 func _on_play_pressed() -> void:
@@ -291,23 +271,6 @@ func _on_reset_confirmed() -> void:
 	AudioManager.play_sfx("click")
 	GameManager.reset_progress()
 	MissionManager.reset_runtime_steps()
-	_refresh_status()
-
-
-func _on_mute_pressed() -> void:
-	AudioManager.toggle_mute()
-	AudioManager.play_sfx("click")
-	_refresh_status()
-
-
-func _on_fullscreen_pressed() -> void:
-	AudioManager.play_sfx("click")
-	if DisplayServer.get_name() == "headless":
-		return
-	if _is_fullscreen_active():
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	_refresh_status()
 
 

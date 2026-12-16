@@ -6,13 +6,13 @@ extends CanvasLayer
 signal pause_toggled(is_paused: bool)
 
 const UI_DIR := "res://Assets/UI/MainMenu/"
+const SETTINGS_DRAWER_SCRIPT := preload("res://Scripts/UI/SettingsDrawer.gd")
 
 var _level_title_label: Label
 var _objective_label: Label
 var _score_label: Label
 var _archive_button: Button
-var _mute_button: Button
-var _fullscreen_button: Button
+var _menu_button: Button
 var _toast_panel: PanelContainer
 var _toast_label: Label
 var _toast_tween: Tween
@@ -20,7 +20,6 @@ var _toast_tween: Tween
 var _touch_overlay: Control
 var _touch_pad: Control
 var _touch_action_btn: Button
-var _touch_toggle_btn: Button
 var _touch_controls_enabled: bool = false
 var _stick_touch_index: int = -1
 var _stick_mouse_down: bool = false
@@ -33,7 +32,6 @@ var _touch_actions_held: Dictionary = {
 	"move_down": false,
 	"interact": false,
 }
-var _hud_icon_cache: Dictionary = {}
 
 var _minimap_panel: PanelContainer
 var _minimap_header_btn: Button
@@ -45,7 +43,7 @@ var _minimap_tex_cache: Dictionary = {}
 var _minimap_pulse: float = 0.0
 var _minimap_refresh_accum: float = 0.0
 
-var _pause_overlay: Control
+var _settings_drawer: Control
 var _archive_overlay: Control
 var _archive_list_vbox: VBoxContainer
 var _help_overlay: Control
@@ -92,7 +90,6 @@ func _exit_tree() -> void:
 		DialogueManager.dialogue_started.disconnect(_on_dialogue_started)
 	_minimap_tex_cache.clear()
 	_minimap_snapshot.clear()
-	_hud_icon_cache.clear()
 	_minimap_provider = Callable()
 
 
@@ -200,7 +197,7 @@ func _apply_minimap_state() -> void:
 
 func is_any_overlay_open() -> bool:
 	return (
-		(_pause_overlay != null and _pause_overlay.visible)
+		(_settings_drawer != null and bool(_settings_drawer.call("is_open")))
 		or (_archive_overlay != null and _archive_overlay.visible)
 		or (_help_overlay != null and _help_overlay.visible)
 		or (_archive_popup_overlay != null and _archive_popup_overlay.visible)
@@ -251,8 +248,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 
 	if event.is_action_pressed("pause"):
+		# Petunjuk singkat ditutup lebih dulu jika sedang terbuka di atas menu jeda
+		if _help_overlay.visible:
+			_help_overlay.visible = false
+			get_viewport().set_input_as_handled()
+			return
 		# Jika permainan sedang dijeda, ESC selalu bisa melanjutkan (termasuk saat dialog terbuka)
-		if _is_paused and not _help_overlay.visible:
+		if _is_paused:
 			_toggle_pause()
 			get_viewport().set_input_as_handled()
 			return
@@ -266,10 +268,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_archive_overlay.visible = false
 			get_viewport().set_input_as_handled()
 			return
-		if _help_overlay.visible:
-			_help_overlay.visible = false
-			get_viewport().set_input_as_handled()
-			return
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
 
@@ -278,7 +276,10 @@ func _toggle_pause() -> void:
 	_is_paused = not _is_paused
 	if _is_paused:
 		_release_all_touch_inputs()
-	_pause_overlay.visible = _is_paused
+		if _settings_drawer != null:
+			_settings_drawer.call("open_drawer")
+	elif _settings_drawer != null:
+		_settings_drawer.call("close_drawer", false)
 	get_tree().paused = _is_paused
 	pause_toggled.emit(_is_paused)
 
@@ -290,18 +291,6 @@ func _refresh_labels() -> void:
 		_archive_button.text = "Arsip (%d/9)" % GameManager.get_archive_count()
 	if _objective_label != null:
 		_objective_label.text = "Misi: " + MissionManager.get_active_objective_text()
-	if _mute_button != null:
-		var muted := AudioManager.is_muted()
-		_mute_button.text = "Mati" if muted else "Audio"
-		_mute_button.icon = AssetLoader.get_ui_icon("speaker_off" if muted else "speaker_on")
-	if _fullscreen_button != null:
-		var is_fs := false
-		if DisplayServer.get_name() != "headless":
-			var mode := DisplayServer.window_get_mode()
-			is_fs = (mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-		_fullscreen_button.text = "Layar"
-		_fullscreen_button.icon = _get_fullscreen_icon(is_fs)
-		_fullscreen_button.tooltip_text = "Kembali ke Mode Jendela" if is_fs else "Aktifkan Layar Penuh"
 
 
 func _on_score_changed(_new_score: int, delta: int, reason: String) -> void:
@@ -403,24 +392,6 @@ func _populate_archive_list() -> void:
 		ref.add_theme_font_size_override("font_size", 12)
 		ref.add_theme_color_override("font_color", AssetLoader.COLOR_INK_MUTED)
 		cv.add_child(ref)
-
-
-func _on_mute_pressed() -> void:
-	AudioManager.toggle_mute()
-	AudioManager.play_sfx("click")
-	_refresh_labels()
-
-
-func _on_fullscreen_pressed() -> void:
-	AudioManager.play_sfx("click")
-	if DisplayServer.get_name() == "headless":
-		return
-	var mode := DisplayServer.window_get_mode()
-	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	_refresh_labels()
 
 
 func _draw_minimap() -> void:
@@ -583,48 +554,24 @@ func _build_hud() -> void:
 	_archive_button.pressed.connect(_on_open_archives_pressed)
 	hbox.add_child(_archive_button)
 
-	_mute_button = Button.new()
-	_mute_button.text = "Audio"
-	_mute_button.icon = AssetLoader.get_ui_icon("speaker_on")
-	_mute_button.custom_minimum_size = Vector2(106, 40)
-	_mute_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_mute_button.focus_mode = Control.FOCUS_NONE
-	_mute_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-	_mute_button.add_theme_font_size_override("font_size", 15)
-	_mute_button.add_theme_color_override("font_color", Color("#FFF7E6"))
-	_mute_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
-	_mute_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.14), Color("#F9DF8C")))
-	_mute_button.pressed.connect(_on_mute_pressed)
-	hbox.add_child(_mute_button)
-
-	_fullscreen_button = Button.new()
-	_fullscreen_button.name = "FullscreenButton"
-	_fullscreen_button.text = "Layar"
-	_fullscreen_button.icon = _get_fullscreen_icon(false)
-	_fullscreen_button.custom_minimum_size = Vector2(96, 40)
-	_fullscreen_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_fullscreen_button.focus_mode = Control.FOCUS_NONE
-	_fullscreen_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-	_fullscreen_button.add_theme_font_size_override("font_size", 15)
-	_fullscreen_button.add_theme_color_override("font_color", Color("#FFF7E6"))
-	_fullscreen_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
-	_fullscreen_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.14), Color("#F9DF8C")))
-	_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
-	hbox.add_child(_fullscreen_button)
-
-	var pause_btn := Button.new()
-	pause_btn.text = "Pause"
-	pause_btn.icon = AssetLoader.get_ui_icon("pause")
-	pause_btn.custom_minimum_size = Vector2(102, 40)
-	pause_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pause_btn.focus_mode = Control.FOCUS_NONE
-	pause_btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-	pause_btn.add_theme_font_size_override("font_size", 15)
-	pause_btn.add_theme_color_override("font_color", Color("#FFF7E6"))
-	pause_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
-	pause_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.14), Color("#F9DF8C")))
-	pause_btn.pressed.connect(_toggle_pause)
-	hbox.add_child(pause_btn)
+	_menu_button = Button.new()
+	_menu_button.name = "MenuButton"
+	_menu_button.text = "Menu"
+	_menu_button.icon = AssetLoader.get_ui_icon("hamburger")
+	_menu_button.custom_minimum_size = Vector2(106, 40)
+	_menu_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_menu_button.focus_mode = Control.FOCUS_NONE
+	_menu_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_menu_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_menu_button.add_theme_font_size_override("font_size", 15)
+	_menu_button.add_theme_color_override("font_color", Color("#FFF7E6"))
+	_menu_button.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
+	_menu_button.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.14), Color("#F9DF8C")))
+	_menu_button.pressed.connect(func():
+		AudioManager.play_sfx("click")
+		_toggle_pause()
+	)
+	hbox.add_child(_menu_button)
 
 	# MinimapPanel kolapsibel di pojok kanan atas di bawah top bar (74 px)
 	_minimap_panel = PanelContainer.new()
@@ -725,79 +672,31 @@ func _build_hud() -> void:
 	modal_root.theme = AssetLoader.build_theme()
 	modal_layer.add_child(modal_root)
 
-	# === Pause Overlay ===
-	_pause_overlay = _make_modal_backdrop(modal_root)
-	var pause_card := PanelContainer.new()
-	pause_card.custom_minimum_size = Vector2(420, 380)
-	pause_card.add_theme_stylebox_override("panel", AssetLoader.create_heritage_panel_style(26, 8))
-	_pause_overlay.get_node("Center").add_child(pause_card)
-
-	var pv := VBoxContainer.new()
-	pv.alignment = BoxContainer.ALIGNMENT_CENTER
-	pv.add_theme_constant_override("separation", 12)
-	pause_card.add_child(pv)
-
-	var pt := Label.new()
-	pt.text = "PERMAINAN DIJEDA"
-	pt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pt.add_theme_font_override("font", AssetLoader.get_font_display(true))
-	pt.add_theme_font_size_override("font_size", 22)
-	pt.add_theme_color_override("font_color", Color("#F5DFAA"))
-	pv.add_child(pt)
-
-	var pdiv := ColorRect.new()
-	pdiv.custom_minimum_size = Vector2(240, 1)
-	pdiv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	pdiv.color = Color(0.72, 0.59, 0.29, 0.55)
-	pv.add_child(pdiv)
-
-	var resume_btn := Button.new()
-	resume_btn.text = "Lanjutkan Bermain"
-	resume_btn.custom_minimum_size = Vector2(0, 44)
-	resume_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
-	resume_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
-	resume_btn.pressed.connect(func():
-		AudioManager.play_sfx("click")
-		_toggle_pause()
+	# === Hamburger Side Drawer (Jeda + Suara + Tampilan + Aksi) ===
+	_settings_drawer = SETTINGS_DRAWER_SCRIPT.new()
+	_settings_drawer.name = "SettingsDrawer"
+	modal_root.add_child(_settings_drawer)
+	_settings_drawer.call("setup", "gameplay")
+	_settings_drawer.connect("drawer_closed", func():
+		if _is_paused:
+			_toggle_pause()
 	)
-	pv.add_child(resume_btn)
-
-	var help_btn := Button.new()
-	help_btn.text = "Petunjuk Singkat"
-	help_btn.custom_minimum_size = Vector2(0, 42)
-	help_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
-	help_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
-	help_btn.pressed.connect(func():
+	_settings_drawer.connect("resume_requested", func():
+		if _is_paused:
+			_toggle_pause()
+	)
+	_settings_drawer.connect("help_requested", func():
 		_release_all_touch_inputs()
-		AudioManager.play_sfx("click")
 		_help_overlay.visible = true
 	)
-	pv.add_child(help_btn)
-
-	_touch_toggle_btn = Button.new()
-	_touch_toggle_btn.name = "TouchToggleButton"
-	_touch_toggle_btn.text = "Kontrol Sentuh HP: OFF"
-	_touch_toggle_btn.custom_minimum_size = Vector2(0, 42)
-	_touch_toggle_btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-	_touch_toggle_btn.add_theme_font_size_override("font_size", 14)
-	_touch_toggle_btn.pressed.connect(func():
-		AudioManager.play_sfx("click")
-		set_touch_controls_enabled(not is_touch_controls_enabled())
-	)
-	pv.add_child(_touch_toggle_btn)
-
-	var menu_btn := Button.new()
-	menu_btn.text = "Kembali ke Menu Utama"
-	menu_btn.custom_minimum_size = Vector2(0, 42)
-	menu_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD_MUTED))
-	menu_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE.lightened(0.1), AssetLoader.COLOR_GOLD))
-	menu_btn.pressed.connect(func():
-		AudioManager.play_sfx("click")
+	_settings_drawer.connect("touch_toggled", set_touch_controls_enabled)
+	_settings_drawer.connect("main_menu_requested", func():
 		_is_paused = false
+		if _settings_drawer != null:
+			_settings_drawer.call("close_drawer", false)
 		get_tree().paused = false
 		SceneManager.change_scene(SceneManager.SCENE_MAIN_MENU)
 	)
-	pv.add_child(menu_btn)
 
 	# === Archive Ledger Overlay (Sampul Kayu Jati + Lembaran Perkamen) ===
 	_archive_overlay = _make_modal_backdrop(modal_root)
@@ -1000,51 +899,6 @@ func _make_modal_backdrop(parent: Control) -> Control:
 	return wrap
 
 
-func _get_fullscreen_icon(is_fs: bool) -> Texture2D:
-	var key := "fs_exit" if is_fs else "fs_enter"
-	if _hud_icon_cache.has(key):
-		var cached_tex: Variant = _hud_icon_cache[key]
-		if cached_tex is Texture2D:
-			return cached_tex
-
-	var sz := 24
-	var img := Image.create_empty(sz, sz, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var col := Color("#F9DF8C")
-
-	if is_fs:
-		# Empat sudut mengarah ke dalam (mode jendela)
-		for i in range(5):
-			img.set_pixel(4 + i, 8, col)
-			img.set_pixel(8, 4 + i, col)
-			img.set_pixel(15 + i, 8, col)
-			img.set_pixel(15, 4 + i, col)
-			img.set_pixel(4 + i, 15, col)
-			img.set_pixel(8, 15 + i, col)
-			img.set_pixel(15 + i, 15, col)
-			img.set_pixel(15, 15 + i, col)
-	else:
-		# Empat sudut mengarah ke luar (mode layar penuh)
-		for i in range(6):
-			img.set_pixel(4 + i, 4, col)
-			img.set_pixel(4, 4 + i, col)
-			img.set_pixel(14 + i, 4, col)
-			img.set_pixel(19, 4 + i, col)
-			img.set_pixel(4 + i, 19, col)
-			img.set_pixel(4, 14 + i, col)
-			img.set_pixel(14 + i, 19, col)
-			img.set_pixel(19, 14 + i, col)
-		for d in range(2):
-			img.set_pixel(5 + d, 5 + d, col)
-			img.set_pixel(18 - d, 5 + d, col)
-			img.set_pixel(5 + d, 18 - d, col)
-			img.set_pixel(18 - d, 18 - d, col)
-
-	var tex := ImageTexture.create_from_image(img)
-	_hud_icon_cache[key] = tex
-	return tex
-
-
 func _build_touch_controls(root: Control) -> void:
 	_touch_overlay = Control.new()
 	_touch_overlay.name = "MobileTouchControls"
@@ -1125,12 +979,8 @@ func _build_touch_controls(root: Control) -> void:
 func _refresh_touch_controls_ui() -> void:
 	if _touch_overlay != null:
 		_touch_overlay.visible = _touch_controls_enabled
-	if _touch_toggle_btn != null:
-		_touch_toggle_btn.text = "Kontrol Sentuh HP: ON" if _touch_controls_enabled else "Kontrol Sentuh HP: OFF"
-		var bg_col := AssetLoader.COLOR_SUCCESS if _touch_controls_enabled else AssetLoader.COLOR_JADE_SURFACE
-		var bd_col := Color("#F9DF8C") if _touch_controls_enabled else AssetLoader.COLOR_GOLD_MUTED
-		_touch_toggle_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(bg_col, bd_col))
-		_touch_toggle_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(bg_col.lightened(0.12), Color("#F9DF8C")))
+	if _settings_drawer != null:
+		_settings_drawer.call("refresh_state")
 	if _touch_pad != null and DisplayServer.get_name() != "headless":
 		_touch_pad.queue_redraw()
 

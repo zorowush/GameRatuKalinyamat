@@ -611,10 +611,27 @@ func _test_v2_polish_screens_and_hud() -> void:
 	print("[14/14] Testing v2 MainMenu, SplashScreen & GameplayHUD touch/fullscreen controls...")
 	GameManager.reset_progress()
 
-	# MainMenu v2 assertions
+	# MainMenu assertions (v4 hamburger drawer)
 	var menu := (load("res://Scenes/Main/MainMenu.tscn") as PackedScene).instantiate()
 	add_child(menu)
-	_assert(menu.get_node_or_null("UtilBar/FullscreenButton") is Button, "MainMenu has UtilBar/FullscreenButton")
+	_assert(menu.get_node_or_null("UtilBar/MenuButton") is Button, "MainMenu has UtilBar/MenuButton")
+	var menu_drawer := menu.get_node_or_null("SettingsDrawer") as Control
+	_assert(menu_drawer != null, "MainMenu builds SettingsDrawer")
+	if menu_drawer != null:
+		_assert(menu_drawer.find_child("FullscreenButton", true, false) is Button, "MainMenu drawer has FullscreenButton")
+		_assert(menu_drawer.find_child("BgmVolumeSlider", true, false) is HSlider, "MainMenu drawer has BgmVolumeSlider")
+		_assert(menu_drawer.find_child("SfxVolumeSlider", true, false) is HSlider, "MainMenu drawer has SfxVolumeSlider")
+		_assert(menu_drawer.find_child("MuteToggleButton", true, false) is Button, "MainMenu drawer has MuteToggleButton")
+		_assert(menu_drawer.find_child("TouchToggleButton", true, false) is Button, "MainMenu drawer has TouchToggleButton")
+		_assert(menu_drawer.find_child("ResetProgressButton", true, false) is Button, "MainMenu drawer has ResetProgressButton")
+		menu.call("_toggle_settings_drawer")
+		_assert(bool(menu_drawer.call("is_open")) == true, "MainMenu hamburger opens SettingsDrawer")
+		menu.call("_toggle_settings_drawer")
+		_assert(bool(menu_drawer.call("is_open")) == false, "MainMenu hamburger closes SettingsDrawer")
+		_assert(
+			menu_drawer.anchor_left == 0.0 and menu_drawer.anchor_top == 0.0 and menu_drawer.anchor_right == 1.0 and menu_drawer.anchor_bottom == 1.0 and menu_drawer.offset_left == 0.0 and menu_drawer.offset_top == 0.0 and menu_drawer.offset_right == 0.0 and menu_drawer.offset_bottom == 0.0,
+			"MainMenu SettingsDrawer preserves full-rect zero offsets"
+		)
 	_assert(menu.find_child("BangunanPendopo", true, false) == null, "MainMenu removed floating BangunanPendopo")
 	_assert(menu.find_child("MasjidTajug", true, false) == null, "MainMenu removed floating MasjidTajug")
 	_assert(menu.get_node_or_null("BangunanKeraton") != null, "MainMenu has grounded BangunanKeraton")
@@ -640,11 +657,30 @@ func _test_v2_polish_screens_and_hud() -> void:
 	remove_child(splash)
 	splash.free()
 
-	# GameplayHUD v2 touch controls & fullscreen button assertions
+	# GameplayHUD hamburger drawer, touch controls & volume tests
 	var hud := (load("res://Scenes/UI/GameplayHUD.tscn") as PackedScene).instantiate()
 	add_child(hud)
-	_assert(hud.find_child("FullscreenButton", true, false) is Button, "GameplayHUD has FullscreenButton")
-	_assert(hud.find_child("TouchToggleButton", true, false) is Button, "GameplayHUD has TouchToggleButton in Pause Menu")
+	_assert(hud.find_child("MenuButton", true, false) is Button, "GameplayHUD has hamburger MenuButton")
+	var hud_drawer := hud.find_child("SettingsDrawer", true, false) as Control
+	_assert(hud_drawer != null, "GameplayHUD builds SettingsDrawer")
+	if hud_drawer != null:
+		_assert(
+			hud_drawer.anchor_left == 0.0 and hud_drawer.anchor_top == 0.0 and hud_drawer.anchor_right == 1.0 and hud_drawer.anchor_bottom == 1.0 and hud_drawer.offset_left == 0.0 and hud_drawer.offset_top == 0.0 and hud_drawer.offset_right == 0.0 and hud_drawer.offset_bottom == 0.0,
+			"GameplayHUD SettingsDrawer preserves full-rect zero offsets"
+		)
+		_assert(hud_drawer.find_child("FullscreenButton", true, false) is Button, "GameplayHUD drawer has FullscreenButton")
+		_assert(hud_drawer.find_child("TouchToggleButton", true, false) is Button, "GameplayHUD drawer has TouchToggleButton")
+		_assert(hud_drawer.find_child("BgmVolumeSlider", true, false) is HSlider, "GameplayHUD drawer has BgmVolumeSlider")
+		_assert(hud_drawer.find_child("SfxVolumeSlider", true, false) is HSlider, "GameplayHUD drawer has SfxVolumeSlider")
+		_assert(hud_drawer.find_child("MuteToggleButton", true, false) is Button, "GameplayHUD drawer has MuteToggleButton")
+		hud.call("_toggle_pause")
+		_assert(bool(hud_drawer.call("is_open")) == true and bool(hud.call("is_any_overlay_open")) == true, "GameplayHUD pause opens SettingsDrawer")
+		var touch_btn := hud_drawer.find_child("TouchToggleButton", true, false) as Button
+		var before_touch: bool = bool(hud.call("is_touch_controls_enabled"))
+		touch_btn.pressed.emit()
+		_assert(bool(hud.call("is_touch_controls_enabled")) != before_touch, "Drawer TouchToggleButton toggles HUD touch controls")
+		hud.call("_toggle_pause")
+		_assert(bool(hud_drawer.call("is_open")) == false and not bool(hud.call("is_any_overlay_open")), "GameplayHUD unpause closes SettingsDrawer")
 	_assert(hud.has_method("set_touch_controls_enabled"), "GameplayHUD exposes set_touch_controls_enabled()")
 	_assert(hud.has_method("is_touch_controls_enabled"), "GameplayHUD exposes is_touch_controls_enabled()")
 	var touch_overlay := hud.find_child("MobileTouchControls", true, false) as Control
@@ -746,10 +782,19 @@ func _test_bugfix_regressions() -> void:
 	var mm_panel := hud_node.find_child("MinimapPanel", true, false) as Control
 	_assert(mm_panel != null and mm_panel.mouse_filter == Control.MOUSE_FILTER_STOP, "Minimap panel blocks clicks from walking the player")
 	var arch_btn: Button = hud_node.get("_archive_button")
-	var mute_btn: Button = hud_node.get("_mute_button")
-	_assert(arch_btn.focus_mode == Control.FOCUS_NONE and mute_btn.focus_mode == Control.FOCUS_NONE, "HUD top-bar buttons never steal Enter/Space focus")
+	var menu_btn: Button = hud_node.get("_menu_button")
+	_assert(arch_btn.focus_mode == Control.FOCUS_NONE and menu_btn.focus_mode == Control.FOCUS_NONE, "HUD top-bar buttons never steal Enter/Space focus")
 	remove_child(lv1)
 	lv1.free()
+
+	# 4b. Audio volume sliders & true silence at 0%
+	AudioManager.set_bgm_volume(0.0)
+	_assert(float(AudioManager.call("_get_target_bgm_db")) <= -79.0, "BGM volume 0% sets <= -79 dB true silence")
+	AudioManager.set_bgm_volume(0.45)
+	AudioManager.set_sfx_volume(0.6)
+	_assert(absf(AudioManager.get_bgm_volume() - 0.45) < 0.01 and absf(AudioManager.get_sfx_volume() - 0.6) < 0.01, "AudioManager persists BGM and SFX volumes")
+	AudioManager.set_bgm_volume(0.7, false)
+	AudioManager.set_sfx_volume(0.85, false)
 
 	# 5. Dialogue choices can be picked with the keyboard (E key)
 	var picked := []

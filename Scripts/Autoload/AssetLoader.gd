@@ -465,6 +465,35 @@ func get_ui_icon(icon_name: String, col: Color = Color("#F9DF8C")) -> Texture2D:
 			for ly in [8, 12, 16]:
 				for x in range(8, 16):
 					img.set_pixel(x, ly, col)
+		"hamburger":
+			for y in [6, 7, 11, 12, 16, 17]:
+				for x in range(4, 20):
+					img.set_pixel(x, y, col)
+		"fullscreen":
+			for i in range(6):
+				img.set_pixel(4 + i, 4, col)
+				img.set_pixel(4, 4 + i, col)
+				img.set_pixel(14 + i, 4, col)
+				img.set_pixel(19, 4 + i, col)
+				img.set_pixel(4 + i, 19, col)
+				img.set_pixel(4, 14 + i, col)
+				img.set_pixel(14 + i, 19, col)
+				img.set_pixel(19, 14 + i, col)
+			for d in range(2):
+				img.set_pixel(5 + d, 5 + d, col)
+				img.set_pixel(18 - d, 5 + d, col)
+				img.set_pixel(5 + d, 18 - d, col)
+				img.set_pixel(18 - d, 18 - d, col)
+		"windowed":
+			for i in range(5):
+				img.set_pixel(4 + i, 8, col)
+				img.set_pixel(8, 4 + i, col)
+				img.set_pixel(15 + i, 8, col)
+				img.set_pixel(15, 4 + i, col)
+				img.set_pixel(4 + i, 15, col)
+				img.set_pixel(8, 15 + i, col)
+				img.set_pixel(15 + i, 15, col)
+				img.set_pixel(15, 15 + i, col)
 
 	var tex := ImageTexture.create_from_image(img)
 	_texture_cache[cache_key] = tex

@@ -3,6 +3,7 @@ extends Node
 ## nada sintetis bernuansa pentatonik Jawa) dengan dukungan aman Web (HTML5).
 
 signal mute_changed(is_muted: bool)
+signal volumes_changed(bgm_volume: float, sfx_volume: float)
 
 const TRACK_ALIASES := {
 	"bgm_level3": "bgm_cutscene",
@@ -143,7 +144,7 @@ func _resolve_sfx_stream(sfx_name: String) -> AudioStream:
 
 
 func play_sfx(sfx_name: String) -> void:
-	if _muted:
+	if _muted or get_sfx_volume() <= 0.001:
 		return
 	if OS.has_feature("web") and not _web_audio_unlocked:
 		_web_audio_unlocked = true
@@ -160,7 +161,7 @@ func play_sfx(sfx_name: String) -> void:
 
 
 func play_step_sfx(on_wood: bool) -> void:
-	if _muted or _step_player == null:
+	if _muted or get_sfx_volume() <= 0.001 or _step_player == null:
 		return
 	if AudioServer.get_driver_name() == "Dummy" or DisplayServer.get_name() == "headless":
 		return
@@ -200,19 +201,56 @@ func is_muted() -> bool:
 	return _muted
 
 
+func get_bgm_volume() -> float:
+	return clampf(float(GameManager.player_settings.get("bgm_volume", 0.7)), 0.0, 1.0)
+
+
+func get_sfx_volume() -> float:
+	return clampf(float(GameManager.player_settings.get("sfx_volume", 0.85)), 0.0, 1.0)
+
+
+func set_bgm_volume(linear_vol: float, persist: bool = true) -> void:
+	var clamped := clampf(linear_vol, 0.0, 1.0)
+	GameManager.player_settings["bgm_volume"] = clamped
+	if clamped > 0.01 and _muted:
+		set_muted(false)
+	if not _muted and _bgm_player != null and _bgm_player.playing:
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+		_bgm_player.volume_db = _get_target_bgm_db()
+	if persist:
+		GameManager.save_game()
+	volumes_changed.emit(get_bgm_volume(), get_sfx_volume())
+
+
+func set_sfx_volume(linear_vol: float, persist: bool = true) -> void:
+	var clamped := clampf(linear_vol, 0.0, 1.0)
+	GameManager.player_settings["sfx_volume"] = clamped
+	if clamped > 0.01 and _muted:
+		set_muted(false)
+	_apply_volumes()
+	if persist:
+		GameManager.save_game()
+	volumes_changed.emit(get_bgm_volume(), get_sfx_volume())
+
+
 func _get_target_bgm_db() -> float:
-	var bgm_lin := clampf(float(GameManager.player_settings.get("bgm_volume", 0.58)), 0.01, 1.0)
+	var bgm_lin := get_bgm_volume()
+	if bgm_lin <= 0.001:
+		return -80.0
 	return linear_to_db(bgm_lin)
 
 
 func _apply_volumes() -> void:
-	var sfx_lin := clampf(float(GameManager.player_settings.get("sfx_volume", 0.85)), 0.01, 1.0)
+	var sfx_lin := get_sfx_volume()
+	var sfx_db := -80.0 if sfx_lin <= 0.001 else linear_to_db(sfx_lin)
+	var step_db := -80.0 if sfx_lin <= 0.001 else linear_to_db(sfx_lin * 0.45)
 	if _bgm_player != null:
 		_bgm_player.volume_db = _get_target_bgm_db()
 	if _sfx_player != null:
-		_sfx_player.volume_db = linear_to_db(sfx_lin)
+		_sfx_player.volume_db = sfx_db
 	if _step_player != null:
-		_step_player.volume_db = linear_to_db(sfx_lin * 0.45)
+		_step_player.volume_db = step_db
 
 
 func _build_fallback_sfx() -> void:
