@@ -36,7 +36,7 @@ Proyek ini dikembangkan untuk memenuhi tugas PjBL **Mata Kuliah Game Programming
 ## Kontrol Permainan
 
 - **Desktop:**
-  - `WASD` / tombol Panah atau klik lantai arena: menggerakkan karakter.
+  - `WASD` / tombol Panah atau klik lantai arena: menggerakkan karakter (tahan `Shift` untuk jalan cepat).
   - `E` atau klik ikon objek/NPC: berinteraksi dengan NPC, arsip, tantangan, dan gerbang.
   - `M` atau klik `Peta [M]`: membuka atau menutup peta mini.
   - `ESC` atau klik tombol `Menu`: membuka/menutup Menu Hamburger & menjeda permainan.

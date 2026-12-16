@@ -861,7 +861,7 @@ func _build_hud() -> void:
 	hbody.add_theme_font_override("font", AssetLoader.get_font_ui(false))
 	hbody.add_theme_font_size_override("font_size", 15)
 	hbody.text = (
-		"- Gerak: WASD, Panah, atau klik lantai arena.\n"
+		"- Gerak: WASD, Panah, atau klik lantai (tahan Shift untuk cepat).\n"
 		+ "- Interaksi: Dekati tokoh/arsip lalu tekan E atau klik ikonnya.\n"
 		+ "- Peta Mini: Tekan M atau klik tombol Peta [M].\n"
 		+ "- Skor: Misi +30 | Tantangan +10 | Bongkar Muat +35 | Arsip +5.\n"

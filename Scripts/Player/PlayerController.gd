@@ -4,7 +4,10 @@ extends CharacterBody2D
 
 signal interact_requested(player_pos: Vector2)
 
-@export var move_speed: float = 310.0
+@export var move_speed: float = 195.0
+@export var sprint_speed: float = 275.0
+@export var acceleration: float = 2200.0
+@export var deceleration: float = 2400.0
 @export var arena_bounds: Rect2 = Rect2(64, 115, 1152, 550)
 
 var movement_locked: bool = false
@@ -108,6 +111,12 @@ func set_character_label(text: String) -> void:
 		lbl.text = text
 
 
+func _is_sprinting() -> bool:
+	if InputMap.has_action("sprint") and Input.is_action_pressed("sprint"):
+		return true
+	return Input.is_physical_key_pressed(KEY_SHIFT)
+
+
 func _physics_process(delta: float) -> void:
 	_update_dust_particles(delta)
 	if _has_click_target:
@@ -128,12 +137,16 @@ func _physics_process(delta: float) -> void:
 			_was_redraw_active = false
 		return
 
+	var sprinting: bool = _is_sprinting()
+	var target_speed: float = sprint_speed if sprinting else move_speed
+	var desired_velocity := Vector2.ZERO
+
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if input_dir.length_squared() > 0.01:
 		_has_click_target = false
 		_nav_waypoints = PackedVector2Array()
 		_nav_index = 0
-		velocity = input_dir.normalized() * move_speed
+		desired_velocity = input_dir.normalized() * target_speed
 	elif _has_click_target:
 		if _nav_waypoints.size() > 0:
 			while _nav_index < _nav_waypoints.size() and global_position.distance_to(_nav_waypoints[_nav_index]) <= 12.0:
@@ -142,19 +155,18 @@ func _physics_process(delta: float) -> void:
 				_has_click_target = false
 				_nav_waypoints = PackedVector2Array()
 				_nav_index = 0
-				velocity = Vector2.ZERO
 			else:
 				var waypoint_diff := _nav_waypoints[_nav_index] - global_position
-				velocity = waypoint_diff.normalized() * move_speed
+				desired_velocity = waypoint_diff.normalized() * target_speed
 		else:
 			var diff := _click_target - global_position
 			if diff.length() <= 10.0:
 				_has_click_target = false
-				velocity = Vector2.ZERO
 			else:
-				velocity = diff.normalized() * move_speed
-	else:
-		velocity = Vector2.ZERO
+				desired_velocity = diff.normalized() * target_speed
+
+	var accel_rate: float = acceleration if desired_velocity.length_squared() > 0.01 else deceleration
+	velocity = velocity.move_toward(desired_velocity, accel_rate * delta)
 
 	var prev_pos := global_position
 	move_and_slide()
@@ -173,9 +185,10 @@ func _physics_process(delta: float) -> void:
 
 	var is_moving := velocity.length_squared() > 25.0
 	if is_moving:
+		var step_interval: float = 0.24 if sprinting else 0.33
 		_step_timer += delta
-		if _step_timer >= 0.28:
-			_step_timer -= 0.28
+		if _step_timer >= step_interval:
+			_step_timer -= step_interval
 			if DisplayServer.get_name() != "headless":
 				AudioManager.play_step_sfx(_is_on_wood())
 		if DisplayServer.get_name() != "headless":
@@ -256,6 +269,7 @@ func _update_animation() -> void:
 		else:
 			_facing = "down" if velocity.y > 0.0 else "up"
 	var anim_name := ("walk_" if moving else "idle_") + _facing
+	_anim_sprite.speed_scale = 1.35 if (moving and _is_sprinting()) else 1.0
 	if _anim_sprite.sprite_frames != null and _anim_sprite.sprite_frames.has_animation(anim_name):
 		if _anim_sprite.animation != anim_name or not _anim_sprite.is_playing():
 			_anim_sprite.play(anim_name)

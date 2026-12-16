@@ -72,6 +72,7 @@ func _test_input_map_actions() -> void:
 		["pause", KEY_ESCAPE],
 		["confirm", KEY_ENTER],
 		["cancel", KEY_ESCAPE],
+		["sprint", KEY_SHIFT],
 	]
 	for pair in checks:
 		var action_name: String = pair[0]
@@ -774,6 +775,23 @@ func _test_bugfix_regressions() -> void:
 	var player_node: CharacterBody2D = lv1.get("player")
 	_assert(player_node.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "Player uses top-down floating motion mode")
 	player_node.set("movement_locked", false)
+	_assert(
+		absf(float(player_node.get("move_speed")) - 195.0) < 0.01 and absf(float(player_node.get("sprint_speed")) - 275.0) < 0.01,
+		"Player uses balanced 195 px/s walk and 275 px/s sprint speeds"
+	)
+	_assert(
+		float(player_node.get("acceleration")) > 0.0 and float(player_node.get("deceleration")) > 0.0,
+		"Player defines smooth acceleration and deceleration"
+	)
+	player_node.call("clear_move_target")
+	Input.action_press("move_right")
+	player_node.call("_physics_process", 0.016)
+	var vx_accel: float = player_node.velocity.x
+	_assert(vx_accel > 0.0 and vx_accel < 195.0, "Player accelerates smoothly instead of instant snapping (got %.2f)" % vx_accel)
+	Input.action_release("move_right")
+	player_node.call("_physics_process", 0.016)
+	_assert(player_node.velocity.x >= 0.0 and player_node.velocity.x < vx_accel, "Player decelerates smoothly when input stops (got %.2f)" % player_node.velocity.x)
+	player_node.call("clear_move_target")
 	lv1.call("_handle_spot_clicked", "gate_penobatan")
 	_assert(str(lv1.get("_pending_spot_id")) == "gate_penobatan", "Far icon click queues the spot and walks there instead of triggering instantly")
 	_assert(not DialogueManager.is_dialogue_active() and lv1.get("_active_challenge") == null, "Far icon click does not open anything immediately")
