@@ -343,9 +343,7 @@ def validate_required_png_assets() -> None:
         "Assets/Environments/map_level1_keraton.png",
         "Assets/Environments/map_level2_pelabuhan.png",
         "Assets/Environments/map_level3_malaka.png",
-        "Assets/Environments/fg_level1_keraton.png",
-        "Assets/Environments/fg_level2_pelabuhan.png",
-        "Assets/Environments/fg_level3_malaka.png",
+        "Assets/UI/map_grid_tiles.png",
     ]
     for rel in other_assets:
         p = ROOT / rel
@@ -363,6 +361,12 @@ def validate_v2_polish_resources() -> None:
     if shader_ok:
         shader_text = shader_path.read_text(encoding="utf-8")
         check("shader_type canvas_item" in shader_text, "pixel_crisp.gdshader must declare shader_type canvas_item")
+
+    tileset_path = ROOT / "Resources/Tilesets/map_collision_tileset.tres"
+    check(
+        tileset_path.exists() and tileset_path.is_file() and tileset_path.stat().st_size > 0,
+        "Missing or empty TileSet: Resources/Tilesets/map_collision_tileset.tres",
+    )
 
     fx_path = ROOT / "Scripts/Systems/MapLivingFX.gd"
     check(
@@ -388,13 +392,14 @@ def validate_no_ai_punctuation() -> None:
         sorted(DATA_DIR.rglob("*.json"))
         + sorted(SCRIPTS_DIR.rglob("*.gd"))
         + sorted(SCENES_DIR.rglob("*.tscn"))
+        + sorted((ROOT / "Resources").rglob("*.tres"))
         + sorted((ROOT / "Tests").rglob("*.gd"))
     )
     for path in targets:
         rel = path.relative_to(ROOT)
         text = path.read_text(encoding="utf-8")
         check(em_dash not in text, f"{rel} still contains forbidden em-dash (U+2014)")
-        if path.suffix in (".gd", ".tscn"):
+        if path.suffix in (".gd", ".tscn", ".tres"):
             check(diamond not in text, f"{rel} still contains template diamond symbol (U+25C6)")
 
 

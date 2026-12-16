@@ -79,15 +79,6 @@ func _setup_level2_ambience() -> void:
 		for wz in water_zones:
 			call("add_water_shimmer_zone", wz)
 
-	if has_method("add_wood_dock_zone"):
-		var dock_zones: Array[Rect2] = [
-			Rect2(505, 1090, 145, 310),
-			Rect2(1025, 1090, 130, 300),
-			Rect2(1375, 1130, 155, 290),
-		]
-		for dz in dock_zones:
-			call("add_wood_dock_zone", dz)
-
 	if has_method("spawn_ambient_npc"):
 		var wp_spice: Array[Vector2] = [Vector2(655, 360), Vector2(655, 580), Vector2(655, 420)]
 		var barks_spice: Array[String] = [
@@ -110,7 +101,7 @@ func _setup_level2_ambience() -> void:
 		]
 		call("spawn_ambient_npc", "Tukang Kayu Galangan Lasem", "res://Assets/Characters/walk_warga.png", wp_shipwright, barks_shipwright)
 
-		var wp_porter: Array[Vector2] = [Vector2(575, 1040), Vector2(820, 1040), Vector2(1080, 1040), Vector2(820, 1040)]
+		var wp_porter: Array[Vector2] = [Vector2(575, 1040), Vector2(880, 1040), Vector2(880, 880), Vector2(1120, 880), Vector2(880, 880), Vector2(880, 1040)]
 		var barks_porter: Array[String] = [
 			"Awas jalan! Peti kontrak commenda sedang diangkut menuju dermaga.",
 			"Derek gudang timur memindahkan karung rempah sepanjang hari.",

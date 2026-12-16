@@ -50,7 +50,7 @@ func _ensure_layers() -> void:
 	if _banner_layer == null:
 		_banner_layer = _create_draw_layer("BannerFXLayer", 4, _draw_banner_layer)
 	if _wildlife_low_layer == null:
-		_wildlife_low_layer = _create_draw_layer("WildlifeLowFXLayer", 8, _draw_wildlife_low_layer)
+		_wildlife_low_layer = _create_draw_layer("WildlifeLowFXLayer", 5, _draw_wildlife_low_layer)
 	if _torch_layer == null:
 		_torch_layer = _create_draw_layer("TorchFXLayer", 9, _draw_torch_layer)
 	if _atmosphere_layer == null:

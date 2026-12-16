@@ -520,7 +520,7 @@ func _test_spice_catch_and_level2_requirements() -> void:
 
 
 func _test_arena_world_rpg_and_hud() -> void:
-	print("[12/14] Testing WorldEntities Y-Sort, ForegroundCanopy, MapLivingFX, LabelOverlay, AStarGrid2D & Minimap HUD...")
+	print("[12/14] Testing WorldEntities Y-Sort, MapGridLayer, Polygon2D MapProps, MapLivingFX, LabelOverlay, AStarGrid2D & Minimap HUD...")
 	GameManager.reset_progress()
 
 	for lv_path in [
@@ -536,9 +536,37 @@ func _test_arena_world_rpg_and_hud() -> void:
 		_assert(living_fx != null, "%s: BaseLevelArena creates MapLivingFX node" % lv_path)
 		var bg_spr := arena.get_node_or_null("ArenaBackground") as Sprite2D
 		_assert(bg_spr != null and bg_spr.texture != null and bg_spr.material is ShaderMaterial, "%s: ArenaBackground uses pixel_crisp ShaderMaterial" % lv_path)
-		var fg := arena.get_node_or_null("ForegroundCanopy") as Sprite2D
-		_assert(fg != null and fg.texture != null and fg.z_index == 12, "%s: ForegroundCanopy loaded with texture & z_index 12" % lv_path)
-		_assert(fg != null and fg.material is ShaderMaterial, "%s: ForegroundCanopy uses pixel_crisp ShaderMaterial" % lv_path)
+		_assert(arena.get_node_or_null("ForegroundCanopy") == null, "%s: Obsolete ForegroundCanopy is removed" % lv_path)
+		_assert(arena.get_node_or_null("MapCollisions") == null, "%s: Legacy MapCollisions replaced by MapGridLayer" % lv_path)
+
+		var grid_layer := arena.get_node_or_null("MapGridLayer") as TileMapLayer
+		_assert(
+			grid_layer != null and grid_layer.visible == true and is_zero_approx(grid_layer.modulate.a) and grid_layer.get_used_cells().size() >= 100,
+			"%s: MapGridLayer active with collision cells and hidden modulate.a == 0.0" % lv_path
+		)
+
+		var player_node := arena.get("player") as CharacterBody2D
+		var p_col := player_node.get_node_or_null("CollisionShape2D") as CollisionShape2D if player_node != null else null
+		var p_circle := p_col.shape as CircleShape2D if p_col != null else null
+		_assert(p_circle != null and p_circle.radius <= 10.5, "%s: Player CollisionShape2D radius <= 10.5 px" % lv_path)
+
+		var props_var: Variant = arena.get("_y_sort_props")
+		var y_props: Array = props_var if props_var is Array else []
+		_assert(y_props.size() >= 8, "%s: Has >= 8 Polygon2D MapProps inside WorldEntities (got %d)" % [lv_path, y_props.size()])
+		var props_ok := true
+		for pentry in y_props:
+			if not (pentry is Dictionary):
+				props_ok = false
+				break
+			var pnode: Variant = (pentry as Dictionary).get("node")
+			if not (pnode is Polygon2D):
+				props_ok = false
+				break
+			var poly := pnode as Polygon2D
+			if poly.get_parent() != we or poly.z_index != 0 or not (poly.material is ShaderMaterial):
+				props_ok = false
+				break
+		_assert(props_ok, "%s: Every MapProp is Polygon2D under WorldEntities (z_index=0) with pixel_crisp ShaderMaterial" % lv_path)
 
 		var spots_var: Variant = arena.get("spots")
 		var spots_dict: Dictionary = spots_var if spots_var is Dictionary else {}
@@ -550,8 +578,38 @@ func _test_arena_world_rpg_and_hud() -> void:
 			_assert(lbl_overlay != null and lbl_overlay.z_index == 6 and lbl_overlay.z_as_relative == false, "%s: InteractableSpot has LabelOverlay (z_index=6, z_as_relative=false)" % lv_path)
 
 		var amb_var: Variant = arena.get("_ambient_npcs")
-		var amb_cnt := (amb_var as Array).size() if amb_var is Array else 0
-		_assert(amb_cnt >= 3, "%s: Spawns >= 3 AmbientNPCs (got %d)" % [lv_path, amb_cnt])
+		var amb_list: Array = amb_var if amb_var is Array else []
+		_assert(amb_list.size() >= 3, "%s: Spawns >= 3 AmbientNPCs (got %d)" % [lv_path, amb_list.size()])
+
+		# Full A* Reachability Audit from PlayerStart to ALL InteractableSpots & AmbientNPC waypoints
+		if player_node != null and grid_layer != null:
+			var targets_to_check: Array[Vector2] = []
+			for spot_v in spots_dict.values():
+				if spot_v is Node2D:
+					targets_to_check.append((spot_v as Node2D).global_position)
+			for npc_v in amb_list:
+				if npc_v is Node:
+					var wps_v: Variant = (npc_v as Node).get("waypoints")
+					if wps_v is Array:
+						for wp_v in (wps_v as Array):
+							if wp_v is Vector2:
+								targets_to_check.append(wp_v as Vector2)
+			var reach_ok := true
+			for tpos in targets_to_check:
+				var rpath_v: Variant = arena.call("compute_walk_path", player_node.global_position, tpos)
+				var rpath: PackedVector2Array = rpath_v if rpath_v is PackedVector2Array else PackedVector2Array()
+				if rpath.is_empty() or rpath[rpath.size() - 1].distance_to(tpos) > 48.0:
+					reach_ok = false
+					break
+				for pt in rpath:
+					var cell := grid_layer.local_to_map(grid_layer.to_local(pt))
+					var td := grid_layer.get_cell_tile_data(cell)
+					if td != null and bool(td.get_custom_data("nav_solid")):
+						reach_ok = false
+						break
+				if not reach_ok:
+					break
+			_assert(reach_ok and targets_to_check.size() >= 12, "%s: All %d spots and NPC waypoints reachable via A*" % [lv_path, targets_to_check.size()])
 
 		if lv_path.ends_with("Level1.tscn"):
 			# Route from south courtyard (1024, 1080) to north courtyard (1024, 540) around PendopoTengah (820..1225, 675..865)
@@ -568,6 +626,18 @@ func _test_arena_world_rpg_and_hud() -> void:
 					detours_side = true
 			_assert(not hits_obstacle and detours_side, "Level 1 A* path routes cleanly around PendopoTengah without entering obstacle")
 
+			# Per-prop Polygon2D occlusion fade isolation test
+			var pendopo_prop := we.get_node_or_null("PendopoTengah") as Polygon2D
+			var dalem_prop := we.get_node_or_null("DalemAgeng") as Polygon2D
+			_assert(pendopo_prop != null and dalem_prop != null, "Level 1 WorldEntities owns PendopoTengah and DalemAgeng Polygon2Ds")
+			if player_node != null and pendopo_prop != null and dalem_prop != null:
+				player_node.global_position = Vector2(1024.0, 620.0)
+				arena.call("_process", 0.45)
+				_assert(pendopo_prop.modulate.a < 0.90 and dalem_prop.modulate.a >= 0.99, "Walking behind PendopoTengah fades only PendopoTengah")
+				player_node.global_position = Vector2(1024.0, 920.0)
+				arena.call("_process", 0.80)
+				_assert(pendopo_prop.modulate.a > 0.95, "Walking in front of PendopoTengah restores modulate.a to ~1.0")
+
 			# Spawn extra AmbientNPC & verify cleanup
 			var wps: Array[Vector2] = [Vector2(950, 1100), Vector2(1080, 1100)]
 			var barks: Array[String] = ["Uji patroli"]
@@ -581,6 +651,12 @@ func _test_arena_world_rpg_and_hud() -> void:
 			_assert(bool(hud_node.call("is_minimap_expanded")) == false, "GameplayHUD toggle_minimap() collapses minimap")
 			hud_node.call("toggle_minimap")
 			_assert(bool(hud_node.call("is_minimap_expanded")) == true, "GameplayHUD toggle_minimap() expands minimap")
+		elif lv_path.ends_with("Level2.tscn"):
+			_assert(bool(arena.call("is_wood_surface_at", Vector2(575.0, 1200.0))) == true, "Level 2 detects wood surface on Pier 1")
+			_assert(bool(arena.call("is_wood_surface_at", Vector2(1024.0, 650.0))) == false, "Level 2 detects stone surface on Plaza")
+		elif lv_path.ends_with("Level3.tscn"):
+			_assert(bool(arena.call("is_wood_surface_at", Vector2(660.0, 1200.0))) == true, "Level 3 detects wood surface on Pier 1")
+			_assert(bool(arena.call("is_wood_surface_at", Vector2(950.0, 750.0))) == false, "Level 3 detects stone surface on Plaza")
 
 		remove_child(arena)
 		arena.free()

@@ -12,6 +12,7 @@ signal interact_requested(player_pos: Vector2)
 
 var movement_locked: bool = false
 var path_provider: Callable = Callable()
+var surface_provider: Callable = Callable()
 var wood_zones: Array[Rect2] = []
 
 var _click_target: Vector2 = Vector2.ZERO
@@ -42,6 +43,7 @@ func _exit_tree() -> void:
 	wood_zones.clear()
 	_nav_waypoints = PackedVector2Array()
 	path_provider = Callable()
+	surface_provider = Callable()
 	if _anim_sprite != null:
 		_anim_sprite.sprite_frames = null
 
@@ -210,6 +212,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _is_on_wood() -> bool:
+	if surface_provider.is_valid():
+		var res: Variant = surface_provider.call(global_position)
+		if res is bool:
+			return bool(res)
 	for wz in wood_zones:
 		if wz.has_point(global_position):
 			return true
@@ -310,7 +316,7 @@ func _build_visual() -> void:
 		col.name = "CollisionShape2D"
 		col.position = Vector2(0, -2)
 		var shape := CircleShape2D.new()
-		shape.radius = 12.5
+		shape.radius = 10.0
 		col.shape = shape
 		add_child(col)
 

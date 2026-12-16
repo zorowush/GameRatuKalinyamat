@@ -62,16 +62,11 @@ func _spawn_level3_spots() -> void:
 
 
 func _setup_level3_ambiance() -> void:
-	# Kilau air laut Selat Malaka di sisi selatan & timur pelabuhan
+	# Kilau air laut Selat Malaka di sisi selatan & timur pelabuhan (permukaan kayu dermaga memakai MapGridLayer)
 	add_water_shimmer_zone(Rect2(120, 1155, 515, 360))
 	add_water_shimmer_zone(Rect2(750, 1155, 150, 360))
 	add_water_shimmer_zone(Rect2(1015, 1175, 960, 340))
 	add_water_shimmer_zone(Rect2(1910, 720, 180, 480))
-
-	# Zona papan kayu dermaga untuk partikel & audio langkah kaki
-	add_wood_dock_zone(Rect2(635, 1045, 115, 335))
-	add_wood_dock_zone(Rect2(900, 1045, 115, 335))
-	add_wood_dock_zone(Rect2(1650, 1090, 240, 130))
 
 	# Obor penjaga benteng, menara pengawas & lentera dermaga Malaka
 	var torch_warm := Color(1.0, 0.68, 0.24)
@@ -107,10 +102,10 @@ func _setup_level3_ambiance() -> void:
 
 	# 3 NPC figuran hidup menyusuri pesisir & dermaga Malaka
 	var wp_prajurit: Array[Vector2] = [
-		Vector2(1060, 740),
-		Vector2(1460, 740),
-		Vector2(1460, 825),
-		Vector2(1060, 825),
+		Vector2(1040, 708),
+		Vector2(1460, 708),
+		Vector2(1460, 750),
+		Vector2(1040, 750),
 	]
 	spawn_ambient_npc(
 		"Prajurit Armada",

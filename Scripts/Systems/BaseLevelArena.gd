@@ -29,8 +29,8 @@ var archives_data: Dictionary = {}
 
 var _world_entities: Node2D = null
 var _astar: AStarGrid2D = null
-var _foreground_canopy: Sprite2D = null
-var _foreground_canopy_image: Image = null
+var _map_grid_layer: TileMapLayer = null
+var _y_sort_props: Array[Dictionary] = []
 var _living_fx: Node2D = null
 var _pixel_crisp_material: ShaderMaterial = null
 var _ambient_npcs: Array[Node2D] = []
@@ -52,7 +52,8 @@ var _pending_spot_id: String = ""
 func _exit_tree() -> void:
 	if GameManager.score_changed.is_connected(_on_arena_score_changed):
 		GameManager.score_changed.disconnect(_on_arena_score_changed)
-	_foreground_canopy_image = null
+	_y_sort_props.clear()
+	_map_grid_layer = null
 	_living_fx = null
 	_pixel_crisp_material = null
 	_ambient_npcs.clear()
@@ -80,6 +81,7 @@ func init_arena(
 	AudioManager.play_bgm("bgm_level%d" % level_number)
 
 	_setup_background()
+	_setup_map_grid_layer()
 	_init_living_fx()
 
 	_world_entities = Node2D.new()
@@ -109,8 +111,9 @@ func init_arena(
 
 	_build_navigation_grid()
 	player.path_provider = Callable(self, "compute_walk_path")
+	player.surface_provider = Callable(self, "is_wood_surface_at")
 
-	_setup_foreground_canopy()
+	_setup_y_sort_props()
 
 	hud = HUD_SCENE.instantiate()
 	add_child(hud)
@@ -141,6 +144,22 @@ func _build_navigation_grid() -> void:
 	_astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_astar.update()
 
+	var bounds: Rect2 = player.arena_bounds if player != null else Rect2(0, 0, world_width, world_height)
+	if _map_grid_layer != null:
+		for gy in range(rows):
+			for gx in range(cols):
+				var center := Vector2((float(gx) + 0.5) * NAV_CELL_SIZE, (float(gy) + 0.5) * NAV_CELL_SIZE)
+				var blocked := not bounds.has_point(center)
+				if not blocked:
+					var cell: Vector2i = _map_grid_layer.local_to_map(_map_grid_layer.to_local(center))
+					var td: TileData = _map_grid_layer.get_cell_tile_data(cell)
+					if td != null:
+						var nav_val: Variant = td.get_custom_data("nav_solid")
+						blocked = bool(nav_val)
+				if blocked:
+					_astar.set_point_solid(Vector2i(gx, gy), true)
+		return
+
 	var obstacle_rects: Array[Rect2] = []
 	var map_col := get_node_or_null("MapCollisions")
 	if map_col != null:
@@ -157,7 +176,6 @@ func _build_navigation_grid() -> void:
 					var top_left := col_offset + cs.position - (rect_shape.size * 0.5)
 					obstacle_rects.append(Rect2(top_left, rect_shape.size).grow(12.0))
 
-	var bounds: Rect2 = player.arena_bounds if player != null else Rect2(0, 0, world_width, world_height)
 	for gy in range(rows):
 		for gx in range(cols):
 			var center := Vector2((float(gx) + 0.5) * NAV_CELL_SIZE, (float(gy) + 0.5) * NAV_CELL_SIZE)
@@ -239,40 +257,117 @@ func _find_nearest_walkable_cell(origin: Vector2i, max_radius: int) -> Vector2i:
 	return origin
 
 
-func _setup_foreground_canopy() -> void:
-	var fg_path := ""
-	match level_number:
-		1:
-			fg_path = "res://Assets/Environments/fg_level1_keraton.png"
-		2:
-			fg_path = "res://Assets/Environments/fg_level2_pelabuhan.png"
-		3:
-			fg_path = "res://Assets/Environments/fg_level3_malaka.png"
+func _setup_map_grid_layer() -> void:
+	_map_grid_layer = get_node_or_null("MapGridLayer") as TileMapLayer
+	if _map_grid_layer != null:
+		_map_grid_layer.visible = true
+		_map_grid_layer.modulate.a = 0.0
 
-	if fg_path.is_empty() or not ResourceLoader.exists(fg_path):
+
+func is_wood_surface_at(world_pos: Vector2) -> bool:
+	if _map_grid_layer != null:
+		var local_pos: Vector2 = _map_grid_layer.to_local(world_pos)
+		var cell: Vector2i = _map_grid_layer.local_to_map(local_pos)
+		var td: TileData = _map_grid_layer.get_cell_tile_data(cell)
+		if td != null:
+			var surf_val: Variant = td.get_custom_data("surface")
+			return str(surf_val) == "wood"
+		return false
+	if player != null:
+		for wz in player.wood_zones:
+			if wz.has_point(world_pos):
+				return true
+	return false
+
+
+func _setup_y_sort_props() -> void:
+	_y_sort_props.clear()
+	var props_holder := get_node_or_null("MapProps") as Node2D
+	if props_holder == null or _world_entities == null:
 		return
-	var fg_tex := load(fg_path) as Texture2D
-	if fg_tex == null:
-		return
-
-	_foreground_canopy = Sprite2D.new()
-	_foreground_canopy.name = "ForegroundCanopy"
-	_foreground_canopy.texture = fg_tex
-	_foreground_canopy.centered = false
-	_foreground_canopy.position = Vector2.ZERO
-	_foreground_canopy.z_index = 12
-
-	var bg_sprite := get_node_or_null("ArenaBackground") as Sprite2D
-	if bg_sprite != null:
-		_foreground_canopy.scale = bg_sprite.scale
-	_foreground_canopy.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var crisp_mat := _get_pixel_crisp_material()
-	if crisp_mat != null:
-		_foreground_canopy.material = crisp_mat
-	add_child(_foreground_canopy)
+	var raw_children: Array[Node] = props_holder.get_children()
+	for child in raw_children:
+		if not (child is CanvasItem):
+			continue
+		var prop_node := child as CanvasItem
+		prop_node.reparent(_world_entities, true)
+		prop_node.z_index = 0
+		prop_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		if crisp_mat != null:
+			prop_node.material = crisp_mat
+		var sort_y: float = prop_node.global_position.y if prop_node is Node2D else 0.0
+		var world_poly := PackedVector2Array()
+		var world_aabb := Rect2()
+		if prop_node is Polygon2D:
+			var p2d := prop_node as Polygon2D
+			var first_pt := true
+			for local_pt in p2d.polygon:
+				var wpt := p2d.to_global(local_pt)
+				world_poly.append(wpt)
+				if first_pt:
+					world_aabb = Rect2(wpt, Vector2.ZERO)
+					first_pt = false
+				else:
+					world_aabb = world_aabb.expand(wpt)
+		elif prop_node is Sprite2D:
+			var spr := prop_node as Sprite2D
+			var r: Rect2 = spr.get_rect()
+			var corners: Array[Vector2] = [
+				r.position,
+				Vector2(r.end.x, r.position.y),
+				r.end,
+				Vector2(r.position.x, r.end.y),
+			]
+			var first_s := true
+			for c in corners:
+				var wpt := spr.to_global(c)
+				world_poly.append(wpt)
+				if first_s:
+					world_aabb = Rect2(wpt, Vector2.ZERO)
+					first_s = false
+				else:
+					world_aabb = world_aabb.expand(wpt)
+		_y_sort_props.append({
+			"node": prop_node,
+			"name": prop_node.name,
+			"sort_y": sort_y,
+			"world_polygon": world_poly,
+			"world_aabb": world_aabb,
+		})
+	remove_child(props_holder)
+	props_holder.free()
 
-	if DisplayServer.get_name() != "headless":
-		_foreground_canopy_image = fg_tex.get_image()
+
+func _update_y_sort_prop_fades(delta: float) -> void:
+	if _y_sort_props.is_empty() or player == null or not is_instance_valid(player):
+		return
+	var p_feet: Vector2 = player.global_position
+	var sample_pts: Array[Vector2] = [
+		p_feet + Vector2(0.0, -14.0),
+		p_feet + Vector2(0.0, -34.0),
+		p_feet + Vector2(-10.0, -24.0),
+		p_feet + Vector2(10.0, -24.0),
+	]
+	var lerp_w: float = minf(1.0, delta * 12.0)
+	for entry in _y_sort_props:
+		var prop_var: Variant = entry.get("node")
+		if not (prop_var is CanvasItem) or not is_instance_valid(prop_var):
+			continue
+		var prop := prop_var as CanvasItem
+		var sort_y: float = float(entry.get("sort_y", 0.0))
+		var behind := false
+		if p_feet.y < sort_y:
+			var aabb_v: Variant = entry.get("world_aabb", Rect2())
+			var aabb: Rect2 = aabb_v if aabb_v is Rect2 else Rect2()
+			var poly_v: Variant = entry.get("world_polygon", PackedVector2Array())
+			var poly: PackedVector2Array = poly_v if poly_v is PackedVector2Array else PackedVector2Array()
+			for pt in sample_pts:
+				if aabb.has_point(pt) and not poly.is_empty() and Geometry2D.is_point_in_polygon(pt, poly):
+					behind = true
+					break
+		var target_alpha: float = 0.48 if behind else 1.0
+		prop.modulate.a = lerpf(prop.modulate.a, target_alpha, lerp_w)
 
 
 func _init_living_fx() -> void:
@@ -446,16 +541,7 @@ func _process(delta: float) -> void:
 				m["y"] = 90.0 + fposmod(float(m["y"]) - 90.0 + float(m["vy"]) * step_dt, mote_h)
 			_ambient_overlay.queue_redraw()
 
-	if _foreground_canopy != null and _foreground_canopy_image != null and player != null and is_instance_valid(player):
-		var torso := player.global_position + Vector2(0, -26)
-		var sc := _foreground_canopy.scale
-		var px := int(torso.x / maxf(0.01, sc.x))
-		var py := int(torso.y / maxf(0.01, sc.y))
-		var target_alpha := 1.0
-		if px >= 0 and py >= 0 and px < _foreground_canopy_image.get_width() and py < _foreground_canopy_image.get_height():
-			if _foreground_canopy_image.get_pixel(px, py).a > 0.15:
-				target_alpha = 0.75
-		_foreground_canopy.modulate.a = lerpf(_foreground_canopy.modulate.a, target_alpha, minf(1.0, delta * 10.0))
+	_update_y_sort_prop_fades(delta)
 
 	if player == null:
 		return
