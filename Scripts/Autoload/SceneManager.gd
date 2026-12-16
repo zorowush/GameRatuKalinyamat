@@ -31,6 +31,10 @@ func _ready() -> void:
 	_fade_layer.add_child(_fade_rect)
 
 
+func is_transitioning() -> bool:
+	return _is_transitioning
+
+
 func change_scene(scene_path: String, instant: bool = false) -> void:
 	if _is_transitioning:
 		return

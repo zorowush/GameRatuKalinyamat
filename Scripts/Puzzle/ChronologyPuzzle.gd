@@ -234,7 +234,11 @@ func _build_ui() -> void:
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
-		challenge_closed.emit()
+		# Jika urutan sudah benar, menutup panel tetap dihitung sebagai tantangan selesai
+		if _solved:
+			challenge_completed.emit(true)
+		else:
+			challenge_closed.emit()
 	)
 	header.add_child(close_btn)
 

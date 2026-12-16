@@ -260,11 +260,22 @@ func _build_ui() -> void:
 	replay_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_TERRACOTTA_DARK, AssetLoader.COLOR_GOLD_MUTED))
 	replay_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_TERRACOTTA, AssetLoader.COLOR_GOLD))
 	replay_btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(AssetLoader.COLOR_TERRACOTTA_DARK.darkened(0.2), AssetLoader.COLOR_GOLD))
-	replay_btn.pressed.connect(func() -> void:
+	var reset_dialog := ConfirmationDialog.new()
+	reset_dialog.name = "ConfirmReplayDialog"
+	reset_dialog.title = "Main Lagi dari Awal?"
+	reset_dialog.dialog_text = "Skor, arsip, lencana, dan progres level akan dihapus. Lanjutkan?"
+	reset_dialog.ok_button_text = "Ya, Mulai Ulang"
+	reset_dialog.cancel_button_text = "Batal"
+	reset_dialog.confirmed.connect(func() -> void:
 		AudioManager.play_sfx("click")
 		GameManager.reset_progress()
 		MissionManager.reset_runtime_steps()
 		SceneManager.change_scene(SceneManager.SCENE_LEVEL_1)
+	)
+	add_child(reset_dialog)
+	replay_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("click")
+		reset_dialog.popup_centered()
 	)
 	footer.add_child(replay_btn)
 

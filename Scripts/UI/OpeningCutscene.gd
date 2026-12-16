@@ -170,6 +170,7 @@ func _build_ui() -> void:
 	skip_btn.name = "SkipCutsceneButton"
 	skip_btn.text = "Lewati Cutscene ⏭"
 	skip_btn.custom_minimum_size = Vector2(175, 36)
+	skip_btn.focus_mode = Control.FOCUS_NONE
 	skip_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(Color(0.14, 0.19, 0.16, 0.88), AssetLoader.COLOR_GOLD))
 	skip_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(Color(0.22, 0.28, 0.23, 0.96), Color("#F0CB73")))
 	skip_btn.pressed.connect(_on_skip_pressed)
@@ -250,6 +251,7 @@ func _build_ui() -> void:
 	_prev_btn = Button.new()
 	_prev_btn.text = "◀ Sebelumnya"
 	_prev_btn.custom_minimum_size = Vector2(145, 40)
+	_prev_btn.focus_mode = Control.FOCUS_NONE
 	_prev_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(Color(0.16, 0.21, 0.18, 0.92), AssetLoader.COLOR_GOLD))
 	_prev_btn.pressed.connect(_on_prev_pressed)
 	bottom_row.add_child(_prev_btn)
@@ -258,6 +260,7 @@ func _build_ui() -> void:
 	_next_btn.name = "NextSlideButton"
 	_next_btn.text = "Lanjut ▶"
 	_next_btn.custom_minimum_size = Vector2(185, 40)
+	_next_btn.focus_mode = Control.FOCUS_NONE
 	var wood_tex := _load_tex(UI_DIR + "panel_kayu.png")
 	if wood_tex != null:
 		var wood_style := StyleBoxTexture.new()

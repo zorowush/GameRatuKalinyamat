@@ -87,6 +87,10 @@ func play_bgm(track_name: String) -> void:
 	if stream == null:
 		return
 	if _bgm_player.stream == stream and _bgm_player.playing:
+		# Batalkan crossfade lama yang mungkin akan mengganti ke lagu lain
+		if _bgm_tween != null and _bgm_tween.is_valid():
+			_bgm_tween.kill()
+			_bgm_player.volume_db = _get_target_bgm_db()
 		return
 
 	var target_db := _get_target_bgm_db()

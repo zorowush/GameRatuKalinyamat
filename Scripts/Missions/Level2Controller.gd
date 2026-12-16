@@ -96,14 +96,14 @@ func _setup_level2_ambience() -> void:
 		]
 		call("spawn_ambient_npc", "Pedagang Rempah Pasar", "res://Assets/Characters/walk_warga.png", wp_spice, barks_spice)
 
-		var wp_rice: Array[Vector2] = [Vector2(1130, 760), Vector2(1380, 760), Vector2(1380, 560), Vector2(1130, 760)]
+		var wp_rice: Array[Vector2] = [Vector2(1130, 760), Vector2(1380, 760), Vector2(1380, 560), Vector2(1380, 760)]
 		var barks_rice: Array[String] = [
 			"Beras pesisir Demak dan Juana siap dikirim menuju Malaka.",
 			"Pelabuhan commenda Jepara menyuplai pangan ke timur dan barat.",
 		]
 		call("spawn_ambient_npc", "Saudagar Beras Pesisir", "res://Assets/Characters/walk_utusan.png", wp_rice, barks_rice)
 
-		var wp_shipwright: Array[Vector2] = [Vector2(1380, 860), Vector2(1380, 1040), Vector2(1200, 1040), Vector2(1380, 860)]
+		var wp_shipwright: Array[Vector2] = [Vector2(1380, 860), Vector2(1380, 1040), Vector2(1200, 1040), Vector2(1380, 1040)]
 		var barks_shipwright: Array[String] = [
 			"Kayu jati dari Lasem kokoh untuk membangun kapal jung besar.",
 			"Galangan Jepara sibuk menyiapkan kapal layar niaga dan perang.",

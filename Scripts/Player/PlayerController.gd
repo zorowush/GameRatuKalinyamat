@@ -29,6 +29,8 @@ var _walk_sheet_path: String = "res://Assets/Characters/walk_ratu.png"
 
 
 func _ready() -> void:
+	# Game top-down: tidak ada lantai/langit-langit, gunakan mode gerak melayang
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_build_visual()
 
 

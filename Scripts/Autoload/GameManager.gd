@@ -256,6 +256,8 @@ func from_dict(data: Dictionary) -> void:
 		player_settings["muted"] = bool(raw_settings.get("muted", false))
 		player_settings["bgm_volume"] = float(raw_settings.get("bgm_volume", 0.7))
 		player_settings["sfx_volume"] = float(raw_settings.get("sfx_volume", 0.85))
+		if raw_settings.has("touch_controls"):
+			player_settings["touch_controls"] = bool(raw_settings.get("touch_controls", false))
 
 
 func save_game() -> Error:

@@ -29,6 +29,7 @@ func _ready() -> void:
 	_test_arena_world_rpg_and_hud()
 	_test_ui_screens_with_badges()
 	_test_v2_polish_screens_and_hud()
+	_test_bugfix_regressions()
 
 	# Clean up temporary test save WITHOUT ever overwriting real user://save_data.json
 	GameManager.reset_progress()
@@ -656,3 +657,114 @@ func _test_v2_polish_screens_and_hud() -> void:
 	_assert(touch_overlay != null and touch_overlay.visible == false, "GameplayHUD hides MobileTouchControls when disabled")
 	remove_child(hud)
 	hud.free()
+
+
+func _find_button_with_text(root: Node, prefix: String) -> Button:
+	if root is Button and (root as Button).text.begins_with(prefix):
+		return root as Button
+	for ch in root.get_children():
+		var found := _find_button_with_text(ch, prefix)
+		if found != null:
+			return found
+	return null
+
+
+func _test_bugfix_regressions() -> void:
+	print("[15/15] Testing bug-fix regressions (close-after-solve, double completion, far click, keyboard choices, HUD focus)...")
+	GameManager.reset_progress()
+
+	# 1. Chronology: closing with 'Tutup' AFTER solving must still count as completed
+	var chrono := (load("res://Scenes/Challenges/ChronologyPuzzle.tscn") as PackedScene).instantiate()
+	add_child(chrono)
+	var chrono_result := ["none"]
+	chrono.connect("challenge_completed", func(s: bool): chrono_result[0] = "completed" if s else "failed")
+	chrono.connect("challenge_closed", func(): chrono_result[0] = "closed")
+	var chrono_close := _find_button_with_text(chrono, "Tutup")
+	_assert(chrono_close != null, "Chronology has a Tutup button")
+	chrono_close.pressed.emit()
+	_assert(chrono_result[0] == "closed", "Chronology: Tutup before solving emits challenge_closed")
+	var raw_events: Array = chrono.get("_data").get("events", [])
+	chrono.set("_current_order", raw_events.duplicate())
+	chrono.call("_on_check_pressed")
+	chrono_close.pressed.emit()
+	_assert(chrono_result[0] == "completed", "Chronology: Tutup after solving emits challenge_completed(true)")
+	remove_child(chrono)
+	chrono.free()
+
+	# 2. HeritageQuiz: closing on the results screen must still count as completed
+	var quiz := (load("res://Scenes/Challenges/HeritageQuizGame.tscn") as PackedScene).instantiate()
+	add_child(quiz)
+	var quiz_result := ["none"]
+	quiz.connect("challenge_completed", func(s: bool): quiz_result[0] = "completed" if s else "failed")
+	quiz.connect("challenge_closed", func(): quiz_result[0] = "closed")
+	quiz.call("_start_quiz")
+	var qs: Array = quiz.get("_questions")
+	for i in range(qs.size()):
+		quiz.call("_on_answer_pressed", int((qs[i] as Dictionary).get("correct_index", 0)))
+		quiz.call("_on_next_question")
+	_find_button_with_text(quiz, "Tutup").pressed.emit()
+	_assert(quiz_result[0] == "completed", "HeritageQuiz: Tutup on results screen emits challenge_completed(true)")
+	remove_child(quiz)
+	quiz.free()
+
+	# 3. SpiceCatch: win -> retry -> lose must still allow completion
+	var spice := (load("res://Scenes/Challenges/SpiceCatchGame.tscn") as PackedScene).instantiate()
+	add_child(spice)
+	var spice_result := ["none"]
+	spice.connect("challenge_completed", func(s: bool): spice_result[0] = "completed" if s else "failed")
+	spice.connect("challenge_closed", func(): spice_result[0] = "closed")
+	spice.call("force_win_for_test")
+	spice.call("_on_retry_pressed")
+	spice.call("_finish_game", false)
+	var confirm_btn: Button = spice.get("_summary_confirm_btn")
+	_assert(confirm_btn != null and confirm_btn.visible, "SpiceCatch: after an earlier win, a later loss still shows the confirm button")
+	_find_button_with_text(spice, "Tutup").pressed.emit()
+	_assert(spice_result[0] == "completed", "SpiceCatch: Tutup after an earlier win emits challenge_completed(true)")
+	remove_child(spice)
+	spice.free()
+
+	# 4. Arena: double completion signal must only run on_completed once; far click walks first
+	GameManager.reset_progress()
+	var lv1 := (load("res://Scenes/Levels/Level1/Level1.tscn") as PackedScene).instantiate()
+	add_child(lv1)
+	var calls := [0]
+	lv1.call("open_challenge_scene", "res://Scenes/Challenges/ChronologyPuzzle.tscn", func(): calls[0] += 1)
+	var active: Node = lv1.get("_active_challenge")
+	active.emit_signal("challenge_completed", true)
+	active.emit_signal("challenge_completed", true)
+	_assert(calls[0] == 1, "Arena runs on_completed exactly once even if a challenge emits twice (got %d)" % calls[0])
+	_assert(lv1.get("_active_challenge") == null, "Arena clears _active_challenge after completion")
+
+	var player_node: CharacterBody2D = lv1.get("player")
+	_assert(player_node.motion_mode == CharacterBody2D.MOTION_MODE_FLOATING, "Player uses top-down floating motion mode")
+	player_node.set("movement_locked", false)
+	lv1.call("_handle_spot_clicked", "gate_penobatan")
+	_assert(str(lv1.get("_pending_spot_id")) == "gate_penobatan", "Far icon click queues the spot and walks there instead of triggering instantly")
+	_assert(not DialogueManager.is_dialogue_active() and lv1.get("_active_challenge") == null, "Far icon click does not open anything immediately")
+
+	var hud_node: CanvasLayer = lv1.get("hud")
+	var mm_panel := hud_node.find_child("MinimapPanel", true, false) as Control
+	_assert(mm_panel != null and mm_panel.mouse_filter == Control.MOUSE_FILTER_STOP, "Minimap panel blocks clicks from walking the player")
+	var arch_btn: Button = hud_node.get("_archive_button")
+	var mute_btn: Button = hud_node.get("_mute_button")
+	_assert(arch_btn.focus_mode == Control.FOCUS_NONE and mute_btn.focus_mode == Control.FOCUS_NONE, "HUD top-bar buttons never steal Enter/Space focus")
+	remove_child(lv1)
+	lv1.free()
+
+	# 5. Dialogue choices can be picked with the keyboard (E key)
+	var picked := []
+	var cb_pick := func(_id: String, flags: Array): picked.assign(flags)
+	DialogueManager.dialogue_finished.connect(cb_pick)
+	DialogueManager.start_dialogue_from_file("res://Data/Dialogues/level1_dialogues.json", "prolog_keraton")
+	DialogueManager.call("_on_next_pressed")
+	DialogueManager.call("_on_next_pressed")
+	var ev := InputEventAction.new()
+	ev.action = "interact"
+	ev.pressed = true
+	DialogueManager.call("_unhandled_input", ev)
+	var next_btn: Button = DialogueManager.get("_next_button")
+	_assert(next_btn.visible, "Pressing E on a choice line selects a choice and shows the reply")
+	DialogueManager.call("_on_next_pressed")
+	_assert(not DialogueManager.is_dialogue_active() and picked.size() == 1, "Keyboard-picked choice finishes the dialogue with its flag")
+	DialogueManager.dialogue_finished.disconnect(cb_pick)
+	GameManager.reset_progress()

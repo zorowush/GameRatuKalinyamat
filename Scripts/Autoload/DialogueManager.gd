@@ -144,6 +144,12 @@ func _finish_typewriter() -> void:
 		_body_label.visible_characters = -1
 	if _caret_label != null:
 		_caret_label.visible = _next_button != null and _next_button.visible
+	# Setelah teks tampil penuh, fokus ke pilihan pertama agar bisa dipilih dengan keyboard
+	if _choices_box != null and _choices_box.visible and DisplayServer.get_name() != "headless":
+		for child in _choices_box.get_children():
+			if child is Button and not child.is_queued_for_deletion():
+				(child as Button).call_deferred("grab_focus")
+				break
 
 
 func _show_current_line() -> void:
@@ -259,6 +265,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _next_button.visible:
 			_on_next_pressed()
 			get_viewport().set_input_as_handled()
+		elif _choices_box.visible:
+			# Pilih opsi yang sedang difokuskan (atau opsi pertama) dengan Enter / E
+			var focused: Control = _root.get_viewport().gui_get_focus_owner()
+			var target_btn: Button = null
+			if focused is Button and _choices_box.is_ancestor_of(focused):
+				target_btn = focused as Button
+			else:
+				for child in _choices_box.get_children():
+					if child is Button and not child.is_queued_for_deletion():
+						target_btn = child as Button
+						break
+			if target_btn != null:
+				target_btn.pressed.emit()
+				get_viewport().set_input_as_handled()
 
 
 func _build_overlay_ui() -> void:

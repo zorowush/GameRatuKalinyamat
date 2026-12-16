@@ -43,6 +43,7 @@ var _minimap_provider: Callable = Callable()
 var _minimap_snapshot: Dictionary = {}
 var _minimap_tex_cache: Dictionary = {}
 var _minimap_pulse: float = 0.0
+var _minimap_refresh_accum: float = 0.0
 
 var _pause_overlay: Control
 var _archive_overlay: Control
@@ -61,7 +62,8 @@ var _is_paused: bool = false
 func _ready() -> void:
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_touch_controls_enabled = DisplayServer.get_name() != "headless" and DisplayServer.is_touchscreen_available()
+	var touch_default: bool = DisplayServer.get_name() != "headless" and DisplayServer.is_touchscreen_available()
+	_touch_controls_enabled = bool(GameManager.player_settings.get("touch_controls", touch_default))
 	_build_hud()
 	GameManager.score_changed.connect(_on_score_changed)
 	GameManager.archive_found.connect(_on_archive_found)
@@ -123,6 +125,11 @@ func _process(delta: float) -> void:
 		_release_all_touch_inputs()
 	_minimap_pulse += delta
 	if _minimap_expanded and _minimap_canvas != null and _minimap_canvas.visible:
+		# Peta mini cukup diperbarui sekitar 15 kali per detik (hemat baterai HP & Web)
+		_minimap_refresh_accum += delta
+		if _minimap_refresh_accum < (1.0 / 15.0):
+			return
+		_minimap_refresh_accum = 0.0
 		if _minimap_provider.is_valid():
 			var snap_var: Variant = _minimap_provider.call()
 			if snap_var is Dictionary:
@@ -156,6 +163,10 @@ func set_touch_controls_enabled(enabled: bool) -> void:
 	_touch_controls_enabled = enabled
 	if not _touch_controls_enabled:
 		_release_all_touch_inputs()
+	# Simpan pilihan agar tetap berlaku di level berikutnya & sesi berikutnya
+	if bool(GameManager.player_settings.get("touch_controls", not enabled)) != enabled:
+		GameManager.player_settings["touch_controls"] = enabled
+		GameManager.save_game()
 	_refresh_touch_controls_ui()
 
 
@@ -240,6 +251,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 
 	if event.is_action_pressed("pause"):
+		# Jika permainan sedang dijeda, ESC selalu bisa melanjutkan (termasuk saat dialog terbuka)
+		if _is_paused and not _help_overlay.visible:
+			_toggle_pause()
+			get_viewport().set_input_as_handled()
+			return
 		if DialogueManager.is_dialogue_active():
 			return
 		if _archive_popup_overlay.visible:
@@ -558,6 +574,7 @@ func _build_hud() -> void:
 	_archive_button.icon = AssetLoader.get_ui_icon("archive")
 	_archive_button.custom_minimum_size = Vector2(138, 40)
 	_archive_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_archive_button.focus_mode = Control.FOCUS_NONE
 	_archive_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	_archive_button.add_theme_font_size_override("font_size", 15)
 	_archive_button.add_theme_color_override("font_color", Color("#FFF7E6"))
@@ -571,6 +588,7 @@ func _build_hud() -> void:
 	_mute_button.icon = AssetLoader.get_ui_icon("speaker_on")
 	_mute_button.custom_minimum_size = Vector2(106, 40)
 	_mute_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_mute_button.focus_mode = Control.FOCUS_NONE
 	_mute_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	_mute_button.add_theme_font_size_override("font_size", 15)
 	_mute_button.add_theme_color_override("font_color", Color("#FFF7E6"))
@@ -599,6 +617,7 @@ func _build_hud() -> void:
 	pause_btn.icon = AssetLoader.get_ui_icon("pause")
 	pause_btn.custom_minimum_size = Vector2(102, 40)
 	pause_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pause_btn.focus_mode = Control.FOCUS_NONE
 	pause_btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	pause_btn.add_theme_font_size_override("font_size", 15)
 	pause_btn.add_theme_color_override("font_color", Color("#FFF7E6"))
@@ -627,6 +646,8 @@ func _build_hud() -> void:
 	mm_sb.shadow_size = 6
 	mm_sb.shadow_offset = Vector2(0, 2)
 	_minimap_panel.add_theme_stylebox_override("panel", mm_sb)
+	# Klik di atas peta mini tidak boleh tembus ke dunia (memicu pemain berjalan)
+	_minimap_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(_minimap_panel)
 
 	var mm_vbox := VBoxContainer.new()
@@ -1227,9 +1248,10 @@ func _update_stick_from_local_pos(local_pos: Vector2) -> void:
 		_touch_pad.queue_redraw()
 
 
-func _apply_move_action(action_name: String, want_pressed: bool, strength: float) -> void:
+func _apply_move_action(action_name: String, want_pressed: bool, _strength: float) -> void:
 	if want_pressed:
-		Input.action_press(action_name, strength)
+		# Kekuatan penuh agar tidak terpotong deadzone 0.5 milik Input.get_vector()
+		Input.action_press(action_name, 1.0)
 		_touch_actions_held[action_name] = true
 	elif bool(_touch_actions_held.get(action_name, false)):
 		Input.action_release(action_name)

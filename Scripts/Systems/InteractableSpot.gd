@@ -4,6 +4,8 @@ extends Node2D
 ## cincin sorotan bernafas, efek hover mouse, dan pemotongan dinamis spritesheet 3x4.
 
 signal interacted(spot_id: String)
+## Dipancarkan saat ikon diklik/disentuh; arena memutuskan apakah pemain perlu berjalan dulu
+signal clicked(spot_id: String)
 
 var spot_id: String = ""
 var display_title: String = "Objek"
@@ -191,8 +193,15 @@ func _build_visual() -> void:
 		_hovering = false
 		queue_redraw()
 	)
-	_click_btn.pressed.connect(trigger)
+	_click_btn.pressed.connect(_on_click_pressed)
 	add_child(_click_btn)
+
+
+func _on_click_pressed() -> void:
+	if clicked.get_connections().is_empty():
+		trigger()
+	else:
+		clicked.emit(spot_id)
 
 
 func _refresh_visual() -> void:

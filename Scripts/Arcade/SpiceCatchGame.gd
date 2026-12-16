@@ -33,6 +33,11 @@ var _caught_count: int = 0
 var _game_ended: bool = false
 var _game_won: bool = false
 var _bonus_awarded: bool = false
+# Tetap true setelah pemain pernah menang, walau sesi berikutnya kalah atau ditutup
+var _won_once: bool = false
+var _hud_last_secs: int = -1
+var _hud_last_combo: int = -1
+var _hud_last_dur: int = -1
 
 var _anim_time: float = 0.0
 var _spawn_timer: float = 0.45
@@ -154,6 +159,9 @@ func _reset_session() -> void:
 	_active_touch_id = -1
 	_basket_tilt = 0.0
 	_basket_flash_timer = 0.0
+	_hud_last_secs = -1
+	_hud_last_combo = -1
+	_hud_last_dur = -1
 
 	_roll_next_drop_preview()
 	_update_hud_labels()
@@ -415,6 +423,7 @@ func _finish_game(won: bool) -> void:
 
 	var awarded_now: int = 0
 	if won:
+		_won_once = true
 		AudioManager.play_sfx("badge")
 		if not _bonus_awarded and not GameManager.scored_challenges.has(STEP_ID):
 			_bonus_awarded = true
@@ -452,15 +461,17 @@ func _show_summary_modal(won: bool, awarded_bonus: int) -> void:
 	else:
 		_summary_title.text = "BONGKAR MUAT BELUM TUNTAS"
 		_summary_title.add_theme_color_override("font_color", Color("#FF9C8A"))
-		var cause: String = "Ketahanan keranjang rotan habis terkena muatan rusak." if _durability <= 0 else "Waktu bongkar muat telah habis sebelum target 160 poin tercapai."
+		var cause: String = "Ketahanan keranjang rotan habis terkena muatan rusak." if _durability <= 0 else "Waktu bongkar muat habis sebelum target %d poin tercapai." % _target_score
+		if _won_once:
+			cause += "\n[color=#8AF0B2]Kemenangan sebelumnya tetap tersimpan. Tekan Selesai untuk melanjutkan.[/color]"
 		_summary_body.text = (
 			"[center]%s\n\n"
 			+ "[b]Skor Muatan:[/b] %d / %d   •   [b]Kombo Terbaik:[/b] x%d\n"
 			+ "[i]Tips: Bidik Peti Kontrak Commenda (+25) & Cengkih-Pala (+15) secara beruntun untuk mengaktifkan kombo x2 dan x3![/i][/center]"
 		) % [cause, _score, _target_score, _best_combo]
 		_summary_retry_btn.text = "Coba Lagi ↻"
-		_summary_close_btn.visible = true
-		_summary_confirm_btn.visible = false
+		_summary_close_btn.visible = not _won_once
+		_summary_confirm_btn.visible = _won_once
 
 
 func simulate_catch_item_for_test(is_hazard: bool) -> void:
@@ -496,27 +507,34 @@ func _update_hud_labels() -> void:
 	if _timer_label == null:
 		return
 	var secs: int = maxi(0, ceili(_time_left))
-	_timer_label.text = "Waktu: %dd" % secs
-	var timer_col: Color = Color("#FF9C8A") if secs <= 10 else Color("#F5DFAA")
-	_timer_label.add_theme_color_override("font_color", timer_col)
-
 	_score_label.text = "Skor: %d / %d" % [_score, _target_score]
 
-	_combo_label.text = "Kombo x%d" % _combo
-	var combo_bg: Color = Color("#2C3B31")
-	var combo_border: Color = AssetLoader.COLOR_GOLD_MUTED
-	if _combo == 2:
-		combo_bg = Color("#6D4A16")
-		combo_border = AssetLoader.COLOR_GOLD
-	elif _combo >= 3:
-		combo_bg = AssetLoader.COLOR_SUCCESS
-		combo_border = Color("#F9DF8C")
-	_combo_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(combo_bg, combo_border, 10, 1, 5))
+	# Hanya perbarui teks/gaya saat nilainya berubah (hemat performa di HP & Web)
+	if secs != _hud_last_secs:
+		_hud_last_secs = secs
+		_timer_label.text = "Waktu: %dd" % secs
+		var timer_col: Color = Color("#FF9C8A") if secs <= 10 else Color("#F5DFAA")
+		_timer_label.add_theme_color_override("font_color", timer_col)
 
-	for i in range(_durability_icons.size()):
-		var icon_ctrl: Control = _durability_icons[i]
-		icon_ctrl.set_meta("active", i < _durability)
-		icon_ctrl.queue_redraw()
+	if _combo != _hud_last_combo:
+		_hud_last_combo = _combo
+		_combo_label.text = "Kombo x%d" % _combo
+		var combo_bg: Color = Color("#2C3B31")
+		var combo_border: Color = AssetLoader.COLOR_GOLD_MUTED
+		if _combo == 2:
+			combo_bg = Color("#6D4A16")
+			combo_border = AssetLoader.COLOR_GOLD
+		elif _combo >= 3:
+			combo_bg = AssetLoader.COLOR_SUCCESS
+			combo_border = Color("#F9DF8C")
+		_combo_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(combo_bg, combo_border, 10, 1, 5))
+
+	if _durability != _hud_last_dur:
+		_hud_last_dur = _durability
+		for i in range(_durability_icons.size()):
+			var icon_ctrl: Control = _durability_icons[i]
+			icon_ctrl.set_meta("active", i < _durability)
+			icon_ctrl.queue_redraw()
 
 
 func _extract_source_code(ref_text: String) -> String:
@@ -1298,7 +1316,11 @@ func _build_ui() -> void:
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
-		challenge_closed.emit()
+		# Pernah menang: menutup panel tetap dihitung sebagai tantangan selesai
+		if _won_once:
+			challenge_completed.emit(true)
+		else:
+			challenge_closed.emit()
 	)
 	header.add_child(close_btn)
 
@@ -1402,7 +1424,10 @@ func _build_ui() -> void:
 	_summary_close_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD_MUTED))
 	_summary_close_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
-		challenge_closed.emit()
+		if _won_once:
+			challenge_completed.emit(true)
+		else:
+			challenge_closed.emit()
 	)
 	m_btns.add_child(_summary_close_btn)
 

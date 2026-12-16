@@ -17,6 +17,7 @@ var _questions: Array = []
 var _q_idx: int = 0
 var _correct_count: int = 0
 var _answered_current: bool = false
+var _quiz_finished: bool = false
 
 var _gallery_panel: VBoxContainer
 var _quiz_panel: VBoxContainer
@@ -42,6 +43,7 @@ func _start_quiz() -> void:
 	AudioManager.play_sfx("click")
 	_q_idx = 0
 	_correct_count = 0
+	_quiz_finished = false
 	_gallery_panel.visible = false
 	_quiz_panel.visible = true
 	_show_question()
@@ -132,6 +134,7 @@ func _on_next_question() -> void:
 
 
 func _finish_quiz() -> void:
+	_quiz_finished = true
 	var result := GameManager.record_quiz_result(_correct_count, _questions.size())
 	var pct: float = float(result["percentage"])
 	var passed: bool = bool(result["passed"])
@@ -224,7 +227,11 @@ func _build_ui() -> void:
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
 		AudioManager.play_sfx("click")
-		challenge_closed.emit()
+		# Evaluasi sudah selesai dikerjakan: menutup panel tetap dihitung selesai
+		if _quiz_finished:
+			challenge_completed.emit(true)
+		else:
+			challenge_closed.emit()
 	)
 	header.add_child(close_btn)
 

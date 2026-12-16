@@ -45,6 +45,8 @@ var _ambient_redraw_accum: float = 0.0
 var _compass_layer: CanvasLayer = null
 var _compass_pill: PanelContainer = null
 var _compass_label: Label = null
+# Titik yang diklik dari jauh: pemain berjalan dulu, lalu interaksi otomatis saat tiba
+var _pending_spot_id: String = ""
 
 
 func _exit_tree() -> void:
@@ -185,10 +187,10 @@ func compute_walk_path(from_world: Vector2, to_world: Vector2) -> PackedVector2A
 	var start_cell := _world_to_nav_cell(from_clamped)
 	var end_cell := _world_to_nav_cell(to_clamped)
 	if _astar.is_point_solid(start_cell):
-		start_cell = _find_nearest_walkable_cell(start_cell, 10)
+		start_cell = _find_nearest_walkable_cell(start_cell, 24)
 	var target_walkable := not _astar.is_point_solid(end_cell)
 	if not target_walkable:
-		end_cell = _find_nearest_walkable_cell(end_cell, 10)
+		end_cell = _find_nearest_walkable_cell(end_cell, 24)
 
 	if _astar.is_point_solid(start_cell) or _astar.is_point_solid(end_cell):
 		return PackedVector2Array([to_clamped])
@@ -424,6 +426,7 @@ func spawn_floating_text(text_str: String, world_pos: Vector2, col: Color = Asse
 func is_interaction_locked() -> bool:
 	return (
 		DialogueManager.is_dialogue_active()
+		or SceneManager.is_transitioning()
 		or (hud != null and bool(hud.call("is_any_overlay_open")))
 		or _active_challenge != null
 		or (_complete_overlay != null and _complete_overlay.visible)
@@ -465,6 +468,7 @@ func _process(delta: float) -> void:
 			var dist := player.global_position.distance_to(spot.global_position)
 			spot.set_player_near(dist <= INTERACT_RADIUS and not locked)
 
+	_update_pending_spot(locked)
 	_update_objective_compass(locked)
 
 
@@ -474,7 +478,39 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if event.position.y > 76.0:
 			var click_pos: Vector2 = get_global_mouse_position()
+			_pending_spot_id = ""
 			player.set_move_target(click_pos)
+
+
+func _update_pending_spot(locked: bool) -> void:
+	if _pending_spot_id.is_empty():
+		return
+	if locked or not spots.has(_pending_spot_id) or not is_instance_valid(spots[_pending_spot_id]):
+		_pending_spot_id = ""
+		return
+	var target: Node2D = spots[_pending_spot_id]
+	if player.global_position.distance_to(target.global_position) <= INTERACT_RADIUS:
+		_pending_spot_id = ""
+		player.call("clear_move_target")
+		target.call("trigger")
+	elif not bool(player.get("_has_click_target")):
+		# Pemain berhenti (diganti arah keyboard atau terhalang) sebelum sampai
+		_pending_spot_id = ""
+
+
+func _handle_spot_clicked(spot_id: String) -> void:
+	if is_interaction_locked() or player == null:
+		return
+	if not spots.has(spot_id) or not is_instance_valid(spots[spot_id]):
+		return
+	var target: Node2D = spots[spot_id]
+	if player.global_position.distance_to(target.global_position) <= INTERACT_RADIUS:
+		_pending_spot_id = ""
+		target.call("trigger")
+		return
+	# Terlalu jauh: berjalan ke titik dulu, lalu interaksi otomatis saat tiba
+	player.set_move_target(target.global_position)
+	_pending_spot_id = spot_id
 
 
 func spawn_spot(spot_id: String, title: String, kind: String, pos: Vector2, asset_path: String = "") -> Node2D:
@@ -490,6 +526,8 @@ func spawn_spot(spot_id: String, title: String, kind: String, pos: Vector2, asse
 	spot.z_index = 0
 	spot.setup(spot_id, title, kind, asset_path)
 	spot.interacted.connect(_handle_spot_interacted)
+	if spot.has_signal("clicked"):
+		spot.connect("clicked", _handle_spot_clicked)
 	if _world_entities != null:
 		_world_entities.add_child(spot)
 	else:
@@ -537,20 +575,26 @@ func open_challenge_scene(scene_path: String, on_completed: Callable) -> void:
 		return
 	var instance := packed.instantiate()
 	_active_challenge = instance
+	_pending_spot_id = ""
 	_challenge_layer.add_child(instance)
 	if instance.has_signal("challenge_completed"):
 		instance.challenge_completed.connect(func(success: bool):
-			if is_instance_valid(_active_challenge):
-				_active_challenge.queue_free()
+			# Abaikan sinyal ganda dari tantangan yang sudah ditutup
+			if _active_challenge != instance:
+				return
+			instance.queue_free()
 			_active_challenge = null
 			if success and on_completed.is_valid():
 				on_completed.call()
 		)
 	if instance.has_signal("challenge_closed"):
 		instance.challenge_closed.connect(func():
-			if is_instance_valid(_active_challenge):
-				_active_challenge.queue_free()
+			if _active_challenge != instance:
+				return
+			instance.queue_free()
 			_active_challenge = null
+			# Kembalikan musik level (misalnya setelah musik khusus Danaraja)
+			AudioManager.play_bgm("bgm_level%d" % level_number)
 		)
 
 
@@ -614,7 +658,7 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 				vbox.add_child(badge_icon)
 
 		var b := Label.new()
-		b.text = "★ Lencana Kehormatan: %s ★" % badge_name
+		b.text = "Lencana Kehormatan: %s" % badge_name
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_theme_font_override("font", AssetLoader.get_font_display(false))
 		b.add_theme_font_size_override("font_size", 17)
@@ -631,7 +675,7 @@ func show_level_complete_modal(heading: String, summary_text: String, badge_name
 	vbox.add_child(body)
 
 	var score_info := Label.new()
-	score_info.text = "Total Skor Saat Ini: %d Poin  •  Arsip Terkumpul: %d / 9" % [GameManager.total_score, GameManager.get_archive_count()]
+	score_info.text = "Total Skor: %d Poin  |  Arsip Terkumpul: %d / 9" % [GameManager.total_score, GameManager.get_archive_count()]
 	score_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	score_info.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
 	vbox.add_child(score_info)

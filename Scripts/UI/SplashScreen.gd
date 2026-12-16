@@ -48,12 +48,22 @@ func _draw() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	# Hanya klik kiri/kanan (bukan scroll roda mouse) yang dihitung sebagai gestur mulai
 	if event is InputEventMouseButton and event.pressed:
-		_proceed()
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT:
+			_proceed()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("confirm") or event.is_action_pressed("interact") or (event is InputEventKey and event.pressed):
+	if event.is_action_pressed("confirm") or event.is_action_pressed("interact"):
+		_proceed()
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key_ev := event as InputEventKey
+		# Abaikan tombol pengubah (Shift/Ctrl/Alt/Win) agar Alt-Tab tidak melewati splash
+		if key_ev.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK, KEY_TAB]:
+			return
 		_proceed()
 
 
