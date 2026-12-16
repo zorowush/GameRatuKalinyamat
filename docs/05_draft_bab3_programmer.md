@@ -1,61 +1,69 @@
-# Draf BAB III (Perancangan & Implementasi — Porsi Programmer) + Lampiran 5 & 7
+# Draf BAB III (Perancangan & Implementasi - Porsi Programmer) + Lampiran 5 & 7
 
-Dokumen ini disiapkan khusus untuk bagian laporan **Ahmad Zuhri Fahrudin (Game Programmer & Developer)**: **BAB III (3.1, 3.2, 3.5, 3.6, 3.7)**, **Lampiran 5 (Cuplikan Struktur Kode)**, **Lampiran 7 (Bukti Kontribusi)**, serta panduan tanya-jawab teknis saat presentasi UAS.
+Dokumen ini disiapkan untuk bagian laporan **Ahmad Zuhri Fahrudin (Game Programmer & Developer)**: **BAB III (3.1, 3.2, 3.5, 3.6, 3.7)**, **Lampiran 5 (Link Repository & Ringkasan Struktur Kode)**, **Lampiran 7 (Bukti Kontribusi)**, serta panduan tanya-jawab teknis pada presentasi UAS.
 
 ---
 
 ## 3.1 Software dan Tools yang Digunakan
-1. **Godot Engine 4.7.2 Stable (GL Compatibility Renderer):** Game engine open-source 2D/3D yang ringan dan mendukung ekspor lintas platform (Windows `.exe` & Web HTML5 single-thread).
-2. **GDScript:** Bahasa skrip bawaan Godot dengan static typing untuk arsitektur modular dan bebas overhead runtime tambahan.
-3. **Git & GitHub (`https://github.com/zorowush/GameRatuKalinyamat.git`):** Sistem kontrol versi untuk pencatatan riwayat commit bertahap dari Fase 1 hingga Fase 6.
-4. **Python 3.10:** Digunakan untuk menjalankan skrip validasi otomatis (`Tests/validate_data.py`) terhadap integritas 14 file JSON, label sumber sejarah, dan path resource.
-5. **Visual Studio Code / Godot Script Editor:** Editor penulisan kode dan dokumentasi Markdown.
+1. **Godot Engine 4.7.2 Stable (GL Compatibility Renderer):** Game engine open-source 2D/3D yang ringan dan mendukung ekspor lintas platform (Windows `.exe` dengan `embed_pck=true` & Web HTML5 single-thread).
+2. **GDScript:** Bahasa skrip bawaan Godot dengan static typing untuk arsitektur modular (`32` berkas `.gd` dan `20` scene `.tscn`).
+3. **Git & GitHub (`https://github.com/zorowush/GameRatuKalinyamat.git`):** Sistem kontrol versi pada branch `main` untuk pencatatan riwayat commit dari inisiasi Fase 1 hingga migrasi map v5.
+4. **Python 3.10:** Digunakan untuk skrip validasi otomatis `Tests/validate_data.py` yang memeriksa integritas `16` file JSON, label sumber sejarah, distribusi kunci kuis, serta validitas jalur resource `res://`.
+5. **Visual Studio Code / Godot Editor 2D:** Editor penulisan kode, penyuntingan visual `.tscn` (`MainMenu`, `SplashScreen`, `Level1-3`), dan penyusunan dokumentasi Markdown.
 
 ## 3.2 Spesifikasi Perangkat Pengembangan & Target Pengguna
-- **Perangkat Pengembangan:** OS Windows 10/11 (64-bit), CPU multi-core, RAM ≥ 8 GB, Godot 4.7.2 Stable (OpenGL Compatibility).
-- **Spesifikasi Minimal Pengguna (Windows Desktop):** Windows 10 64-bit, RAM 4 GB, GPU mendukung OpenGL 3.3 / Compatibility, ruang disk ~80 MB.
-- **Spesifikasi Minimal Pengguna (Web HTML5):** Browser modern (Chrome, Edge, Firefox) dengan dukungan WebAssembly & WebGL2, koneksi internet standar (target build < 40 MB).
+- **Perangkat Pengembangan:** OS Windows 10/11 (64-bit), CPU multi-core, RAM minimal 8 GB, Godot Engine 4.7.2 Stable (OpenGL Compatibility).
+- **Spesifikasi Minimal Pengguna (Windows Desktop):** Windows 10 64-bit, RAM 4 GB, GPU mendukung OpenGL 3.3 / Compatibility, ruang penyimpanan ~150 MB (build rilis final `JejakSangRatu.exe` berukuran `137,40 MiB` / `144.079.368` byte, tunggal dengan `.pck` tertanam).
+- **Spesifikasi Minimal Pengguna (Web HTML5):** Browser modern (Chrome, Edge, Firefox) dengan dukungan WebAssembly & WebGL2, koneksi internet standar untuk memuat paket rilis Web (`9` berkas, total `71,30 MiB` / `74.760.168` byte).
 
 ## 3.5 Struktur Program & Arsitektur Proyek
-Proyek menerapkan pola **Data-Driven & Modular Autoload Architecture** sehingga kode permainan terpisah bersih dari konten sejarah (`Data/*.json`) dan aset visual/audio (`Assets/`):
+Proyek menerapkan pola **Data-Driven & Modular Autoload Architecture** sehingga kode permainan terpisah bersih dari konten sejarah (`Data/*.json`, 16 file) dan aset visual/audio (`Assets/`):
 
 1. **6 Autoload Global (`Scripts/Autoload/`):**
-   - `AssetLoader.gd`: Memuat JSON, membangkitkan tema UI Relief Mantingan, dan menyediakan mekanisme fallback otomatis (memuat aset PNG/OGG dari `Assets/` jika tersedia, atau visual prosedural bila belum disetor).
-   - `GameManager.gd`: Pusat manajemen skor (`+30/+10/+5/0`), pencegahan penggandaan skor, status unlock Level 1–3, pencatatan 9 arsip, 3 lencana (*Penyelidik Sejarah*, *Ratu Bandar*, *De Kranige Dame*), serta Save/Load ke `user://save_data.json`.
-   - `AudioManager.gd`: Kontrol BGM/SFX, tombol mute, penanganan aman kebijakan *autoplay* browser Web, serta sintesis nada `AudioStreamWAV` cadangan.
-   - `MissionManager.gd`: Membaca daftar misi dari `Data/Missions/missions.json` dan menyiarkan pembaruan objektif ke HUD melalui signal.
-   - `DialogueManager.gd`: Overlay dialog global dengan potret tokoh, pilihan cabang, serta badge sumber berwarna (`FAKTA`, `TRADISI`, `FIKSI GAME`).
-   - `SceneManager.gd`: Pengelola transisi scene dengan efek fade halus.
-2. **Sistem Eksplorasi Reusable (`Scripts/Player/`, `Scripts/Systems/`):**
-   - `PlayerController.gd` (`CharacterBody2D`): Mendukung input ganda (keyboard `WASD`/Panah dan klik lantai arena) dengan pembatasan batas arena (*clamping*).
-   - `InteractableSpot.gd`: Titik interaktif serbaguna untuk NPC, Arsip, Meja Tantangan, dan Gerbang Akhir Level (dipicu via `E` atau klik langsung).
-   - `BaseLevelArena.gd`: Kelas induk Level 1, 2, dan 3 yang menyatukan HUD, penguncian gerak saat modal terbuka, dan pop-up penyelesaian level.
-3. **Kontroler Level & 6 Mini-Game Edukatif:**
-   - Level 1: `Level1Controller.gd`, `ChronologyPuzzle.gd` (1A), `TapaInvestigation.gd` (1B).
-   - Level 2: `Level2Controller.gd`, `CommendaTradeGame.gd` (2A), `DiplomacyGame.gd` (2B).
-   - Level 3: `Level3Controller.gd`, `ExpeditionStrategyGame.gd` (3A), `HeritageQuizGame.gd` (3B), dan `EndingScreen.gd`.
+   - `AssetLoader.gd`: Memuat JSON secara aman, menerapkan tema **Hijau Keraton, Emas & Manuskrip Lontar** beserta 4 font SIL OFL (`Cinzel`, `Lora`, `Lora-Italic`, `PlusJakartaSans`), dan memuat aset PNG/MP3 dari `Assets/` dengan fallback terjamin.
+   - `GameManager.gd`: Pusat manajemen skor (`+30` misi utama selesai, `+35` Bongkar Muat Rempah 2C, `+10` tantangan/kuis benar, `+5` arsip sejarah, `0` salah), pencegahan penggandaan skor, status unlock Level 1-3, pencatatan 9 arsip, 3 lencana (*Penyelidik Sejarah*, *Ratu Bandar*, *De Kranige Dame*), retensi skor kuis terbaik, serta Save/Load JSON ke `user://save_data.json`.
+   - `AudioManager.gd`: Mengelola 6 trek BGM MP3 (`bgm_menu`, `bgm_level1`, `bgm_cutscene`, `bgm_penobatan`, `bgm_level2`, `bgm_ending`) dengan loop/crossfade, audio bus **BGM** dan **SFX** terpisah, toggle aktif/bisu, pembukaan kunci konteks audio Web, serta SFX pentatonik Jawa (`AudioStreamWAV`).
+   - `MissionManager.gd`: Membaca progres misi per level dari `Data/Missions/missions.json`, menyinkronkan langkah tengah-level yang sudah selesai, dan menyiarkan pembaruan objektif ke HUD melalui signal.
+   - `DialogueManager.gd`: Overlay dialog bergaya Manuskrip Lontar dengan potret tokoh, pilihan cabang keyboard/klik, serta badge sumber berwarna (`FAKTA`, `TRADISI`, `FIKSI GAME`).
+   - `SceneManager.gd`: Pengelola transisi antar-scene dengan efek fade halus serta pembatalan dialog senyap saat pindah level.
+2. **Sistem Eksplorasi 2D Modular & Dunia Hidup (`Scripts/Player/`, `Scripts/Systems/`):**
+   - `PlayerController.gd` (`CharacterBody2D`, mode `MOTION_MODE_FLOATING`, radius kolisi `10.0`): Input ganda desktop (`WASD`/Panah + `Shift` sprint, atau klik lantai arena via pathfinding) dan sentuh (Virtual Analog Pad HP). Kecepatan disetel seimbang (`195 px/s` jalan normal, `275 px/s` sprint) dengan akselerasi & deselerasi halus, penyortiran arah jalan 4 arah (`AnimatedSprite2D`), serta `surface_provider` untuk penyesuaian suara langkah per permukaan.
+   - `BaseLevelArena.gd`: Kelas induk Level 1, 2, dan 3 yang mengintegrasikan **Hybrid 2D Modular Map**: peta arena top-down berskala + `TileMapLayer` `MapGridLayer` (`24x24` px menggunakan `Resources/Tilesets/map_collision_tileset.tres`) untuk kolisi tile dan grid navigasi `AStarGrid2D`, kontainer `WorldEntities` ber-Y-Sort berisi `Polygon2D` `MapProps` dengan fade transparan otomatis (`0.48`) saat pemain melintas di belakang bangunan/pohon, antrean *walk-then-interact*, kompas objektif, serta pop-up penyelesaian level.
+   - `InteractableSpot.gd`: Titik interaktif serbaguna untuk NPC, Arsip, Meja Tantangan, dan Gerbang Akhir Level (dipicu via `E`, klik ikon, atau tombol `[E] Aksi` HP).
+   - `MapLivingFX.gd` & `AmbientNPC.gd`: Efek kehidupan lingkungan (`WildlifeLowFXLayer` `z = 5` seperti kupu-kupu, burung, ombak pelabuhan) serta NPC warga/prajurit patroli agar arena Keraton, Pelabuhan, dan Pesisir Malaka terasa hidup.
+3. **UI Navigasi, Peta Laut & Menu Pengaturan (`Scripts/UI/`):**
+   - `SplashScreen.gd`, `MainMenu.gd`, `OpeningCutscene.gd`, `LevelSelectScreen.gd`, `InstructionsScreen.gd`, `AboutScreen.gd`, `EndingScreen.gd`.
+   - `GameplayHUD.gd` & `SettingsDrawer.gd`: HUD gameplay dengan `ModalLayer` (`layer = 70`) di atas layer dialog dan mini-game, panel Minimap + kompas (`Peta [M]`), serta tombol tunggal **Menu Hamburger** yang membuka panel samping kanan (*Side Drawer*) berisi slider terpisah **Volume BGM (`0-100%`)** dan **Volume SFX (`0-100%`)**, toggle `Suara`, `Mode Layar`, `Kontrol Sentuh HP`, `Petunjuk Singkat`, `Reset Progres` (Menu Utama), dan `Kembali ke Menu Utama`.
+   - `NusantaraMapWidget.gd`: Widget interaktif Peta Laut Nusantara bergaya kartu perjalanan historis yang memvisualisasikan rute jalur pelayaran Jepara ke Johor, Hitu, Aceh, dan Malaka.
+4. **Kontroler Level & 7 Mini-Game Edukatif (`Scripts/Missions/`, `Scripts/Puzzle/`, `Scripts/Strategy/`, `Scripts/Arcade/`):**
+   - **Level 1 (`Level1Controller.gd`):** `ChronologyPuzzle.gd` (1A: Kronologi 5 peristiwa) & `TapaInvestigation.gd` (1B: Investigasi lintas sumber *Tapa Wuda*).
+   - **Level 2 (`Level2Controller.gd`):** `CommendaTradeGame.gd` (2A: Simulasi niaga *Commenda* 4 pelabuhan, 6 giliran), `DiplomacyGame.gd` (2B: Diplomasi Johor/Hitu/Aceh dengan `NusantaraMapWidget`), & `SpiceCatchGame.gd` (2C: Arkade Bongkar Muat Rempah di dermaga berhadiah `+35` poin).
+   - **Level 3 (`Level3Controller.gd`):** `ExpeditionStrategyGame.gd` (3A: Strategi & Refleksi Objektif Ekspedisi Malaka 1551/1574), `HeritageQuizGame.gd` (3B: Galeri Warisan + Evaluasi 10 Soal), dan `EndingScreen.gd`.
 
 ## 3.6 Implementasi Fitur Utama
-1. **Navigasi Lengkap:** Splash Screen (pembuka konteks audio Web) → Main Menu (*Mulai/Lanjutkan*, *Pilih Level*, *Petunjuk*, *Tentang & Sumber*, *Reset Progres*) → Gameplay 3 Level → Layar Ending.
-2. **Sistem Skor & Pencegahan Kecurangan:** Setiap ID misi, tantangan, dan arsip dicatat di dictionary (`completed_missions`, `scored_challenges`, `found_archives`). Jawaban salah memberi `0` poin dan umpan balik korektif agar pemain bisa mencoba ulang sampai paham, namun poin `+10` hanya diberikan satu kali per item.
-3. **Penyimpanan Progres Lintas Platform:** Menggunakan `FileAccess.open("user://save_data.json", ...)` dengan serialisasi `JSON.stringify`, yang secara otomatis bekerja di folder AppData Windows maupun IndexedDB browser Web.
+1. **Navigasi Lengkap & Pengaturan Terpadu:** Splash Screen (pembuka konteks audio Web) -> Main Menu (*Mulai/Lanjutkan*, *Pilih Level*, *Petunjuk*, *Tentang*, *Keluar* + Menu Hamburger) -> Opening Cutscene -> Gameplay 3 Level (dengan `SettingsDrawer`, `Peta [M]`, dan `Kontrol Sentuh HP`) -> Layar Ending.
+2. **Navigasi Peta Hybrid 2D Modular (`TileMapLayer` + `AStarGrid2D` + `Y-Sort`):** Berbeda dari peta gambar statis, pemain bergerak bebas menelusuri lorong/dermaga dalam batasan kolisi grid `24x24` px, dapat klik lokasi tujuan untuk berjalan otomatis mengikuti jalur `AStarGrid2D`, serta berjalan di depan maupun di belakang atap bangunan/kanopi pohon (`Polygon2D` `MapProps` dengan fade `0.48`) tanpa tumpang-tindih visual.
+3. **Sistem Skor & Pencegahan Kecurangan:** Setiap ID misi, tantangan, dan arsip dicatat di dictionary (`completed_missions`, `scored_challenges`, `found_archives`). Jawaban salah memberi `0` poin dan umpan balik korektif agar pemain bisa mencoba ulang, namun poin `+10` (atau `+35` untuk 2C) hanya diberikan satu kali per ID dan emit sinyal ganda pada arena telah diblokir.
+4. **Penyimpanan Progres Lintas Platform:** Menggunakan `FileAccess.open("user://save_data.json", ...)` dengan serialisasi JSON dan pemulihan aman bila data korup, otomatis bekerja pada AppData Windows maupun IndexedDB browser Web.
 
 ## 3.7 Implementasi Unsur Edukasi & Sensitivitas Sejarah
-1. **Pemisahan Label Sumber (`FAKTA`, `TRADISI`, `FIKSI GAME`):** Diterapkan sebagai field wajib pada seluruh 14 file JSON dan diverifikasi oleh skrip `Tests/validate_data.py`.
-2. **Penyajian Simbolis *Tapa Wuda*:** Episode Bukit Danaraja divisualisasikan dengan zona kabut/siluet dan dikemas dalam Tantangan 1B (Investigasi 4 kartu bukti lintas sumber) agar pemain memahami perbedaan tafsir babad vs tafsir simbolis zuhud & etika keraton Islam.
-3. **Objektivitas Ekspedisi Malaka 1551 & 1574:** Hasil militer tidak dipalsukan menjadi kemenangan; Tantangan 3A ditutup dengan layar **Refleksi Sebab Kegagalan** (keunggulan meriam Portugis, koordinasi waktu Aceh, jalur logistik 6 kapal, dan badai 1551).
-4. **Pengakuan Pahlawan Nasional 2023:** Epilog dan soal evaluasi memuat penetapan Ratu Kalinyamat sebagai Pahlawan Nasional RI (10 November 2023) serta peninggalan Masjid Mantingan (1559 M), Seni Ukir Jepara, dan Benteng Kalinyamat (±5–6 km).
+1. **Pemisahan Label Sumber (`FAKTA`, `TRADISI`, `FIKSI GAME`):** Diterapkan sebagai field wajib pada seluruh `16` file JSON dan diverifikasi otomatis oleh `Tests/validate_data.py`.
+2. **Penyajian Simbolis *Tapa Wuda*:** Episode Bukit Danaraja divisualisasikan secara simbolis dan dikemas dalam Tantangan 1B (Investigasi 4 kartu bukti lintas sumber) agar pemain memahami perbedaan tafsir sastra babad vs tafsir spiritualitas zuhud dan etika keraton Islam.
+3. **Objektivitas Ekspedisi Malaka 1551 & 1574:** Hasil militer tidak diubah menjadi kemenangan fiktif; Tantangan 3A ditutup dengan layar **Refleksi Sebab Kegagalan** (keunggulan benteng/meriam Portugis, sinkronisasi waktu Aceh, jalur logistik 6 kapal, serta badai 1551). Peta Benteng & Kapal Portugis Malaka juga dipastikan bersih dari ornamen sensitif (tanpa bendera salib).
+4. **Pengakuan Pahlawan Nasional 2023:** Epilog dan Evaluasi 10 Soal memuat penetapan Ratu Kalinyamat sebagai Pahlawan Nasional RI (10 November 2023) serta peninggalan Masjid Mantingan (1559 M), Seni Ukir Jepara, dan Benteng Kalinyamat.
 
 ---
 
-## Lampiran 5 — Ringkasan Modul Kode Kunci & Panduan Q&A Presentasi Individu (UAS 30%)
+## Lampiran 5 - Ringkasan Modul Kode Kunci & Panduan Q&A Presentasi Individu (UAS 30%)
 
-Pertanyaan yang sering diajukan dosen kepada Programmer saat demonstrasi:
+- **Tautan Repository GitHub:** `https://github.com/zorowush/GameRatuKalinyamat.git` (branch `main`)
+
+Pertanyaan teknis yang sering diajukan dosen kepada Programmer saat demonstrasi:
 1. **"Bagaimana game memisahkan konten sejarah dari kode program?"**
-   - Jawab: Seluruh dialog, arsip, soal kuis, dan skenario disimpan di `Data/*.json`. Kode membaca JSON lewat `AssetLoader.load_json_file()`, sehingga Game Designer (Chika) dapat memperbarui teks tanpa mengubah skrip GDScript.
-2. **"Bagaimana sistem mencegah pemain mengulang soal yang sama terus-menerus untuk menaikkan skor?"**
-   - Jawab: Di `GameManager.gd`, metode `add_challenge_score(step_id, is_correct)` memeriksa dictionary `scored_challenges.has(step_id)`. Jika salah (`false`), skor `+0` dan ID belum dikunci sehingga pemain bisa mencoba lagi; setelah benar pertama kali, skor `+10` ditambahkan dan `step_id` dicatat agar tidak bisa digandakan.
-3. **"Bagaimana game tetap jalan di Web (HTML5) terkait audio dan save data?"**
-   - Jawab: (a) Preset Web diset `variant/thread_support=false` (single-thread) agar jalan di GitHub Pages/itch.io tanpa header COOP/COEP. (b) `SplashScreen` memanggil `AudioManager.unlock_web_audio()` saat klik pertama user untuk memenuhi kebijakan autoplay browser. (c) `user://save_data.json` otomatis disimpan ke IndexedDB browser oleh Godot Web runtime.
-4. **"Bagaimana alur pengujian otomatis yang Anda buat?"**
-   - Jawab: Ada 2 lapis verifikasi: `Tests/validate_data.py` (memvalidasi 407 aturan JSON, label sumber `FAKTA`/`TRADISI`/`FIKSI GAME`, dan seluruh path `res://`) serta `Tests/TestRunner.tscn` yang dijalankan dengan Godot 4.7.2 headless untuk menguji logika `GameManager`, batas kelulusan kuis `69% vs 70%`, persistensi save/load & file korup, instansiasi seluruh 18 scene, serta simulasi interaksi mini-game.
+   - Jawab: Seluruh dialog, catatan arsip, data perdagangan/ekspedisi, dan soal kuis disimpan dalam `16` berkas JSON di folder `Data/`. Kode membacanya melalui `AssetLoader.load_json_file()`, sehingga Game Designer (Chika) dapat memperbarui teks atau menambahkan soal tanpa menyentuh skrip GDScript.
+2. **"Bagaimana peta 2D memastikan karakter benar-benar berjalan di jalur peta dan tidak menembus bangunan?"**
+   - Jawab: Setiap level memakai arsitektur Hybrid 2D Modular pada `BaseLevelArena.gd` dan `PlayerController.gd`: lapisan `TileMapLayer` (`MapGridLayer` berukuran tile `24x24` px) menandai tile padat dan membangun grid navigasi `AStarGrid2D` untuk klik jalan otomatis. Sementara itu, bangunan/pohon didaftarkan sebagai `Polygon2D` di dalam `MapProps` (di dalam `WorldEntities` ber-Y-Sort) yang otomatis menjadi transparan (`0.48`) saat pemain berjalan tepat di belakangnya.
+3. **"Bagaimana sistem mencegah pemain menggandakan skor atau memicu soft-lock UI?"**
+   - Jawab: `GameManager.add_challenge_score(step_id, is_correct)` mencatat ID item di `scored_challenges` dan skor kuis tertinggi (*high-water mark*), sehingga mengulang mini-game tidak pernah menggandakan poin. Untuk UI, `GameplayHUD.gd` meletakkan menu/drawer pada `ModalLayer` (`layer = 70`) di atas layer dialog/mini-game serta memeriksa `is_interaction_locked()` agar tombol tidak memicu interaksi ganda saat modal terbuka.
+4. **"Bagaimana alur pengujian otomatis dan build rilis lintas platform?"**
+   - Jawab: Validasi berlapis dijalankan dengan `python Tests/validate_data.py` (**717 checks, 0 errors**) dan `TestRunner.tscn` di Godot 4.7.2 headless (**15 suite, 311 assertions PASSED, 0 FAILED**, menguji InputMap, save/load, 20 scene, seluruh 7 mini-game, pathfinding `AStarGrid2D`, serta regresi kontrol). Rilis final diekspor via `export_presets.cfg` ke `builds/windows/JejakSangRatu.exe` (`137,40 MiB`) dan `builds/web/` single-thread (`71,30 MiB`, 9 berkas, 0 file `.import`).

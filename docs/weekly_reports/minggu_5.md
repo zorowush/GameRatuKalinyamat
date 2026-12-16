@@ -1,23 +1,25 @@
-# Laporan Progres Mingguan — Minggu 5 (21–27 Desember 2026)
+# Laporan Progres Mingguan - Minggu 5 (Pembaruan Final v5 & Rilis)
 
 - **Proyek:** Jejak Sang Ratu: Kejayaan Jepara
 - **Pelapor:** Ahmad Zuhri Fahrudin (Game Programmer & Developer)
-- **Fase:** Fase 6 (Bagian 2) — Konfigurasi Build Web & Windows, Draf BAB III & Persiapan Presentasi UAS (`M5 Final`)
+- **Fase:** Fase 6 (Finalisasi v5) - Build Rilis Windows & Web HTML5, Sinkronisasi Dokumentasi, & Persiapan Presentasi UAS (`M5 Final`)
 
-## 1. Pencapaian Minggu Ini
-1. **Konfigurasi Export Presets Lintas Platform (`export_presets.cfg`):**
-   - Preset 0: **Windows Desktop** (`builds/windows/JejakSangRatu.exe`, `embed_pck=true`).
-   - Preset 1: **Web HTML5 single-thread** (`builds/web/index.html`, `variant/thread_support=false` agar kompatibel langsung di itch.io & GitHub Pages).
-   - Kedua preset menyertakan filter `Data/*.json,Data/**/*.json` dan mengecualikan `Tests/*,docs/*`.
-2. **Dokumentasi Final & Bahan Laporan UAS:**
-   - Menyusun panduan build & deploy `docs/04_build_and_deploy_guide.md`.
-   - Menyusun draf lengkap **BAB III porsi Programmer (3.1, 3.2, 3.5, 3.6, 3.7)** + **Lampiran 5** + Q&A teknis presentasi individu di `docs/05_draft_bab3_programmer.md`.
-   - Melengkapi Formulir Bukti Kontribusi Individu (`docs/06_formulir_kontribusi_individu.md`) dan keterbukaan kredit aset & AI (`docs/02_asset_and_ai_credits.md`).
-3. **Verifikasi Akhir Repositori Git:**
-   - Seluruh 6 fase terekam dalam riwayat commit terstruktur pada branch `main` dengan remote terhubung ke `https://github.com/zorowush/GameRatuKalinyamat.git`, siap untuk `git push -u origin main`.
+## 1. Pencapaian Minggu Ini (Tersinkronisasi hingga Commit `59d75b8`)
+1. **Migrasi Peta Hybrid 2D Modular (`c69fe64` & `59d75b8`) & Penyeimbangan Kontrol (`c1c54da`):**
+   - Meningkatkan seluruh arena Level 1-3 ke sistem `TileMapLayer` (`MapGridLayer` `24x24` px menggunakan `map_collision_tileset.tres` & `map_grid_tiles.png`), grid navigasi `AStarGrid2D`, serta bangunan/pohon `Polygon2D` `MapProps` dengan Y-Sorting dan fade transparan `0.48`.
+   - Menyeimbangkan kecepatan berjalan pemain menjadi `195 px/s` (`275 px/s` saat menahan `Shift`) lengkap dengan akselerasi/deselerasi halus, kontrol sentuh HP, serta Menu Hamburger `SettingsDrawer` berisi slider volume BGM/SFX (`0-100%`).
+2. **Ekspor Build Rilis Final Lintas Platform (`17 Desember 2026`):**
+   - Menambahkan `builds/.gdignore` agar Godot tidak membuat berkas `.import` di folder ekspor.
+   - **Windows Desktop (`builds/windows/JejakSangRatu.exe`):** Selesai (`exit 0`), file tunggal (`embed_pck=true`), ukuran terukur **144.079.368 byte (137,40 MiB)**.
+   - **Web HTML5 Single-Thread (`builds/web/index.html`):** Selesai (`exit 0`), `variant/thread_support=false`, **9 berkas** dengan **0 file `.import`**, total ukuran **74.760.168 byte (71,30 MiB)** (`index.pck`: `34.910.716` B; `index.wasm`: `39.514.754` B).
+3. **Verifikasi Pengujian Otomatis Terbaru:**
+   - `python Tests/validate_data.py`: **717 checks passed, 0 errors** (memeriksa 16 JSON, label sumber `FAKTA`/`TRADISI`/`FIKSI GAME`, & jalur `res://`).
+   - `Tests/TestRunner.tscn` headless: **15 suite, 311 PASSED, 0 FAILED** (menguji 20 scene, 7 mini-game, `TileMapLayer` + `AStarGrid2D`, Y-Sort `Polygon2D`, `SettingsDrawer`, dan regresi input/HUD).
+4. **Sinkronisasi Seluruh Dokumen UAS (`docs/`):**
+   - Memperbarui `docs/02_asset_and_ai_credits.md`, `docs/03_testing_and_bug_log.md` (`BUG-001` s.d. `BUG-013` & 6 skenario wajib), `docs/04_build_and_deploy_guide.md`, `docs/05_draft_bab3_programmer.md`, dan `docs/06_formulir_kontribusi_individu.md` (format Bagian 7.1 & 7.3 untuk 3 anggota).
 
-## 2. Checklist Akhir Sebelum Pengumpulan UAS
-- [ ] Pasang aset final PNG/OGG dari Diva Anggi ke `Assets/` (bila sudah selesai) lalu jalankan ulang `python Tests/validate_data.py`.
-- [ ] Jalankan playtest GUI manual 6 skenario wajib di Godot Editor bersama Anggi & Chika lalu lengkapi kolom Manual GUI di `docs/03_testing_and_bug_log.md`.
-- [ ] Export build **Windows Desktop (`.exe`)** & **Web (HTML5)** dari Godot Editor (pastikan Export Templates 4.7.2 terpasang) dan upload build Web ke itch.io / GitHub Pages.
-- [ ] Jalankan `git push -u origin main` ke GitHub.
+## 2. Checklist Pengumpulan Akhir (Sesuai Bagian 10 Panduan Tugas)
+- [x] Integrasi aset visual utama, 4 font SIL OFL, 6 BGM MP3, dan validasi otomatis `Tests/validate_data.py` (**717 checks, 0 errors**) serta `TestRunner.tscn` (**311 PASSED, 0 FAILED**).
+- [x] Ekspor build final **Windows Desktop (`.exe`, 137,40 MiB)** dan **Web (HTML5, 9 berkas, 71,30 MiB)** dari codebase v5 terbaru.
+- [x] Sinkronisasi repositori GitHub (`origin/main`) dan dokumentasi teknis (`docs/02` s.d. `docs/06`).
+- [ ] Uji klik manual final & deploy build Web ke itch.io / GitHub Pages oleh tim, lengkapi `[Isi NIM]` pada `docs/06_formulir_kontribusi_individu.md`, serta rekam video demonstrasi `.mp4` (Tahap 3) dan kompilasi Laporan Akhir + Slide Presentasi (PDF/PPT).

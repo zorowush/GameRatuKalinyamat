@@ -15,27 +15,29 @@ Dokumen ini mencatat seluruh sumber referensi sejarah, asal aset visual/audio/ko
 ---
 
 ## 2. Log Aset Visual, Audio & Font
-| Aset | Sumber | Lisensi | Status |
+| Aset | Sumber / Pembuat | Lisensi | Status |
 | :--- | :--- | :--- | :--- |
 | `icon.svg` | Template bawaan Godot Engine 4 | MIT License | Aktif |
-| Tipografi Resmi (`Cinzel.ttf` — Natanael Gama, `Lora.ttf` & `Lora-Italic.ttf` — Cyreal, `PlusJakartaSans.ttf` — Tokotype Indonesia, via Google Fonts) | Google Fonts (Open Source) | SIL Open Font License 1.1 | **Terintegrasi** (`Assets/Fonts/`) |
-| Potret Karakter (`portrait_retna_muda.png`, `portrait_ratu.png`, `portrait_sultan_trenggana.png`, `portrait_pangeran_hadiri.png`, `portrait_penasihat.png` [basis pedagang], `portrait_utusan.png`, `portrait_laksamana.png` [basis prajurit]) — `144×144` PNG | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/Characters/`) |
-| Spritesheet Animasi Jalan 4 Arah (`walk_retna_muda.png`, `walk_ratu.png`, `walk_sultan_trenggana.png`, `walk_pangeran_hadiri.png`, `walk_penasihat.png`, `walk_utusan.png`, `walk_prajurit.png`, `player_ratu.png`) — `144×192` / `48×48` PNG | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/Characters/`) |
-| Peta Latar Scrolling Pixel-Art (`bg_level1.png`, `bg_level2.png`, `bg_level3.png` — `2304×768`, dirender bersih dari tilemap tanpa baked NPC) | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/Environments/`) |
-| Paket UI & Ilustrasi Main Menu / Splash / Opening Cutscene (26 PNG vektor flat di `Assets/UI/MainMenu/` + `bg_menu.png`: BG Demak Senja `1280×720`, Logo, Teratai, Keraton, Pendopo, Masjid Tajug, Kapal Jong, Perahu, Dermaga, Panji, Keris, Ukiran Sudut, Batik Kawung, Gelombang, Panel Kayu, Frame Emas, 4 Tombol, 4 Ikon) | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/UI/MainMenu/` & `docs/design_refs/`) |
-| Ikon Objek Arena (`icon_archive.png` `48×48`, `icon_challenge.png` `96×96`, `icon_gate.png` `96×96` dari tileset Anggi) | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/Objects/`) |
-| Placeholder Visual Cadangan (`portrait_sungging.png`, 3 Lencana `Assets/UI/badge_*.png`) | Dibangkitkan prosedural via `Scripts/Autoload/AssetLoader.gd` | Karya Tim (MIT) | Aktif sementara — menunggu serah terima dari Anggi |
-| Musik Latar (BGM — 6 trek MP3 terintegrasi dengan loop & crossfade: `bgm_menu.mp3`, `bgm_level1.mp3`, `bgm_cutscene.mp3`, `bgm_penobatan.mp3`, `bgm_level2.mp3`, `bgm_ending.mp3`) | Tim Pengembang (folder `Assets/Audio/BGM/`) | Karya Tim / Aset Non-Komersial Tugas Kuliah | **Terintegrasi** (`Assets/Audio/BGM/`) |
-| Efek Suara (SFX — `Assets/Audio/SFX/*.ogg`) | SFX prosedural cadangan bertangga nada pentatonik Jawa (`AudioStreamWAV`) via `Scripts/Autoload/AudioManager.gd` | Karya Tim (MIT) | Aktif sementara — opsional ganti OGG dari Anggi |
+| Tipografi Resmi (`Cinzel.ttf` - Natanael Gama, `Lora.ttf` & `Lora-Italic.ttf` - Cyreal, `PlusJakartaSans.ttf` - Tokotype Indonesia) | Google Fonts (Open Source) | SIL Open Font License 1.1 | **Terintegrasi** (`Assets/Fonts/`, 4 file) |
+| Potret Karakter (`portrait_retna_muda.png`, `portrait_ratu.png`, `portrait_sultan_trenggana.png`, `portrait_pangeran_hadiri.png`, `portrait_penasihat.png`, `portrait_utusan.png`, `portrait_laksamana.png`, `portrait_sungging.png`) | Tim Pengembang & UI/Asset Creator (Diva Anggi Wulan Maulida) | Karya Orisinal & Aset Tim | **Terintegrasi** (`Assets/Characters/`, 8 file) |
+| Spritesheet Animasi Jalan 4 Arah (`walk_retna_muda.png`, `walk_ratu.png`, `walk_sultan_trenggana.png`, `walk_pangeran_hadiri.png`, `walk_penasihat.png`, `walk_utusan.png`, `walk_prajurit.png`, `walk_sungging.png`, `walk_warga.png`, `player_ratu.png`) | Tim Pengembang & UI/Asset Creator (Diva Anggi Wulan Maulida) | Karya Orisinal & Aset Tim | **Terintegrasi** (`Assets/Characters/`, 10 file) |
+| Peta Arena Top-Down Level 1-3 (`map_level1_keraton.png` `1024x819` x `2.0`, `map_level2_pelabuhan.png` `1024x819` x `2.0`, `map_level3_malaka.png` `1200x896` x `1.75`) | Desain & Pembaruan Tim Pengembang (bersih tanpa simbol salib pada benteng/kapal) | Aset Non-Komersial Tugas Kuliah | **Terintegrasi** (`Assets/Environments/`) |
+| Tilemap Navigasi & Kolisi (`Assets/UI/map_grid_tiles.png` `96x24` & `Resources/Tilesets/map_collision_tileset.tres`) | Ahmad Zuhri Fahrudin (Programmer) | Karya Tim (MIT) | **Terintegrasi** (`TileMapLayer` `MapGridLayer` `24x24`) |
+| Paket UI & Ilustrasi Main Menu / Splash / Opening Cutscene (27 PNG di `Assets/UI/MainMenu/`: `bg_demak_senja.png`, `logo_jejak_sang_ratu.png`, `lambang_teratai.png`, `bangunan_keraton.png`, `bangunan_pendopo.png`, `bangunan_masjid_tajug.png`, `kapal_jong_layar_tanja.png`, `perahu_layar_tanja.png`, `dekorasi_dermaga_kayu.png`, `bendera_panji_teratai.png`, `keris_dekoratif.png`, `ukiran_sudut_jawa.png`, `border_batik_kawung.png`, `motif_gelombang_laut.png`, `panel_kayu.png`, `frame_emas_transparan.png`, `pohon_kelapa.png`, `vegetasi_daun_tropis.png`, `btn_hex_jade.png`, 4 tombol, 4 ikon) | Diva Anggi Wulan Maulida (UI/Asset Creator) | Karya Orisinal Tim | **Terintegrasi** (`Assets/UI/MainMenu/`, 27 file) |
+| Lencana Penghargaan (`badge_penyelidik.png`, `badge_ratu_bandar.png`, `badge_kranige_dame.png`) | Tim Pengembang (`Assets/UI/`) | Aset Non-Komersial Tugas Kuliah | **Terintegrasi** (`Assets/UI/`, 3 file) |
+| Ikon Objek Arena (`icon_archive.png`, `icon_challenge.png`, `icon_gate.png`) | Diva Anggi Wulan Maulida & Tim Pengembang | Karya Orisinal Tim | **Terintegrasi** (`Assets/Objects/`, 3 file) |
+| Musik Latar (BGM: 6 trek MP3 di `Assets/Audio/BGM/`: `bgm_menu.mp3`, `bgm_level1.mp3`, `bgm_cutscene.mp3`, `bgm_penobatan.mp3`, `bgm_level2.mp3`, `bgm_ending.mp3`) | Tim Pengembang | Aset Non-Komersial Tugas Kuliah | **Terintegrasi** (`Assets/Audio/BGM/`, 6 file MP3) |
+| Efek Suara (SFX) & Slider Volume BGM/SFX (`SettingsDrawer.gd` & `AudioManager.gd`) | SFX prosedural pentatonik Jawa (`AudioStreamWAV`) & audio bus `BGM`/`SFX` via `Scripts/Autoload/AudioManager.gd` | Karya Tim (MIT) | **Aktif** (folder `Assets/Audio/SFX/` siap diisi OGG kustom bila diperlukan) |
 
 ---
 
 ## 3. Keterbukaan Penggunaan Alat Bantu AI (AI Disclosure)
-Sesuai etika akademik proyek PjBL, tim mencatat penggunaan asisten AI pengkodean (**Antigravity AI Coding Assistant**) secara transparan:
+Sesuai etika akademik proyek PjBL, tim mencatat penggunaan alat bantu AI (**Antigravity AI Coding Assistant** & alat generasi visual berbasis AI untuk pembaruan peta/ikon/karakter) secara transparan:
 - **Ruang Lingkup Bantuan AI:**
-  - Membantu perancangan arsitektur modular Godot 4 (Autoloads, pola Scene-Data separation).
-  - Membantu penulisan boilerplate GDScript, struktur file `.tscn`, format file JSON awal berbasis ringkasan 4 referensi mahasiswa, skrip validasi otomatis (`Tests/validate_data.py` & `Tests/run_godot_tests.gd`), dan penyusunan draf dokumentasi teknis.
-- **Peran & Verifikasi Mahasiswa (Ahmad Zuhri Fahrudin — Programmer):**
-  - Menentukan arsitektur final, aturan skor, skenario edukasi, dan kontrak integrasi bersama anggota tim (Chika & Anggi).
-  - Menjalankan, memeriksa, menguji langsung seluruh kode di Godot Engine 4.7.2, memverifikasi hasil pengujian otomatis & manual 6 skenario, mengelola repositori GitHub, serta memahami penuh alur kode untuk dipertanggungjawabkan pada presentasi UAS.
-- **Catatan Keaslian Konten Sejarah:** Seluruh materi sejarah disusun berdasarkan 4 sumber referensi ilmiah/jurnalistik yang telah disiapkan tim (S1–S4) dan diberi penanda `FAKTA`, `TRADISI`, atau `FIKSI GAME` agar tidak terjadi klaim historis keliru.
+  - Membantu perancangan arsitektur modular Godot 4 (Autoloads, pola Scene-Data separation, sistem `TileMapLayer` + `AStarGrid2D` + `Polygon2D` Y-Sort).
+  - Membantu penulisan dan refaktorisasi skrip GDScript (`32` skrip), struktur `.tscn` (`20` scene), format `Data/*.json` (`16` file berbasis ringkasan 4 referensi mahasiswa), suite validasi otomatis (`Tests/validate_data.py` & `Tests/run_godot_tests.gd`), serta penyusunan draf dokumentasi teknis.
+  - Membantu pembaruan/ekstraksi sejumlah aset grafis pendukung (peta top-down pixel-art bebas simbol salib, lencana, dan potret `portrait_sungging.png`) agar konsisten dengan gaya visual proyek.
+- **Peran & Verifikasi Mahasiswa (Ahmad Zuhri Fahrudin - Programmer):**
+  - Menentukan arsitektur final, aturan skor (`+30/+35/+10/+5/0`), skenario edukasi, dan kontrak integrasi bersama anggota tim (Chika & Diva Anggi).
+  - Menjalankan, memeriksa, serta memverifikasi langsung kode dan aset di Godot Engine 4.7.2, mengaudit hasil pengujian otomatis (`717` checks Python + `311` assertions Godot headless), melakukan ekspor build Windows/Web, serta mengelola repositori GitHub agar alur kode dapat dipertanggungjawabkan pada presentasi UAS.
+- **Catatan Keaslian Konten Sejarah:** Seluruh materi sejarah disusun berdasarkan 4 sumber referensi ilmiah/jurnalistik yang telah disiapkan tim (S1-S4) dan diberi penanda `FAKTA`, `TRADISI`, atau `FIKSI GAME` agar tidak terjadi klaim historis keliru.
