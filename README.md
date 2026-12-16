@@ -1,8 +1,8 @@
 # Jejak Sang Ratu: Kejayaan Jepara
 
-Game edukasi sejarah 2D berbasis **Godot Engine 4 (GDScript)** yang mengangkat kisah perjuangan, kepemimpinan maritim, seni ukir, dan keteladanan **Ratu Kalinyamat** (Retna Kencana), penguasa Jepara abad ke-16 dan Pahlawan Nasional RI (ditetapkan 10 November 2023).
+Game edukasi sejarah 2D berbasis **Godot Engine 4 (4.7.2 GL Compatibility, GDScript)** yang mengangkat kisah perjuangan, kepemimpinan maritim, seni ukir, dan keteladanan **Ratu Kalinyamat** (Retna Kencana), penguasa Jepara abad ke-16 dan Pahlawan Nasional RI (ditetapkan 10 November 2023).
 
-Proyek ini dikembangkan untuk memenuhi tugas PjBL **Mata Kuliah Game Programming** — Prodi Rekayasa Perangkat Lunak (Semester 5), Dosen Pengampu: **A. Faiq Abror** (Periode 23 November – 27 Desember 2026).
+Proyek ini dikembangkan untuk memenuhi tugas PjBL **Mata Kuliah Game Programming** - Prodi Rekayasa Perangkat Lunak (Semester 5), Dosen Pengampu: **A. Faiq Abror** (Periode 23 November - 27 Desember 2026).
 
 ---
 
@@ -10,58 +10,80 @@ Proyek ini dikembangkan untuk memenuhi tugas PjBL **Mata Kuliah Game Programming
 
 | Nama | Peran | Tanggung Jawab Utama |
 | :--- | :--- | :--- |
-| **Chika Anggraini** | Game Designer & Project Manager | Konsep game, riset sejarah, GDD, storyboard, flowchart, naskah JSON (`Data/`), koordinasi tim, BAB I–II |
-| **Ahmad Zuhri Fahrudin** | Game Programmer & Developer | Setup engine, arsitektur kode & autoload, gameplay 3 level, mini-game, sistem skor/save, pengujian otomatis, build Web & Windows, BAB III (3.1, 3.2, 3.5–3.7), Lampiran 5 & 7 |
+| **Chika Anggraini** | Game Designer & Project Manager | Konsep game, riset sejarah, GDD, storyboard, flowchart, naskah JSON (`Data/`), koordinasi tim, BAB I-II |
+| **Ahmad Zuhri Fahrudin** | Game Programmer & Developer | Setup engine, arsitektur kode & autoload, gameplay 3 level, mini-game, sistem skor/save, pengujian otomatis, build Web & Windows, BAB III (3.1, 3.2, 3.5-3.7), Lampiran 5 & 7 |
 | **Diva Anggi Wulan Maulida** | UI/UX Designer, Asset Creator & Tester | Desain UI/UX Figma, aset visual & audio (`Assets/`), pengujian manual 6 skenario & tabel bug, video demo, PPT, BAB III (3.3, 3.4, 3.8), BAB IV |
 
 ---
 
 ## Ringkasan Gameplay & Fitur Utama
 
-- **Gaya Permainan:** Hybrid Eksplorasi 2D Ringan (`WASD`/Panah atau Klik arena, interaksi `E` atau Klik objek) + Dialog Historis + 6 Tantangan Edukatif + Evaluasi Akhir 10 Soal.
+- **Gaya Permainan:** Eksplorasi top-down 2D RPG (`WASD`/Panah, klik lantai dengan pathfinding `AStarGrid2D`, atau Kontrol Sentuh HP) + Dialog Historis bergaya Manuskrip Lontar + **7 Tantangan Edukatif** (termasuk arkade Bongkar Muat Rempah dan Evaluasi Akhir 10 Soal).
 - **Transparansi Sumber Sejarah:** Setiap dialog, kartu bukti, dan catatan arsip diberi label jelas:
-  - `FAKTA` — Fakta sejarah berbasis sumber multi-referensi.
-  - `TRADISI` — Babad, cerita rakyat, atau tradisi lisan.
-  - `FIKSI GAME` — Tokoh pembantu atau narasi pemandu permainan.
-- **3 Level Utama:**
-  1. **Level 1 — Putri dari Demak:** Konflik suksesi Demak (Puzzle Kronologi 5 peristiwa) & Investigasi "Sejarah atau Mitos?" (*Tapa Wuda* secara simbolis). Lencana: **Penyelidik Sejarah**.
-  2. **Level 2 — Kejayaan Maritim Jepara:** Simulasi niaga *commenda* & 4 pelabuhan (6 giliran) + Simulasi Diplomasi Nusantara (Johor 1550, Hitu 1565, Aceh 1573). Lencana: **Ratu Bandar**.
-  3. **Level 3 — Armada ke Malaka:** Strategi & Refleksi Objektif Ekspedisi Malaka 1551 & 1574 + Galeri Warisan (Masjid Mantingan 1559, Seni Ukir Jepara, Benteng Kalinyamat) + Evaluasi 10 Soal & Epilog. Lencana: **De Kranige Dame** (skor kuis ≥ 70%).
-- **Sistem Skor:** Misi Utama selesai `+30` | Tantangan/Puzzle/Kuis benar `+10` | Temuan Arsip Sejarah `+5` | Jawaban salah `0` (disertai umpan balik korektif & opsi coba lagi).
-- **Save & Load Otomatis:** Disimpan pada `user://save_data.json` (kompatibel Windows Desktop & Web IndexedDB).
-- **Playable-First Asset Pipeline:** Seluruh visual/audio menggunakan palet tema **Relief Mantingan** (bata merah, krem, hijau-biru laut, emas, cokelat tua) secara otomatis, dan akan langsung memuat aset PNG/OGG asli begitu diletakkan di `Assets/`.
+  - `FAKTA`: Fakta sejarah berbasis sumber multi-referensi.
+  - `TRADISI`: Babad, cerita rakyat, atau tradisi lisan.
+  - `FIKSI GAME`: Tokoh pembantu atau narasi pemandu permainan.
+- **3 Level Utama (Map HD-2D, Y-Sorting, Efek Hidup & Peta Mini `[M]`):**
+  1. **Level 1 (Putri dari Demak):** Keraton Demak & Bukit Danaraja (simbolis). Tantangan 1A: Puzzle Kronologi 5 peristiwa; Tantangan 1B: Investigasi "Sejarah atau Mitos?" (*Tapa Wuda*). Lencana: **Penyelidik Sejarah**.
+  2. **Level 2 (Kejayaan Maritim Jepara):** Pelabuhan & Galangan Kapal Jepara. Tantangan 2A: Simulasi Niaga *Commenda* 4 pelabuhan (6 giliran); Tantangan 2B: Simulasi Diplomasi Nusantara (Johor 1550, Hitu 1565, Aceh 1573); Tantangan 2C: Bongkar Muat Rempah (arkade menampung rempah jatuh di dermaga). Lencana: **Ratu Bandar**.
+  3. **Level 3 (Armada ke Malaka):** Pesisir & Benteng Malaka. Tantangan 3A: Strategi & Refleksi Objektif Ekspedisi Malaka 1551 & 1574; Tantangan 3B: Galeri Warisan (Masjid Mantingan 1559, Seni Ukir Jepara, Benteng Kalinyamat) + Evaluasi 10 Soal & Epilog. Lencana: **De Kranige Dame** (skor kuis >= 70%).
+- **Sistem Skor:** Misi Utama selesai `+30` | Tantangan/Puzzle/Kuis benar `+10` | Bongkar Muat Rempah (2C) `+35` | Temuan Arsip Sejarah `+5` (9 arsip total) | Jawaban salah `0` (disertai umpan balik korektif & opsi coba lagi).
+- **Menu Hamburger Side Drawer & Pengaturan Audio:** Tombol tunggal `Menu` (ikon hamburger) di Menu Utama dan HUD Gameplay membuka panel samping kanan dengan slider terpisah `Musik Latar (BGM)` (`0-100%`) dan `Efek Suara (SFX)` (`0-100%`), toggle cepat `Suara: Aktif/Bisu`, `Mode Layar: Layar Penuh/Jendela`, `Kontrol Sentuh HP: ON/OFF`, serta aksi kontekstual (`Reset Progres` di Menu Utama; `Lanjutkan Bermain`, `Petunjuk Singkat`, `Kembali ke Menu Utama` saat bermain).
+- **Visual, Audio & Penyimpanan:** Palet Hijau Keraton, Emas & Lontar; font SIL OFL (`Cinzel`, `Lora`, `Plus Jakarta Sans`); 3 map top-down pixel-art + sprite karakter 4 arah + 6 trek BGM MP3 + SFX; scene `MainMenu.tscn`, `SplashScreen.tscn`, dan `Level1-3.tscn` dapat disunting langsung di Editor 2D Godot; save/load otomatis pada `user://save_data.json` (Windows Desktop & Web HTML5).
+
+---
+
+## Kontrol Permainan
+
+- **Desktop:**
+  - `WASD` / tombol Panah atau klik lantai arena: menggerakkan karakter.
+  - `E` atau klik ikon objek/NPC: berinteraksi dengan NPC, arsip, tantangan, dan gerbang.
+  - `M` atau klik `Peta [M]`: membuka atau menutup peta mini.
+  - `ESC` atau klik tombol `Menu`: membuka/menutup Menu Hamburger & menjeda permainan.
+- **Layar Sentuh / HP:**
+  - Aktifkan `Kontrol Sentuh HP: ON` di dalam Menu Hamburger untuk menampilkan Virtual Analog Pad di kiri bawah dan tombol `[E] Aksi` di kanan bawah.
 
 ---
 
 ## Struktur Proyek
 
 ```text
-game-ratu-kalinyamat/
-├── Assets/              # Aset visual (PNG), audio (OGG/WAV), font (diisi UI/Asset Creator)
+GameRatuKalinyamat/
+├── Assets/              # Audio (6 BGM MP3 & SFX), Characters (sprite 4 arah & potret), Environments (3 map HD-2D & latar menu), Fonts (SIL OFL), Objects, UI
 ├── Data/                # Konten JSON terpisah dari kode (Dialogues, Historical_Data, Missions)
-├── Resources/           # Resource Godot tambahan (tema/style)
-├── Scenes/              # Scene Godot (.tscn): Main, UI, Characters, Interactables, Challenges, Levels
-├── Scripts/             # Skrip GDScript: Autoload, Player, Systems, Missions, Puzzle, Strategy, UI, Tools
-├── Tests/               # Validasi JSON otomatis (Python) & unit/scene test Godot headless
-├── docs/                # Dokumentasi proyek, handoff Chika/Anggi, log bug, laporan mingguan, draft BAB III
-├── project.godot        # Konfigurasi Godot 4 (1280x720, GL Compatibility, Input Map, Autoloads)
+├── Resources/           # Shader pixel_crisp.gdshader & resource tambahan
+├── Scenes/              # 20 scene Godot (.tscn): Main, UI, Characters, Interactables, Challenges, Levels
+├── Scripts/             # Skrip GDScript: Arcade, Autoload, Missions, Player, Puzzle, Strategy, Systems, Tools, UI
+├── Tests/               # validate_data.py (validasi JSON/struktur) & TestRunner.tscn / run_godot_tests.gd (unit/scene test headless)
+├── docs/                # Dokumentasi proyek, handoff, log bug, laporan mingguan, draft BAB III
+├── CARA_MENJALANKAN.md  # Panduan cepat menjalankan proyek untuk anggota tim
+├── project.godot        # Konfigurasi Godot 4.7.2 (1280x720, GL Compatibility, Input Map, Autoloads)
 └── export_presets.cfg   # Preset export Windows Desktop (.exe) & Web (HTML5 single-thread)
 ```
 
 ---
 
-## Cara Menjalankan & Menguji
+## Cara Menjalankan, Menguji & Sinkronisasi Tim
 
-1. **Membuka di Godot Engine 4 (4.7.2+ GL Compatibility):**
-   - Buka Godot Engine → *Import* → pilih `project.godot` → jalankan (`F5`).
-2. **Menjalankan Validasi Data Otomatis (Python 3):**
+1. **Sinkronisasi GitHub:**
+   ```powershell
+   git clone https://github.com/zorowush/GameRatuKalinyamat.git
+   # atau untuk mengambil pembaruan terbaru:
+   git pull origin main
+   ```
+2. **Membuka di Godot Engine 4.7.2 (GL Compatibility):**
+   - Buka Godot Engine -> *Import* -> pilih `project.godot` -> tunggu proses impor aset selesai -> jalankan (`F5`).
+   - Lihat juga panduan ringkas di [CARA_MENJALANKAN.md](CARA_MENJALANKAN.md).
+3. **Menjalankan Validasi Data Otomatis (Python 3):**
    ```powershell
    python Tests/validate_data.py
    ```
-3. **Menjalankan Pengujian Headless Godot (Unit Logic + Verifikasi Semua Scene & Mini-Game):**
+   (Memeriksa konsistensi JSON, jalur aset, dan struktur data sebanyak **715 checks**).
+4. **Menjalankan Pengujian Headless Godot (Unit Logic + Verifikasi Scene & Mini-Game):**
    ```powershell
    & "D:\Game Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://Tests/TestRunner.tscn
    ```
+   (Menjalankan **283 pengujian** otomatis untuk autoload, sistem misi, dialog, seluruh scene, 6+1 tantangan, dan regresi HUD/drawer).
 
 ---
 
