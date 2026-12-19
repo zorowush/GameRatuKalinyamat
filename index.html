@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jejak Sang Ratu: Kejayaan Jepara | Game Edukasi Sejarah Ratu Kalinyamat</title>
+  <meta name="description" content="Mainkan game edukasi sejarah 2D Jejak Sang Ratu: Kejayaan Jepara langsung di browser. Telusuri perjuangan Ratu Kalinyamat abad ke-16 melalui 3 babak interaktif, 7 tantangan sejarah Nusantara, dan sistem verifikasi sumber FAKTA, TRADISI, serta FIKSI GAME.">
+  <meta name="keywords" content="Jejak Sang Ratu, game Ratu Kalinyamat, game edukasi sejarah Indonesia, game sejarah Jepara, Kesultanan Demak, Armada Malaka 1551, niaga commenda, Pahlawan Nasional Ratu Kalinyamat, game Godot HTML5 Indonesia">
+  <meta name="author" content="Chika Anggraini, Ahmad Zuhri Fahrudin, Diva Anggi Wulan Maulida">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0B1A14">
+  <link rel="canonical" href="https://zorowush.github.io/GameRatuKalinyamat/">
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/favicon.png">
+
+  <!-- Open Graph / WhatsApp / LinkedIn -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="Jejak Sang Ratu: Kejayaan Jepara">
+  <meta property="og:title" content="Jejak Sang Ratu: Kejayaan Jepara | Game Edukasi Sejarah Ratu Kalinyamat">
+  <meta property="og:description" content="Petualangan sejarah 2D gratis di browser dan Windows. Susun kronologi Demak, pimpin pelayaran Commenda dari Jepara, tangkap muatan rempah, dan telusuri warisan Masjid Mantingan.">
+  <meta property="og:url" content="https://zorowush.github.io/GameRatuKalinyamat/">
+  <meta property="og:image" content="https://zorowush.github.io/GameRatuKalinyamat/assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ilustrasi Ratu Kalinyamat memandang armada kapal jung Nusantara dari dermaga Jepara">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jejak Sang Ratu: Kejayaan Jepara | Game Edukasi Sejarah Indonesia">
+  <meta name="twitter:description" content="Game edukasi sejarah 2D interaktif tentang kepemimpinan maritim Ratu Kalinyamat abad ke-16. Mainkan gratis di browser!">
+  <meta name="twitter:image" content="https://zorowush.github.io/GameRatuKalinyamat/assets/og-cover.jpg">
+
+  <!-- Google Fonts Matching In-Game Palette -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Structured Data (VideoGame + FAQPage) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "VideoGame",
+        "name": "Jejak Sang Ratu: Kejayaan Jepara",
+        "alternateName": "Game Edukasi Sejarah Ratu Kalinyamat",
+        "description": "Game edukasi sejarah 2D tentang kepemimpinan maritim, diplomasi Nusantara, seni ukir Mantingan, dan keteladanan Pahlawan Nasional Ratu Kalinyamat di Jepara abad ke-16.",
+        "url": "https://zorowush.github.io/GameRatuKalinyamat/",
+        "playMode": "SinglePlayer",
+        "applicationCategory": "Game",
+        "genre": ["Educational", "Adventure", "Puzzle", "Strategy"],
+        "gamePlatform": ["Web Browser (HTML5)", "Windows Desktop"],
+        "operatingSystem": "Web Browser, Windows 10/11",
+        "inLanguage": "id",
+        "image": "https://zorowush.github.io/GameRatuKalinyamat/assets/og-cover.jpg",
+        "screenshot": [
+          "https://zorowush.github.io/GameRatuKalinyamat/assets/shot-cutscene.jpg",
+          "https://zorowush.github.io/GameRatuKalinyamat/assets/shot-keraton.jpg",
+          "https://zorowush.github.io/GameRatuKalinyamat/assets/shot-trade.jpg",
+          "https://zorowush.github.io/GameRatuKalinyamat/assets/shot-malaka.jpg"
+        ],
+        "author": [
+          {"@type": "Person", "name": "Chika Anggraini"},
+          {"@type": "Person", "name": "Ahmad Zuhri Fahrudin"},
+          {"@type": "Person", "name": "Diva Anggi Wulan Maulida"}
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "IDR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://zorowush.github.io/GameRatuKalinyamat/play/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Apa itu game Jejak Sang Ratu: Kejayaan Jepara?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Jejak Sang Ratu: Kejayaan Jepara adalah game edukasi sejarah 2D berbasis Godot Engine 4 yang mengajak pemain menelusuri kisah Retna Kencana (Ratu Kalinyamat), penguasa maritim Jepara abad ke-16 dan Pahlawan Nasional RI, melalui 3 babak eksplorasi dan 7 tantangan edukatif."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Apakah game ini bisa dimainkan langsung di browser dan HP?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bisa. Anda cukup menekan tombol Main Sekarang untuk memainkan versi Web HTML5 tanpa instalasi. Di perangkat layar sentuh atau HP, aktifkan Kontrol Sentuh HP di dalam Menu Hamburger untuk menampilkan analog virtual dan tombol aksi."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Bagaimana cara game menjaga keakuratan sejarah Ratu Kalinyamat?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Setiap dialog, arsip, dan soal memakai sistem label sumber FAKTA (catatan sejarah terverifikasi), TRADISI (babad dan tutur rakyat), dan FIKSI GAME (narasi pemandu), mengacu pada kajian sejarawan Chusnul Hayati, Bambang Sulistyanto, Sri Wintala Achmad, serta penetapan Pahlawan Nasional 2023."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Apakah versi Windows Desktop (.exe) juga tersedia untuk bermain offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ya. Selain versi Web Browser, proyek ini menyediakan panduan build serta rilis Windows Desktop (.exe tunggal dengan embedded PCK) melalui repositori GitHub resmi tim pengembang."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Apa saja tantangan yang ada di dalam ketiga level?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Terdapat 7 tantangan utama: Urutan Kronologi Konflik Demak (Drag & Drop), Investigasi Bukit Danaraja, Simulasi Niaga Commenda Nusantara, Diplomasi Johor-Hitu-Aceh, Arkade Bongkar Muat Rempah, Dewan Perang Ekspedisi Malaka 1551 & 1574, serta Galeri Warisan Mantingan dan Evaluasi Akhir 10 Soal."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --jade-dark: #0B1A14;
+      --jade-mid: #132A20;
+      --jade-surface: #1A372B;
+      --teal: #1D4D54;
+      --gold: #D9B25F;
+      --gold-light: #F3DDA4;
+      --parchment: #F6EDD9;
+      --parchment-2: #EBDDC0;
+      --ink: #23140A;
+      --ink-muted: #5A412C;
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--jade-dark);
+      color: #F4ECDC;
+      line-height: 1.65;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: var(--gold-light); }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+      margin: 0 0 0.65rem;
+    }
+    .font-serif { font-family: 'Lora', Georgia, serif; }
+
+    .container {
+      width: min(1140px, calc(100% - 2rem));
+      margin-inline: auto;
+    }
+
+    /* Sticky Navbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 26, 20, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(217, 178, 95, 0.35);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+    }
+    .brand img { width: 32px; height: 32px; border-radius: 6px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: #E5DAC2;
+    }
+    .nav-links a:hover { color: var(--gold-light); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.8rem 1.45rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-decoration: none;
+      border: 1.5px solid var(--gold);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+    .btn-primary {
+      background: linear-gradient(135deg, #21734B, #165537);
+      color: #FFF9EB;
+      border-color: var(--gold-light);
+    }
+    .btn-secondary {
+      background: rgba(20, 42, 32, 0.85);
+      color: var(--gold-light);
+    }
+    .btn-sm { padding: 0.5rem 1rem; font-size: 0.86rem; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 4.5rem 0 4rem;
+      border-bottom: 2px solid rgba(217, 178, 95, 0.45);
+      background:
+        linear-gradient(180deg, rgba(11, 26, 20, 0.72) 0%, rgba(11, 26, 20, 0.86) 55%, #0B1A14 100%),
+        url('./assets/hero-armada.jpg') center/cover no-repeat;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 2.2rem;
+      align-items: center;
+    }
+    .kicker {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(29, 77, 84, 0.82);
+      border: 1px solid rgba(217, 178, 95, 0.55);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3.15rem);
+      color: #FFF4D6;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.65);
+    }
+    .hero-sub {
+      font-family: 'Lora', serif;
+      font-size: 1.12rem;
+      color: #EAE0CA;
+      margin-bottom: 1.65rem;
+      max-width: 60ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-bottom: 1.4rem;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.3rem;
+      font-size: 0.88rem;
+      color: #D7C9AA;
+    }
+    .hero-card {
+      background: rgba(11, 26, 20, 0.82);
+      border: 1.5px solid rgba(217, 178, 95, 0.65);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    }
+    .hero-card img { border-radius: 10px; aspect-ratio: 16 / 9; object-fit: cover; }
+    .hero-card figcaption {
+      font-size: 0.84rem;
+      color: #DFCFA8;
+      text-align: center;
+      padding: 0.6rem 0.4rem 0.25rem;
+    }
+
+    /* Sections */
+    section { padding: 3.6rem 0; }
+    .sec-alt { background: var(--jade-mid); border-block: 1px solid rgba(217, 178, 95, 0.22); }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 2.3rem; }
+    .sec-head h2 { font-size: clamp(1.45rem, 2.8vw, 2.1rem); color: var(--gold-light); }
+    .sec-head p { color: #D8CCB2; margin: 0; }
+
+    /* Cards & Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.4rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.4rem;
+    }
+    .card {
+      background: var(--jade-surface);
+      border: 1px solid rgba(217, 178, 95, 0.45);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+    .parchment {
+      background: linear-gradient(180deg, var(--parchment), var(--parchment-2));
+      color: var(--ink);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+    }
+    .parchment h3 { color: #4A2B12; }
+    .parchment p, .parchment li { color: var(--ink); }
+
+    .badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 0.9rem;
+    }
+    .badge-wrap img { width: 92px; height: 92px; }
+    .level-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Pill Badges */
+    .source-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 2rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid rgba(217, 178, 95, 0.5);
+      background: rgba(11, 26, 20, 0.72);
+    }
+    .dot-fakta { width: 10px; height: 10px; border-radius: 50%; background: #2D7D87; }
+    .dot-tradisi { width: 10px; height: 10px; border-radius: 50%; background: #C28229; }
+    .dot-fiksi { width: 10px; height: 10px; border-radius: 50%; background: #9E3A30; }
+
+    /* Gallery */
+    .gallery-card {
+      background: var(--jade-dark);
+      border: 1px solid rgba(217, 178, 95, 0.45);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 0;
+    }
+    .gallery-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .gallery-card figcaption {
+      padding: 0.75rem 0.95rem;
+      font-size: 0.88rem;
+      color: #E7DCC4;
+    }
+
+    /* Challenges list */
+    .challenge-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    .challenge-item {
+      background: rgba(255, 249, 236, 0.75);
+      border-left: 4px solid #1D4D54;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+    }
+    .challenge-item strong { display: block; color: #3B200B; margin-bottom: 0.25rem; }
+    .challenge-item span { font-size: 0.9rem; color: #3D2B1D; }
+
+    /* FAQ */
+    .faq-list { display: grid; gap: 0.85rem; max-width: 860px; margin-inline: auto; }
+    details.faq-item {
+      background: var(--jade-surface);
+      border: 1px solid rgba(217, 178, 95, 0.4);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+    details.faq-item summary {
+      font-weight: 700;
+      color: var(--gold-light);
+      cursor: pointer;
+      list-style: none;
+    }
+    details.faq-item p { margin: 0.7rem 0 0; color: #EAE0CA; font-size: 0.95rem; }
+
+    footer {
+      background: #07120E;
+      border-top: 1px solid rgba(217, 178, 95, 0.35);
+      padding: 2.3rem 0;
+      font-size: 0.9rem;
+      color: #C7BA9D;
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero { padding: 3rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./">
+        <img src="./assets/favicon.png" alt="Logo Jejak Sang Ratu" width="32" height="32">
+        <span>JEJAK SANG RATU</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="#babak">3 Babak</a>
+        <a href="#fitur">7 Tantangan</a>
+        <a href="#galeri">Cuplikan</a>
+        <a href="#sejarah">Sejarah &amp; Sumber</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-primary btn-sm" href="./play/">Main Online &#9654;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="kicker">Game Edukasi Sejarah Nusantara | Abad Ke-16</span>
+          <h1>Jejak Sang Ratu: Kejayaan Jepara</h1>
+          <p class="hero-sub">
+            Telusuri kisah kepemimpinan maritim, seni ukir Mantingan, dan keteguhan hati
+            <strong>Ratu Kalinyamat</strong> (Retna Kencana) dari pesisir utara Jawa langsung di browser Anda.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="./play/">Main Sekarang di Browser (Gratis) &#9654;</a>
+            <a class="btn btn-secondary" href="https://github.com/zorowush/GameRatuKalinyamat" target="_blank" rel="noopener noreferrer">Kode Sumber &amp; Rilis Windows</a>
+          </div>
+          <div class="hero-meta">
+            <span>&#10003; Godot 4 HTML5 (Tanpa Instalasi)</span>
+            <span>&#10003; Desktop (WASD/Mouse) &amp; Kontrol Sentuh HP</span>
+            <span>&#10003; 3 Level &amp; 7 Tantangan Sejarah</span>
+          </div>
+        </div>
+        <figure class="hero-card">
+          <img src="./assets/shot-cutscene.jpg" alt="Prolog pembukaan game Jejak Sang Ratu menampilkan bandar niaga dan galangan kapal Jepara abad ke-16" width="960" height="540">
+          <figcaption>Prolog sinematik full-art, eksplorasi peta 2D Y-Sort, dan strategi niaga Jepara abad ke-16.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="babak">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Tiga Babak Perjuangan &amp; Medali Penghargaan</h2>
+          <p>Setiap babak memadukan penjelajahan arena top-down 2D, pengumpulan arsip bersejarah, dan mini-game tematik untuk meraih tiga medali kehormatan.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="badge-wrap">
+              <img src="./assets/badge-penyelidik.png" alt="Medali emas Penyelidik Sejarah bergambar gulungan lontar dan kaca pembesar" width="92" height="92" loading="lazy">
+            </div>
+            <span class="level-tag">Level 1 | 1546-1549</span>
+            <h3>Putri dari Demak</h3>
+            <p>Jelajahi Keraton Demak dan Bukit Danaraja (disajikan simbolis). Susun kronologi konflik takhta Demak secara <em>Drag &amp; Drop</em> serta selidiki perbedaan catatan Babad vs kajian sejarah menjelang penobatan 1549.</p>
+            <p><strong>Lencana:</strong> Penyelidik Sejarah</p>
+          </article>
+
+          <article class="card">
+            <div class="badge-wrap">
+              <img src="./assets/badge-ratu-bandar.png" alt="Medali emas Ratu Bandar bergambar kapal jung layar tanja di atas ombak" width="92" height="92" loading="lazy">
+            </div>
+            <span class="level-tag">Level 2 | 1549-1570</span>
+            <h3>Kejayaan Maritim Jepara</h3>
+            <p>Kelola pelayaran sistem dagang <em>Commenda</em> di atas Peta Portolan Nusantara, tangani Bongkar Muat Rempah di dermaga Jepara, dan pimpin diplomasi antar-kerajaan bersama Johor, Hitu, serta Aceh.</p>
+            <p><strong>Lencana:</strong> Ratu Bandar</p>
+          </article>
+
+          <article class="card">
+            <div class="badge-wrap">
+              <img src="./assets/badge-kranige-dame.png" alt="Medali emas De Kranige Dame bergambar mahkota kerajaan dan keris bersilang" width="92" height="92" loading="lazy">
+            </div>
+            <span class="level-tag">Level 3 | 1551-1579</span>
+            <h3>Armada ke Malaka</h3>
+            <p>Analisislah secara objektif strategi ekspedisi maritim Jepara 1551 dan 1574 di Selat Malaka, tinjau foto serta rekonstruksi Masjid Mantingan dan seni ukir Jepara, lalu taklukkan Evaluasi 10 Soal (&ge; 70%).</p>
+            <p><strong>Lencana:</strong> De Kranige Dame</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="fitur" class="sec-alt">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Tujuh Tantangan Edukatif &amp; Literasi Sumber</h2>
+          <p>Dirancang agar siswa dan pemain umum dapat membedakan bukti sejarah primer, tradisi sastra Babad, dan narasi pemandu permainan secara jernih.</p>
+        </div>
+
+        <div class="source-pills" aria-label="Label Transparansi Sumber">
+          <span class="pill"><span class="dot-fakta"></span> FAKTA: Sumber Sejarah &amp; Arkeologi</span>
+          <span class="pill"><span class="dot-tradisi"></span> TRADISI: Babad &amp; Tutur Lisan</span>
+          <span class="pill"><span class="dot-fiksi"></span> FIKSI GAME: Pemandu Interaktif</span>
+        </div>
+
+        <div class="parchment">
+          <div class="challenge-list">
+            <div class="challenge-item">
+              <strong>1A. Kronologi Konflik Demak</strong>
+              <span>Urutkan 5 peristiwa sejarah menuju penobatan 1549 melalui kartu <em>Drag &amp; Drop</em> atau klik tukar.</span>
+            </div>
+            <div class="challenge-item">
+              <strong>1B. Investigasi Bukit Danaraja</strong>
+              <span>Bandingkan 4 kartu bukti lintas sumber mengenai peristiwa simbolis pasca wafatnya Pangeran Hadirin.</span>
+            </div>
+            <div class="challenge-item">
+              <strong>2A. Simulasi Niaga Commenda</strong>
+              <span>Tentukan bandar tujuan ekspor komoditas Jawa, Maluku, dan Malaka di atas peta laut abad XVI.</span>
+            </div>
+            <div class="challenge-item">
+              <strong>2B. Balai Diplomasi Nusantara</strong>
+              <span>Rumuskan respons strategis untuk utusan Johor (1550), Hitu Ambon (1565), dan Aceh (1573).</span>
+            </div>
+            <div class="challenge-item">
+              <strong>2C. Bongkar Muat Rempah (+35)</strong>
+              <span>Arkade seru menampung rempah, jati, dan peti niaga sambil menghindari karung basah di dermaga Jepara.</span>
+            </div>
+            <div class="challenge-item">
+              <strong>3A. Dewan Perang Malaka</strong>
+              <span>Pelajari faktor keunggulan meriam, badai 1551, dan garis logistik pada dua ekspedisi maritim Malaka.</span>
+            </div>
+            <div class="challenge-item">
+              <strong>3B. Galeri Warisan &amp; Evaluasi</strong>
+              <span>Tinjau foto nyata Masjid Mantingan (1559), seni ukir Jepara, Benteng Kalinyamat, dan 10 soal evaluasi.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="galeri">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Cuplikan Gameplay &amp; Pembaruan Visual</h2>
+          <p>Dibangun memakai arsitektur Hybrid 2D Modular Godot Engine 4 lengkap dengan Y-Sort bangunan, navigasi <em>AStarGrid2D</em>, audio OGG Vorbis, dan antarmuka manuskrip Lontar.</p>
+        </div>
+        <div class="grid-3">
+          <figure class="gallery-card">
+            <img src="./assets/shot-menu.jpg" alt="Menu utama game Jejak Sang Ratu bernuansa senja pesisir Demak dengan 5 tombol emas heksagonal" width="960" height="540" loading="lazy">
+            <figcaption>Menu Utama bernuansa senja pesisir Jawa dengan Menu Pengaturan Hamburger terpadu.</figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <img src="./assets/shot-keraton.jpg" alt="Level 1 Keraton Demak menampilkan dialog Manuskrip Lontar Ki Wira dan sorotan emas target utama" width="960" height="540" loading="lazy">
+            <figcaption>Dialog bergaya Manuskrip Lontar dilengkapi sorotan suar emas pada misi aktif.</figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <img src="./assets/shot-trade.jpg" alt="Tantangan 2A Simulasi Niaga Commenda menampilkan peta kartografi portolan Nusantara abad XVI" width="960" height="540" loading="lazy">
+            <figcaption>Peta kartografi portolan Nusantara abad ke-16 pada simulasi niaga Commenda.</figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <img src="./assets/shot-malaka.jpg" alt="Tantangan 3A Peta Strategi Selat Malaka lengkap dengan jalur armada Jepara dan linimasa 5 tahap" width="960" height="540" loading="lazy">
+            <figcaption>Analisis jalur armada ekspedisi Selat Malaka 1551 dan 1574 yang objektif.</figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <img src="./assets/shot-heritage.jpg" alt="Tantangan 3B Galeri Warisan menampilkan foto nyata Masjid Mantingan, ukir kayu Jepara, dan Benteng Kalinyamat" width="960" height="540" loading="lazy">
+            <figcaption>Galeri dokumentasi foto Masjid Mantingan, ukiran Jepara, dan situs Benteng Kalinyamat.</figcaption>
+          </figure>
+          <figure class="gallery-card">
+            <img src="./assets/hero-armada.jpg" alt="Ilustrasi sinematik Ratu Kalinyamat memandang armada kapal jung Jepara menuju Selat Malaka" width="960" height="540" loading="lazy">
+            <figcaption>Empat babak prolog sinematik full-art memperkenalkan latar sejarah abad ke-16.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="sejarah" class="sec-alt">
+      <div class="container grid-2">
+        <article class="card">
+          <h2>Siapa Ratu Kalinyamat?</h2>
+          <p>
+            <strong>Ratu Kalinyamat</strong> (nama asli <strong>Retna Kencana</strong>) adalah putri Sultan Trenggana
+            dan cucu Raden Patah yang memerintah Jepara pada <strong>1549 hingga 1579</strong>, ditandai candrasengkala
+            <em>Trus Karya Tataning Bumi</em> (10 April 1549).
+          </p>
+          <p>
+            Di bawah kepemimpinannya, Jepara menjadi kekuatan niaga bahari yang disegani, menjalin persekutuan dengan
+            Johor, Hitu, serta Aceh, mewariskan arsitektur Masjid Mantingan (1559 M) serta seni ukir Jepara, hingga dijuluki
+            <em>Rainha de Japara</em> dan <em>De Kranige Dame</em> dalam catatan Portugis. Pada
+            <strong>10 November 2023</strong>, Pemerintah RI resmi menetapkan beliau sebagai <strong>Pahlawan Nasional Indonesia</strong>.
+          </p>
+        </article>
+        <article class="parchment">
+          <h3>Empat Referensi Sejarah Utama (S1-S4)</h3>
+          <ol style="padding-left:1.2rem; margin:0; display:grid; gap:0.55rem;">
+            <li><strong>S1:</strong> Chusnul Hayati, <em>Ratu Kalinyamat: Ratu Jepara yang Pemberani</em> (UNDIP) &amp; Hayati dkk. (2000), <em>Peranan Ratu Kalinyamat di Jepara pada Abad XVI</em>.</li>
+            <li><strong>S2:</strong> Bambang Sulistyanto (2019), <em>Ratu Kalinyamat: Sejarah atau Mitos?</em> (Pusat Penelitian Arkeologi Nasional / Puslit Arkenas).</li>
+            <li><strong>S3:</strong> Sri Wintala Achmad (2020), <em>Melacak Gerakan Perlawanan dan Laku Spiritualitas Ratu Kalinyamat</em> (Yogyakarta: Araska).</li>
+            <li><strong>S4:</strong> Ngatawi El-Zastrow (2020) FIN UNUSIA &amp; Beni Jo (2023) Tirto.id (Penetapan Pahlawan Nasional RI 10 November 2023).</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Pertanyaan Umum (FAQ)</h2>
+          <p>Panduan singkat memainkan Jejak Sang Ratu di browser desktop, HP, maupun perangkat Windows.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Apa itu game Jejak Sang Ratu: Kejayaan Jepara?</summary>
+            <p>Game edukasi sejarah 2D berbasis Godot Engine 4 yang mengajak pemain menelusuri kisah Retna Kencana (Ratu Kalinyamat) sebagai pemimpin maritim Jepara abad ke-16 melalui 3 babak interaktif, 9 catatan arsip sejarah, dan 7 tantangan.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bagaimana kontrol untuk Desktop dan Layar Sentuh / HP?</summary>
+            <p>Di komputer, gunakan tombol <strong>WASD / Panah</strong> (tahan <strong>Shift</strong> untuk berjalan lebih cepat) atau klik langsung lantai peta untuk berjalan otomatis, <strong>E</strong> atau klik objek untuk berinteraksi, <strong>M</strong> untuk Peta Mini, dan <strong>ESC</strong> untuk Menu Pengaturan. Di HP/tablet, nyalakan <strong>Kontrol Sentuh HP: ON</strong> pada Menu Hamburger.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Mengapa setiap dialog dan catatan menampilkan label FAKTA, TRADISI, atau FIKSI GAME?</summary>
+            <p>Agar pemain terbiasa berpikir kritis membedakan data sejarah/arkeologi yang terverifikasi (FAKTA), cerita tutur rakyat atau sastra Babad (TRADISI), dan dialog tokoh pemandu permainan (FIKSI GAME).</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah progres permainan tersimpan otomatis?</summary>
+            <p>Ya. Progres skor, level yang terbuka, 9 arsip sejarah, dan 3 medali penghargaan tersimpan otomatis di browser Anda (IndexedDB) maupun file lokal pada versi Windows Desktop.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <strong style="color:var(--gold-light); font-family:'Cinzel', serif;">Jejak Sang Ratu: Kejayaan Jepara</strong>
+        <p style="margin:0.35rem 0 0;">Dikembangkan oleh Chika Anggraini (Game Designer &amp; PM), Ahmad Zuhri Fahrudin (Game Programmer), dan Diva Anggi Wulan Maulida (UI/UX, Asset &amp; Tester).</p>
+      </div>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
+        <a href="./play/">Mainkan Versi Web</a>
+        <a href="./sitemap.xml">Sitemap</a>
+        <a href="https://github.com/zorowush/GameRatuKalinyamat" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
