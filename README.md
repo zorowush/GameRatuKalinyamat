@@ -90,7 +90,7 @@ GameRatuKalinyamat/
    ```powershell
    python Tests/validate_data.py
    ```
-   (Memeriksa konsistensi JSON, jalur aset, struktur data, dan cakupan glyph font TTF sebanyak **728 checks**).
+   (Memeriksa konsistensi JSON, jalur aset, struktur data, ikon/splash resmi, pengaturan Ultra-HD, dan cakupan glyph font TTF sebanyak **735 checks**).
 4. **Menjalankan Pengujian Headless Godot (Unit Logic + Verifikasi Scene & Mini-Game):**
    ```powershell
    & "D:\Game Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://Tests/TestRunner.tscn --quit

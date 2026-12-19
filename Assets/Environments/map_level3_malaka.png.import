@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/map_level3_malaka.png-9e3343923473a24c6441a54
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.88
 compress/uastc_level=0

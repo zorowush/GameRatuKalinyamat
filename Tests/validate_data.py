@@ -490,7 +490,16 @@ def validate_font_glyph_coverage() -> None:
     check(len(tscn_bad) == 0, f"Scene direct FontFile lacks glyphs: {tscn_bad[:8]}")
 
     pg_txt = (ROOT / "project.godot").read_text(encoding="utf-8")
-    check("window/dpi/allow_hidpi=false" in pg_txt, "project.godot must disable allow_hidpi for crisp lightweight Web/mobile rendering")
+    check("window/dpi/allow_hidpi=true" in pg_txt, "project.godot must enable allow_hidpi=true for Ultra-HD crispness")
+    check('config/icon="res://Assets/UI/app_icon.png"' in pg_txt, "project.godot must use custom game icon res://Assets/UI/app_icon.png")
+    check('boot_splash/image="res://Assets/UI/boot_splash.png"' in pg_txt, "project.godot must configure custom boot_splash/image")
+    for brand_rel in ("Assets/UI/app_icon.png", "Assets/UI/boot_splash.png"):
+        bp = ROOT / brand_rel
+        ok_b = bp.exists() and bp.is_file() and bp.stat().st_size > 0
+        check(ok_b, f"Missing custom branding image: {brand_rel}")
+        if ok_b:
+            bdims = _read_png_dimensions(bp)
+            check(bdims is not None and bdims[0] >= 256 and bdims[1] >= 256, f"Invalid PNG dims for {brand_rel}: {bdims}")
 
 
 def main() -> int:

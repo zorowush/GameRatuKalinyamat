@@ -913,8 +913,6 @@ func _update_objective_compass(locked: bool) -> void:
 
 
 func _get_pixel_crisp_material() -> ShaderMaterial:
-	if OS.has_feature("web"):
-		return null
 	if _pixel_crisp_material != null:
 		return _pixel_crisp_material
 	if not ResourceLoader.exists(PIXEL_CRISP_SHADER_PATH):
