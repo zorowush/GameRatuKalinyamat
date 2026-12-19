@@ -2,7 +2,7 @@
 <html lang="id">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 		<title>Main Online: Jejak Sang Ratu - Kejayaan Jepara (Web HTML5)</title>
 		<meta name="description" content="Mainkan game edukasi sejarah Ratu Kalinyamat: Kejayaan Jepara langsung di browser Anda (HTML5/WebAssembly, gratis, tanpa instalasi).">
 		<meta name="robots" content="index, follow">
@@ -29,6 +29,9 @@ body {
 
 #canvas {
 	display: block;
+	touch-action: none;
+	-webkit-user-select: none;
+	user-select: none;
 }
 
 #canvas:focus {
@@ -121,7 +124,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":31643876,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11445060,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
