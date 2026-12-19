@@ -1,10 +1,19 @@
+![Jejak Sang Ratu: Kejayaan Jepara - Prolog Armada Ratu Kalinyamat](Assets/Cutscenes/cutscene_04_armada.jpg)
+
+<div align="center">
+
 # Jejak Sang Ratu: Kejayaan Jepara
 
-Game edukasi sejarah 2D berbasis **Godot Engine 4 (4.7.2 GL Compatibility, GDScript)** yang mengangkat kisah perjuangan, kepemimpinan maritim, seni ukir, dan keteladanan **Ratu Kalinyamat** (Retna Kencana), penguasa Jepara abad ke-16 dan Pahlawan Nasional RI (ditetapkan 10 November 2023).
+Game edukasi sejarah 2D berbasis **Godot Engine 4.7.2 (GL Compatibility)** yang mengangkat kisah perjuangan, kepemimpinan maritim, seni ukir Mantingan, dan keteladanan **Ratu Kalinyamat** (Retna Kencana), penguasa Jepara abad ke-16 dan Pahlawan Nasional RI (ditetapkan 10 November 2023).
 
-- **Bermain Langsung di Browser (GitHub Pages):** [Halaman Info & SEO](https://zorowush.github.io/GameRatuKalinyamat/) | [Mainkan Game HTML5 (`/play/`)](https://zorowush.github.io/GameRatuKalinyamat/play/)
+[![Play Online](https://img.shields.io/badge/Main_Online-GitHub_Pages-1B6A42?style=for-the-badge)](https://zorowush.github.io/GameRatuKalinyamat/)
+[![Godot Engine](https://img.shields.io/badge/Godot-4.7.2_Stable-478CBF?style=for-the-badge)](https://godotengine.org/)
+[![Code License: MIT](https://img.shields.io/badge/Kode-MIT_License-D9B25F?style=for-the-badge)](LICENSE)
+[![Assets License: CC BY-NC-SA 4.0](https://img.shields.io/badge/Aset-CC_BY--NC--SA_4.0-8C4A27?style=for-the-badge)](LICENSE)
 
-Proyek ini dikembangkan untuk memenuhi tugas PjBL **Mata Kuliah Game Programming** - Prodi Rekayasa Perangkat Lunak (Semester 5), Dosen Pengampu: **A. Faiq Abror** (Periode 23 November - 27 Desember 2026).
+[**Buka Halaman Info & SEO**](https://zorowush.github.io/GameRatuKalinyamat/) | [**Langsung Main di Browser (`/play/`)**](https://zorowush.github.io/GameRatuKalinyamat/play/) | [**Panduan Menjalankan**](CARA_MENJALANKAN.md)
+
+</div>
 
 ---
 
@@ -30,7 +39,7 @@ Proyek ini dikembangkan untuk memenuhi tugas PjBL **Mata Kuliah Game Programming
   2. **Level 2 (Kejayaan Maritim Jepara):** Pelabuhan & Galangan Kapal Jepara. Tantangan 2A: Simulasi Niaga *Commenda* 4 pelabuhan di atas Peta Portolan Nusantara (6 giliran); Tantangan 2B: Simulasi Diplomasi Nusantara (Johor 1550, Hitu 1565, Aceh 1573); Tantangan 2C: Bongkar Muat Rempah (arkade dengan layar briefing & hitung mundur menampung rempah jatuh di dermaga). Lencana: **Ratu Bandar**.
   3. **Level 3 (Armada ke Malaka):** Pesisir & Benteng Malaka. Tantangan 3A: Strategi & Refleksi Objektif Ekspedisi Malaka 1551 & 1574 (Peta Selat Malaka + 5 babak Dewan Perang); Tantangan 3B: Galeri Warisan dengan 6 foto/rekonstruksi nyata (Masjid Mantingan 1559, Seni Ukir Jepara, Benteng Kalinyamat) + Evaluasi 10 Soal & Epilog. Lencana: **De Kranige Dame** (skor kuis >= 70%).
 - **Sistem Skor:** Misi Utama selesai `+30` | Tantangan/Puzzle/Kuis benar `+10` | Bongkar Muat Rempah (2C) `+35` | Temuan Arsip Sejarah `+5` (9 arsip total) | Jawaban salah `0` (disertai umpan balik korektif & opsi coba lagi).
-- **Menu Hamburger Side Drawer & Pengaturan Audio:** Tombol tunggal `Menu` (ikon hamburger) di Menu Utama dan HUD Gameplay membuka panel samping kanan dengan slider terpisah `Musik Latar (BGM)` (`0-100%`) dan `Efek Suara (SFX)` (`0-100%`), toggle cepat `Suara: Aktif/Bisu`, `Mode Layar: Layar Penuh/Jendela`, `Kontrol Sentuh HP: ON/OFF`, kartu ringkasan **Progres Permainan**, serta aksi kontekstual (`Reset Progres` di Menu Utama; `Lanjutkan Bermain`, `Petunjuk Singkat`, `Kembali ke Menu Utama` saat bermain).
+- **Menu Hamburger Side Drawer & Pengaturan Audio:** Tombol tunggal `Menu` di Menu Utama dan HUD Gameplay membuka panel samping kanan dengan slider terpisah `Musik Latar (BGM)` (`0-100%`) dan `Efek Suara (SFX)` (`0-100%`), toggle cepat `Suara: Aktif/Bisu`, `Mode Layar: Layar Penuh/Jendela`, `Kontrol Sentuh HP: ON/OFF`, kartu ringkasan **Progres Permainan**, serta aksi kontekstual.
 - **Visual, Audio & Penyimpanan:** Palet Hijau Keraton, Emas & Lontar; font SIL OFL (`Cinzel`, `Lora`, `Plus Jakarta Sans`); **4 ilustrasi sinematik full-art 16:9 Opening Cutscene** (efek *Ken Burns* + crossfade); **3 medali penghargaan berukir emas seragam**; 3 map top-down pixel-art + peta portolan Nusantara + 6 foto/rekonstruksi warisan + sprite karakter 4 arah + 6 trek BGM OGG Vorbis + SFX; scene `MainMenu.tscn`, `SplashScreen.tscn`, dan `Level1-3.tscn` dapat disunting langsung di Editor 2D Godot; save/load otomatis pada `user://save_data.json` (Windows Desktop & Web HTML5).
 
 ---
@@ -51,13 +60,14 @@ Proyek ini dikembangkan untuk memenuhi tugas PjBL **Mata Kuliah Game Programming
 
 ```text
 GameRatuKalinyamat/
-├── Assets/              # Audio (6 BGM OGG & SFX), Characters (sprite 4 arah & potret), Cutscenes (4 ilustrasi penuh 16:9), Environments (3 map HD-2D), Fonts (SIL OFL), Heritage (6 foto warisan), Objects, UI (peta portolan & medali emas)
+├── Assets/              # Audio (6 BGM OGG & SFX), Characters, Cutscenes (4 lukisan 16:9), Environments (3 map HD-2D), Fonts (SIL OFL), Heritage (6 foto nyata), Objects, UI (peta portolan & medali emas)
 ├── Data/                # Konten JSON terpisah dari kode (Dialogues, Historical_Data, Missions)
-├── Resources/           # Shader pixel_crisp.gdshader & resource tambahan
+├── Resources/           # Shader pixel_crisp.gdshader & TileSet map_collision_tileset.tres
 ├── Scenes/              # 20 scene Godot (.tscn): Main, UI, Characters, Interactables, Challenges, Levels
 ├── Scripts/             # Skrip GDScript: Arcade, Autoload, Missions, Player, Puzzle, Strategy, Systems, Tools, UI
-├── Tests/               # validate_data.py (validasi JSON/struktur) & TestRunner.tscn / run_godot_tests.gd (unit/scene test headless)
-├── docs/                # Dokumentasi proyek, handoff, log bug, laporan mingguan, draft BAB III
+├── Tests/               # validate_data.py (validasi JSON/struktur), TestRunner.tscn / run_godot_tests.gd, & TrailerDirector
+├── docs/                # Dokumentasi proyek, handoff, log bug, panduan build/deploy, laporan mingguan, draft BAB III
+├── LICENSE              # Dual-License: MIT (kode) & CC BY-NC-SA 4.0 (aset visual, audio, naskah)
 ├── CARA_MENJALANKAN.md  # Panduan cepat menjalankan proyek untuk anggota tim
 ├── project.godot        # Konfigurasi Godot 4.7.2 (1280x720, GL Compatibility, Input Map, Autoloads)
 └── export_presets.cfg   # Preset export Windows Desktop (.exe) & Web (HTML5 single-thread)
@@ -75,7 +85,7 @@ GameRatuKalinyamat/
    ```
 2. **Membuka di Godot Engine 4.7.2 (GL Compatibility):**
    - Buka Godot Engine -> *Import* -> pilih `project.godot` -> tunggu proses impor aset selesai -> jalankan (`F5`).
-   - Lihat juga panduan ringkas di [CARA_MENJALANKAN.md](CARA_MENJALANKAN.md).
+   - Lihat juga panduan ringkas di [CARA_MENJALANKAN.md](CARA_MENJALANKAN.md) serta panduan ekspor di [docs/04_build_and_deploy_guide.md](docs/04_build_and_deploy_guide.md).
 3. **Menjalankan Validasi Data Otomatis (Python 3):**
    ```powershell
    python Tests/validate_data.py
@@ -85,7 +95,7 @@ GameRatuKalinyamat/
    ```powershell
    & "D:\Game Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://Tests/TestRunner.tscn --quit
    ```
-   (Menjalankan **392 pengujian** otomatis across **16 suite** untuk autoload, sistem misi, dialog, Opening Cutscene 4 babak, 3 medali emas, seluruh 20 scene, 7 tantangan, peta portolan/foto, OGG audio, dan regresi UI/HUD).
+   (Menjalankan **395 pengujian** otomatis pada **16 suite** untuk autoload, sistem misi, dialog, Opening Cutscene 4 babak, 3 medali emas, seluruh 20 scene, 7 tantangan, peta portolan/foto, OGG audio, watermark, dan regresi UI/HUD).
 
 ---
 
@@ -95,3 +105,17 @@ GameRatuKalinyamat/
 - **S2:** Bambang Sulistyanto (2019), *"Ratu Kalinyamat: Sejarah atau Mitos?"* (Puslit Arkenas).
 - **S3:** Sri Wintala Achmad (2020), *"Melacak Gerakan Perlawanan dan Laku Spiritualitas Ratu Kalinyamat"* (Araska).
 - **S4:** Ngatawi El-Zastrow (2020) FIN UNUSIA & Beni Jo (2023) Tirto.id (Penetapan Pahlawan Nasional RI 10 November 2023).
+
+---
+
+## Lisensi, Hak Cipta & Atribusi
+
+Proyek ini menggunakan skema **Dual-License** (rincian lengkap tersedia pada berkas [LICENSE](LICENSE)):
+
+| Komponen | Direktori | Lisensi | Ketentuan Singkat |
+| :--- | :--- | :--- | :--- |
+| **Kode Sumber** | `Scripts/`, `Scenes/`, `Tests/`, `Resources/` | **MIT License** | Bebas dipelajari dan digunakan ulang dengan mencantumkan atribusi hak cipta tim pengembang. |
+| **Aset Kreatif & Naskah** | `Assets/` (non-font), `Data/`, `builds/video/` | **CC BY-NC-SA 4.0** | Bebas dibagikan untuk keperluan non-komersial/edukasi dengan wajib kredit sumber & dilarang diperjualbelikan tanpa izin. |
+| **Tipografi** | `Assets/Fonts/` | **SIL OFL 1.1** | Mengikuti lisensi terbuka SIL Open Font License (`Cinzel`, `Lora`, `Plus Jakarta Sans`). |
+
+Copyright (c) 2026 **Tim Pengembang Jejak Sang Ratu** (Chika Anggraini, Ahmad Zuhri Fahrudin, Diva Anggi Wulan Maulida).

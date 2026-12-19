@@ -438,6 +438,15 @@ theme_override_font_sizes/font_size = 13
 text = "J E P A R A   /   A B A D   K E - 1 6"
 horizontal_alignment = 1
 
+[node name="WatermarkLabel" type="Label" parent="CenterColumn"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.89, 0.83, 0.69, 0.58)
+theme_override_fonts/font = ExtResource("16_font_ui")
+theme_override_font_sizes/font_size = 10
+text = "© 2026 Tim Pengembang Jejak Sang Ratu  |  Kode: MIT  |  Aset: CC BY-NC-SA 4.0"
+horizontal_alignment = 1
+
 [node name="ConfirmResetDialog" type="ConfirmationDialog" parent="."]
 title = "Konfirmasi Reset Progres"
 ok_button_text = "Ya, Reset"

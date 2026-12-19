@@ -45,6 +45,7 @@ def run_ffmpeg(ffmpeg_exe: str, args: list[str], capture: bool = False) -> subpr
     cmd = [ffmpeg_exe, *args]
     return subprocess.run(
         cmd,
+        cwd=str(ROOT),
         check=True,
         capture_output=capture,
         text=True,
@@ -90,9 +91,15 @@ def main() -> int:
         if "Duration:" in line or "Stream #" in line:
             print(line.strip())
 
-    # 2. Mix 4 crossfaded BGM tracks & transcode video to 1280x720 30 FPS H.264/AAC MP4
+    # 2. Mix 4 crossfaded BGM tracks & transcode video to 1280x720 30 FPS H.264/AAC MP4 + subtle watermark
+    wm_filter = (
+        "drawtext=fontfile='Assets/Fonts/PlusJakartaSans.ttf':"
+        "text='© 2026 Jejak Sang Ratu • zorowush.github.io/GameRatuKalinyamat':"
+        "fontsize=14:fontcolor=#F5EAD0@0.62:shadowcolor=black@0.70:shadowx=1:shadowy=1:"
+        "x=w-tw-18:y=h-th-14"
+    )
     filter_complex = (
-        "[0:v]scale=1280:720:flags=lanczos,fps=30,format=yuv420p[vout];"
+        f"[0:v]scale=1280:720:flags=lanczos,fps=30,{wm_filter},format=yuv420p[vout];"
         "[1:a]atrim=0:18.7,asetpts=PTS-STARTPTS,"
         "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
         "afade=t=in:st=0:d=1.2[a1];"

@@ -1105,4 +1105,13 @@ func _test_v6_final_polish_regressions() -> void:
 		var btex := load(bpath) as Texture2D
 		_assert(btex != null and btex.get_width() >= 128, "Badge medallion must load cleanly: %s" % bpath)
 
+	# v8 License & subtle watermarks
+	_assert(FileAccess.file_exists("res://LICENSE"), "Dual-License LICENSE file must exist at project root")
+	var splash_wm := (load("res://Scenes/Main/SplashScreen.tscn") as PackedScene).instantiate()
+	_assert(splash_wm.find_child("WatermarkLabel", true, false) != null, "SplashScreen must display subtle WatermarkLabel")
+	splash_wm.free()
+	var menu_wm := (load("res://Scenes/Main/MainMenu.tscn") as PackedScene).instantiate()
+	_assert(menu_wm.find_child("WatermarkLabel", true, false) != null, "MainMenu must display subtle WatermarkLabel")
+	menu_wm.free()
+
 	GameManager.reset_progress()

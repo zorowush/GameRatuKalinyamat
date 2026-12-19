@@ -275,3 +275,20 @@ theme_override_fonts/font = ExtResource("8_font_ui")
 theme_override_font_sizes/font_size = 13
 text = "Klik atau tekan Enter untuk mulai"
 horizontal_alignment = 1
+
+[node name="WatermarkLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -34.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.89, 0.83, 0.69, 0.58)
+theme_override_fonts/font = ExtResource("8_font_ui")
+theme_override_font_sizes/font_size = 11
+text = "© 2026 Jejak Sang Ratu: Kejayaan Jepara  |  Tim Pengembang  |  v1.0"
+horizontal_alignment = 1
