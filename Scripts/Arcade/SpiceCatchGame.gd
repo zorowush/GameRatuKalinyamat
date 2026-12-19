@@ -496,9 +496,10 @@ func _show_summary_modal(won: bool, awarded_bonus: int) -> void:
 		_summary_body.text = (
 			"[center]Muatan kapal jung abad XVI telah dibongkar dengan sigap di Dermaga Jepara.\n\n"
 			+ "[b]Skor Muatan:[/b] %d / %d   •   [b]Kombo Terbaik:[/b] x%d   •   [b]Sisa Ketahanan:[/b] %d / %d\n"
-			+ "[color=#8AF0B2][b]★ %s[/b][/color][/center]"
+			+ "[color=#8AF0B2][b]%s[/b][/color][/center]"
 		) % [_score, _target_score, _best_combo, _durability, _max_durability, bonus_note]
-		_summary_retry_btn.text = "Main Lagi ↻"
+		_summary_retry_btn.text = "Main Lagi"
+		_summary_retry_btn.icon = AssetLoader.get_ui_icon("retry", Color("#FFF7E6"))
 		_summary_close_btn.visible = false
 		_summary_confirm_btn.visible = true
 	else:
@@ -512,7 +513,8 @@ func _show_summary_modal(won: bool, awarded_bonus: int) -> void:
 			+ "[b]Skor Muatan:[/b] %d / %d   •   [b]Kombo Terbaik:[/b] x%d\n"
 			+ "[i]Tips: Bidik Peti Kontrak Commenda (+25) & Cengkih-Pala (+15) secara beruntun untuk mengaktifkan kombo x2 dan x3![/i][/center]"
 		) % [cause, _score, _target_score, _best_combo]
-		_summary_retry_btn.text = "Coba Lagi ↻"
+		_summary_retry_btn.text = "Coba Lagi"
+		_summary_retry_btn.icon = AssetLoader.get_ui_icon("retry", Color("#FFF7E6"))
 		_summary_close_btn.visible = not _won_once
 		_summary_confirm_btn.visible = _won_once
 
@@ -1373,7 +1375,8 @@ func _build_ui() -> void:
 		_durability_icons.append(icon)
 
 	var close_btn := Button.new()
-	close_btn.text = "Tutup ✕"
+	close_btn.text = "Tutup"
+	close_btn.icon = AssetLoader.get_ui_icon("close", Color("#FFF7E6"))
 	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
@@ -1473,7 +1476,8 @@ func _build_ui() -> void:
 
 	_start_btn = Button.new()
 	_start_btn.name = "StartSpiceButton"
-	_start_btn.text = "MULAI BONGKAR MUAT ▶"
+	_start_btn.text = "MULAI BONGKAR MUAT"
+	_start_btn.icon = AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
 	_start_btn.custom_minimum_size = Vector2(280, 46)
 	_start_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_start_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

@@ -85,12 +85,7 @@ func _show_scenario() -> void:
 		_options_box.remove_child(c)
 		c.queue_free()
 
-	var opt_focus_sb := AssetLoader.create_parchment_card_style(10, AssetLoader.COLOR_GOLD)
-	opt_focus_sb.bg_color = Color("#F5E7C8")
-	opt_focus_sb.border_width_left = 5
-	opt_focus_sb.border_width_right = 2
-	opt_focus_sb.border_width_top = 2
-	opt_focus_sb.border_width_bottom = 2
+	var opt_focus_sb := AssetLoader.create_focus_ring_style(AssetLoader.COLOR_GOLD, 4, 2)
 
 	var options: Array = sc.get("options", [])
 	for i in range(options.size()):
@@ -163,21 +158,22 @@ func _on_scenario_option(opt_idx: int) -> void:
 		var gained := GameManager.add_challenge_score(step_id, true)
 		AudioManager.play_sfx("correct")
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
-		_feedback_label.text = "[color=#1B6A42][b]✓ KEPUTUSAN STRATEGIS TEPAT (%s)![/b][/color] " % pts_note + str(chosen.get("feedback", ""))
+		_feedback_label.text = "[color=#1B6A42][b]KEPUTUSAN STRATEGIS TEPAT (%s)![/b][/color] " % pts_note + str(chosen.get("feedback", ""))
 		_apply_disabled_option_styles(opt_idx, opt_idx)
 		_action_btn.visible = true
-		_action_btn.text = "Masuk ke Refleksi Sejarah ▶" if _idx == _scenarios.size() - 1 else "Skenario Berikutnya ▶"
+		_action_btn.icon = AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
+		_action_btn.text = "Masuk ke Refleksi Sejarah" if _idx == _scenarios.size() - 1 else "Skenario Berikutnya"
 	else:
 		_spirit = maxi(0, _spirit - 1)
 		_update_spirit_display()
 		GameManager.add_challenge_score(step_id, false)
 		AudioManager.play_sfx("wrong")
 		if _spirit == 0:
-			_feedback_label.text = "[color=#9E2F24][b]✕ Semangat Armada Habis (0 Poin).[/b][/color] " + str(chosen.get("feedback", "")) + " Tekan 'Pulihkan Armada & Coba Lagi' untuk mengulang babak ini!"
+			_feedback_label.text = "[color=#9E2F24][b]Semangat Armada Habis (0 Poin).[/b][/color] " + str(chosen.get("feedback", "")) + " Tekan 'Pulihkan Armada & Coba Lagi' untuk mengulang babak ini!"
 			_apply_disabled_option_styles(opt_idx, -1)
 			_retry_btn.visible = true
 		else:
-			_feedback_label.text = "[color=#9E2F24][b]✕ Keputusan Berisiko (0 Poin, -1 Semangat).[/b][/color] " + str(chosen.get("feedback", "")) + " Coba pilih strategi lain!"
+			_feedback_label.text = "[color=#9E2F24][b]Keputusan Berisiko (0 Poin, -1 Semangat).[/b][/color] " + str(chosen.get("feedback", "")) + " Coba pilih strategi lain!"
 
 
 func _show_reflection_phase() -> void:
@@ -219,7 +215,8 @@ func _show_reflection_phase() -> void:
 
 	_feedback_label.text = "[color=#614937][i]Centang semua faktor historis yang benar (hati-hati terhadap pernyataan keliru), lalu klik 'Periksa Refleksi'.[/i][/color]"
 	_action_btn.visible = true
-	_action_btn.text = "Periksa Refleksi ✓"
+	_action_btn.text = "Periksa Refleksi"
+	_action_btn.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9"))
 
 
 func _on_action_pressed() -> void:
@@ -250,12 +247,13 @@ func _on_action_pressed() -> void:
 		for fid in _reflection_checks.keys():
 			(_reflection_checks[fid]["box"] as CheckBox).disabled = true
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
-		_feedback_label.text = "[color=#1B6A42][b]✓ REFLEKSI OBJEKTIF TEPAT (%s)![/b][/color] " % pts_note + str(ref_data.get("summary", ""))
-		_action_btn.text = "Selesaikan Tantangan 3A ▶"
+		_feedback_label.text = "[color=#1B6A42][b]REFLEKSI OBJEKTIF TEPAT (%s)![/b][/color] " % pts_note + str(ref_data.get("summary", ""))
+		_action_btn.text = "Selesaikan Tantangan 3A"
+		_action_btn.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9"))
 	else:
 		GameManager.add_challenge_score("l3_exp_reflection", false)
 		AudioManager.play_sfx("wrong")
-		_feedback_label.text = "[color=#9E2F24][b]✕ Pilihan faktor belum sepenuhnya tepat (0 Poin).[/b][/color] Evaluasi kembali mana faktor militer, koordinasi, logistik, dan cuaca yang benar-benar tercatat dalam sejarah."
+		_feedback_label.text = "[color=#9E2F24][b]Pilihan faktor belum sepenuhnya tepat (0 Poin).[/b][/color] Evaluasi kembali mana faktor militer, koordinasi, logistik, dan cuaca yang benar-benar tercatat dalam sejarah."
 
 
 func _on_retry_pressed() -> void:
@@ -316,7 +314,8 @@ func _build_ui() -> void:
 	spirit_pill.add_child(_spirit_label)
 
 	var close_btn := Button.new()
-	close_btn.text = "Tutup ✕"
+	close_btn.text = "Tutup"
+	close_btn.icon = AssetLoader.get_ui_icon("close", Color("#FFF7E6"))
 	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
@@ -437,7 +436,8 @@ func _build_ui() -> void:
 	vbox.add_child(footer)
 
 	_retry_btn = Button.new()
-	_retry_btn.text = "Pulihkan Armada & Coba Lagi ↻"
+	_retry_btn.text = "Pulihkan Armada & Coba Lagi"
+	_retry_btn.icon = AssetLoader.get_ui_icon("retry", Color("#FFF7E6"))
 	_retry_btn.visible = false
 	_retry_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	_retry_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
@@ -445,7 +445,8 @@ func _build_ui() -> void:
 	footer.add_child(_retry_btn)
 
 	_action_btn = Button.new()
-	_action_btn.text = "Lanjut ▶"
+	_action_btn.text = "Lanjut"
+	_action_btn.icon = AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
 	_action_btn.custom_minimum_size = Vector2(240, 40)
 	_action_btn.visible = false
 	_action_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))

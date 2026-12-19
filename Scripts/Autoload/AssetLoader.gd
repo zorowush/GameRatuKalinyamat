@@ -78,6 +78,11 @@ func _make_font_variation(font_path: String, weight: int, glyph_spacing: int = 0
 	fv.variation_opentype = {"wght": weight}
 	if glyph_spacing != 0:
 		fv.spacing_glyph = glyph_spacing
+	if font_path != FONT_UI_PATH and ResourceLoader.exists(FONT_UI_PATH):
+		var ui_base := load(FONT_UI_PATH) as FontFile
+		if ui_base != null:
+			var fb: Array[Font] = [ui_base]
+			fv.fallbacks = fb
 	_font_cache[key] = fv
 	return fv
 
@@ -316,6 +321,20 @@ func create_button_style(bg_color: Color, border_color: Color = COLOR_GOLD_MUTED
 	return sb
 
 
+func create_focus_ring_style(border_color: Color = COLOR_GOLD, corner_radius: int = 6, border_width: int = 2) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.draw_center = false
+	sb.border_color = border_color
+	sb.set_border_width_all(border_width)
+	sb.border_width_left = maxi(border_width, 4)
+	sb.set_corner_radius_all(corner_radius)
+	sb.expand_margin_left = 1
+	sb.expand_margin_right = 1
+	sb.expand_margin_top = 1
+	sb.expand_margin_bottom = 1
+	return sb
+
+
 func create_badge_style(source_tag: String) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = get_tag_color(source_tag)
@@ -360,6 +379,7 @@ func build_theme() -> Theme:
 	theme.set_stylebox("hover", "Button", create_button_style(COLOR_TERRACOTTA.lightened(0.14), COLOR_CREAM))
 	theme.set_stylebox("pressed", "Button", create_button_style(COLOR_TERRACOTTA_DARK, COLOR_GOLD))
 	theme.set_stylebox("disabled", "Button", create_button_style(Color("#3C352E"), Color("#6E6357")))
+	theme.set_stylebox("focus", "Button", create_focus_ring_style(COLOR_GOLD, 6, 2))
 	theme.set_color("font_color", "Button", COLOR_CREAM)
 	theme.set_color("font_hover_color", "Button", Color.WHITE)
 	theme.set_color("font_pressed_color", "Button", COLOR_GOLD)
@@ -441,7 +461,7 @@ func get_ui_icon(icon_name: String, col: Color = Color("#F9DF8C")) -> Texture2D:
 					if x1 + 1 < sz:
 						img.set_pixel(x1 + 1, y1, err_col)
 						img.set_pixel(x1 + 1, y2, err_col)
-		"reset":
+		"reset", "retry":
 			for deg in range(35, 315, 5):
 				var rad := deg_to_rad(float(deg))
 				var px := int(roundf(12.0 + cos(rad) * 7.0))
@@ -453,6 +473,104 @@ func get_ui_icon(icon_name: String, col: Color = Color("#F9DF8C")) -> Texture2D:
 				img.set_pixel(16 - k, 5 + k, col)
 				img.set_pixel(16, 5 + k, col)
 				img.set_pixel(16 - k, 9, col)
+		"arrow_right":
+			var rim_col := Color("#1E120A")
+			for x in range(7, 19):
+				var span := clampi(int(ceilf(float(17 - x) * 0.56)), 0, 5)
+				if x == 7:
+					for y in range(6, 19):
+						img.set_pixel(x, y, rim_col)
+				elif x == 18:
+					img.set_pixel(x, 12, rim_col)
+				else:
+					img.set_pixel(x, 12 - span - 1, rim_col)
+					img.set_pixel(x, 12 + span + 1, rim_col)
+			for x in range(8, 18):
+				var span := clampi(int(ceilf(float(17 - x) * 0.56)), 0, 5)
+				for y in range(12 - span, 12 + span + 1):
+					img.set_pixel(x, y, col)
+		"arrow_down":
+			for y in range(8, 16):
+				var span := clampi(7 - (y - 8), 0, 6)
+				for x in range(12 - span, 12 + span + 1):
+					img.set_pixel(clampi(x, 0, sz - 1), y, col)
+		"play":
+			for x in range(7, 18):
+				var span := clampi(int(ceilf(float(17 - x) * 0.62)), 0, 6)
+				for y in range(12 - span, 12 + span + 1):
+					img.set_pixel(x, clampi(y, 0, sz - 1), col)
+		"back":
+			for x in range(6, 17):
+				var span := clampi(int(ceilf(float(x - 6) * 0.62)), 0, 6)
+				for y in range(12 - span, 12 + span + 1):
+					img.set_pixel(x, clampi(y, 0, sz - 1), col)
+		"check":
+			var p0 := Vector2(5.0, 12.5)
+			var p1 := Vector2(9.5, 17.0)
+			var p2 := Vector2(18.5, 7.0)
+			for y in range(sz):
+				for x in range(sz):
+					var pt := Vector2(float(x), float(y))
+					var d1 := pt.distance_to(Geometry2D.get_closest_point_to_segment(pt, p0, p1))
+					var d2 := pt.distance_to(Geometry2D.get_closest_point_to_segment(pt, p1, p2))
+					if minf(d1, d2) <= 1.35:
+						img.set_pixel(x, y, col)
+		"check_badge":
+			var c := Vector2(11.5, 11.5)
+			var p0 := Vector2(7.0, 12.0)
+			var p1 := Vector2(10.2, 15.2)
+			var p2 := Vector2(16.5, 8.2)
+			for y in range(sz):
+				for x in range(sz):
+					var pt := Vector2(float(x), float(y))
+					var dist := pt.distance_to(c)
+					if dist <= 11.2:
+						if dist > 9.9:
+							img.set_pixel(x, y, Color("#0D2618"))
+						elif dist > 8.3:
+							img.set_pixel(x, y, col)
+						else:
+							var d1 := pt.distance_to(Geometry2D.get_closest_point_to_segment(pt, p0, p1))
+							var d2 := pt.distance_to(Geometry2D.get_closest_point_to_segment(pt, p1, p2))
+							if minf(d1, d2) <= 1.25:
+								img.set_pixel(x, y, Color("#F8FFF9"))
+							else:
+								img.set_pixel(x, y, Color("#1B6A42"))
+		"close":
+			var a1 := Vector2(6.5, 6.5)
+			var b1 := Vector2(17.5, 17.5)
+			var a2 := Vector2(6.5, 17.5)
+			var b2 := Vector2(17.5, 6.5)
+			for y in range(sz):
+				for x in range(sz):
+					var pt := Vector2(float(x), float(y))
+					var d1 := pt.distance_to(Geometry2D.get_closest_point_to_segment(pt, a1, b1))
+					var d2 := pt.distance_to(Geometry2D.get_closest_point_to_segment(pt, a2, b2))
+					if minf(d1, d2) <= 1.35:
+						img.set_pixel(x, y, col)
+		"anchor":
+			# Cincin atas jangkar
+			for y in range(3, 9):
+				for x in range(9, 16):
+					var d := Vector2(float(x), float(y)).distance_to(Vector2(12.0, 5.5))
+					if d >= 1.3 and d <= 2.9:
+						img.set_pixel(x, y, col)
+			# Batang vertikal & palang horizontal
+			for y in range(8, 19):
+				img.set_pixel(11, y, col)
+				img.set_pixel(12, y, col)
+			for x in range(8, 16):
+				img.set_pixel(x, 10, col)
+				img.set_pixel(x, 11, col)
+			# Lengan bawah jangkar melengkung & ujung kait
+			for y in range(13, 21):
+				for x in range(4, 20):
+					var d := Vector2(float(x), float(y)).distance_to(Vector2(11.5, 13.5))
+					if d >= 5.2 and d <= 7.1 and y >= 14:
+						img.set_pixel(x, y, col)
+			for k in range(3):
+				img.set_pixel(5 + k, 13 + k, col)
+				img.set_pixel(18 - k, 13 + k, col)
 		"pause":
 			for y in range(5, 19):
 				for x in [6, 7, 8, 9, 14, 15, 16, 17]:

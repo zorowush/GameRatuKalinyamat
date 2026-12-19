@@ -266,7 +266,7 @@ theme_override_styles/normal = SubResource("StyleBoxTexture_wood_normal")
 theme_override_styles/hover = SubResource("StyleBoxTexture_wood_hover")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_wood_pressed")
 theme_override_styles/focus = SubResource("StyleBoxTexture_wood_hover")
-text = "MASUK KE MENU UTAMA  ▶"
+text = "MASUK KE MENU UTAMA"
 
 [node name="HintLabel" type="Label" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent"]
 layout_mode = 2

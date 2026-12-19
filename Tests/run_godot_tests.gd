@@ -261,7 +261,8 @@ func _test_dialogue_manager_edge_cases() -> void:
 	DialogueManager.call("_on_next_pressed") # line 1 -> 2
 	DialogueManager.call("_on_next_pressed") # line 2 -> 3 (choices)
 	DialogueManager.call("_on_choice_selected", "asked_labels", "Test reply")
-	_assert(DialogueManager.get("_next_button").text == "Selesai ✓", "Final line after choice reply must show 'Selesai ✓'")
+	var dlg_next: Button = DialogueManager.get("_next_button")
+	_assert(dlg_next.text == "Selesai" and dlg_next.icon != null, "Final line after choice reply must show 'Selesai' with check icon")
 	DialogueManager.call("_on_next_pressed") # finish
 	_assert(not DialogueManager.is_dialogue_active(), "Dialogue closes after final next")
 	_assert(finished_fired[0] == true and captured_flags.has("asked_labels"), "Normal dialogue finish emits signal & chosen flags")
@@ -1013,6 +1014,9 @@ func _test_v6_final_polish_regressions() -> void:
 	if choices_box != null and choices_box.get_child_count() >= 1:
 		var cbtn := choices_box.get_child(0) as Button
 		_assert(cbtn.has_theme_stylebox_override("focus"), "Dialogue choice button must override focus stylebox (Bug #11)")
+		var cfocus_sb := cbtn.get_theme_stylebox("focus") as StyleBoxFlat
+		_assert(cfocus_sb != null and not cfocus_sb.draw_center, "Dialogue choice focus stylebox must use transparent draw_center=false (v9)")
+		_assert(cbtn.icon != null, "Dialogue choice button must display crisp icon texture (v9)")
 		_assert(cbtn.has_theme_color_override("font_focus_color") and cbtn.get_theme_color("font_focus_color").get_luminance() < 0.35, "Dialogue choice font_focus_color must stay dark ink (Bug #11)")
 	DialogueManager.close_dialogue(false)
 
@@ -1113,5 +1117,54 @@ func _test_v6_final_polish_regressions() -> void:
 	var menu_wm := (load("res://Scenes/Main/MainMenu.tscn") as PackedScene).instantiate()
 	_assert(menu_wm.find_child("WatermarkLabel", true, false) != null, "MainMenu must display subtle WatermarkLabel")
 	menu_wm.free()
+
+	# v9 In-bundle font fallbacks, transparent focus rings, & completed spot icon badge
+	var fv_disp := AssetLoader.get_font_display(true) as FontVariation
+	var fv_serif := AssetLoader.get_font_serif(false, false) as FontVariation
+	_assert(fv_disp != null and fv_disp.fallbacks.size() >= 1, "Display font must fallback to PlusJakartaSans (v9)")
+	_assert(fv_serif != null and fv_serif.fallbacks.size() >= 1, "Serif font must fallback to PlusJakartaSans (v9)")
+
+	var spot_v9 := (load("res://Scenes/Interactables/InteractableSpot.tscn") as PackedScene).instantiate()
+	add_child(spot_v9)
+	spot_v9.call("setup", "v9_spot", "Uji Badge", "npc", "")
+	spot_v9.call("set_completed", true)
+	var badge_node := spot_v9.find_child("StatusBadge", true, false) as TextureRect
+	_assert(badge_node != null and badge_node.visible and badge_node.texture != null, "Completed InteractableSpot must show TextureRect StatusBadge (v9)")
+	remove_child(spot_v9)
+	spot_v9.free()
+
+	var q_v9 := (load("res://Scenes/Challenges/HeritageQuizGame.tscn") as PackedScene).instantiate()
+	add_child(q_v9)
+	q_v9.call("_start_quiz")
+	var q_box := q_v9.get("_q_options_box") as VBoxContainer
+	_assert(q_box != null and q_box.get_child_count() > 0, "HeritageQuizGame options populated")
+	if q_box != null and q_box.get_child_count() > 0:
+		var qb := q_box.get_child(0) as Button
+		var qfs := qb.get_theme_stylebox("focus") as StyleBoxFlat
+		_assert(qfs != null and not qfs.draw_center, "HeritageQuizGame focus stylebox must have draw_center=false (v9)")
+	remove_child(q_v9)
+	q_v9.free()
+
+	var d_v9 := (load("res://Scenes/Challenges/DiplomacyGame.tscn") as PackedScene).instantiate()
+	add_child(d_v9)
+	var d_box := d_v9.get("_options_box") as VBoxContainer
+	_assert(d_box != null and d_box.get_child_count() > 0, "DiplomacyGame options populated")
+	if d_box != null and d_box.get_child_count() > 0:
+		var db := d_box.get_child(0) as Button
+		var dfs := db.get_theme_stylebox("focus") as StyleBoxFlat
+		_assert(dfs != null and not dfs.draw_center, "DiplomacyGame focus stylebox must have draw_center=false (v9)")
+	remove_child(d_v9)
+	d_v9.free()
+
+	var e_v9 := (load("res://Scenes/Challenges/ExpeditionStrategyGame.tscn") as PackedScene).instantiate()
+	add_child(e_v9)
+	var e_box := e_v9.get("_options_box") as VBoxContainer
+	_assert(e_box != null and e_box.get_child_count() > 0, "ExpeditionStrategyGame options populated")
+	if e_box != null and e_box.get_child_count() > 0:
+		var eb := e_box.get_child(0) as Button
+		var efs := eb.get_theme_stylebox("focus") as StyleBoxFlat
+		_assert(efs != null and not efs.draw_center, "ExpeditionStrategyGame focus stylebox must have draw_center=false (v9)")
+	remove_child(e_v9)
+	e_v9.free()
 
 	GameManager.reset_progress()

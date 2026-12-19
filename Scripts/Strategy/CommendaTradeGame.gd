@@ -86,7 +86,7 @@ func _reset_port_button_styles() -> void:
 			var b := child as Button
 			b.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
 			b.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
-			b.add_theme_stylebox_override("focus", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+			b.add_theme_stylebox_override("focus", AssetLoader.create_focus_ring_style(AssetLoader.COLOR_GOLD, 6, 2))
 			b.add_theme_color_override("font_color", Color("#FFF6E3"))
 			b.add_theme_color_override("font_focus_color", Color("#FFF6E3"))
 			b.add_theme_color_override("font_hover_color", Color("#FFF8E8"))
@@ -107,7 +107,7 @@ func _on_port_chosen(port_name: String) -> void:
 			_map_widget.call("sail_to_port", port_name, true)
 			_map_widget.set("interactive_enabled", false)
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
-		_feedback_label.text = "[color=#1B6A42][b]✓ RUTE NIAGA TEPAT (%s)![/b][/color] " % pts_note + str(turn.get("feedback_correct", ""))
+		_feedback_label.text = "[color=#1B6A42][b]RUTE NIAGA TEPAT (%s)![/b][/color] " % pts_note + str(turn.get("feedback_correct", ""))
 		for child in _ports_row.get_children():
 			if child is Button:
 				var b := child as Button
@@ -120,13 +120,18 @@ func _on_port_chosen(port_name: String) -> void:
 					b.add_theme_color_override("font_disabled_color", Color("#5B4736"))
 		_set_port_buttons_disabled(true)
 		_next_btn.visible = true
-		_next_btn.text = "Selesai & Simpan Hasil ✓" if _turn_idx == _turns.size() - 1 else "Giliran Berikutnya ▶"
+		if _turn_idx == _turns.size() - 1:
+			_next_btn.text = "Selesai & Simpan Hasil"
+			_next_btn.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9"))
+		else:
+			_next_btn.text = "Giliran Berikutnya"
+			_next_btn.icon = AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
 	else:
 		GameManager.add_challenge_score(step_id, false)
 		AudioManager.play_sfx("wrong")
 		if _map_widget != null:
 			_map_widget.call("sail_to_port", port_name, false)
-		_feedback_label.text = "[color=#9E2F24][b]✕ Rute Belum Tepat (0 Poin).[/b][/color] " + str(turn.get("feedback_wrong", "")) + " Coba arahkan jung ke bandar lain!"
+		_feedback_label.text = "[color=#9E2F24][b]Rute Belum Tepat (0 Poin).[/b][/color] " + str(turn.get("feedback_wrong", "")) + " Coba arahkan jung ke bandar lain!"
 
 
 func _on_next_pressed() -> void:
@@ -182,7 +187,8 @@ func _build_ui() -> void:
 	header.add_child(title)
 
 	var close_btn := Button.new()
-	close_btn.text = "Tutup ✕"
+	close_btn.text = "Tutup"
+	close_btn.icon = AssetLoader.get_ui_icon("close", Color("#FFF7E6"))
 	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
@@ -337,7 +343,8 @@ func _build_ui() -> void:
 	for p in ports:
 		var pname := str(p)
 		var btn := Button.new()
-		btn.text = "⚓  " + pname
+		btn.text = pname
+		btn.icon = AssetLoader.get_ui_icon("anchor", Color("#F9DF8C"))
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size = Vector2(0, 42)
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -367,7 +374,8 @@ func _build_ui() -> void:
 	vbox.add_child(footer)
 
 	_next_btn = Button.new()
-	_next_btn.text = "Giliran Berikutnya ▶"
+	_next_btn.text = "Giliran Berikutnya"
+	_next_btn.icon = AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
 	_next_btn.custom_minimum_size = Vector2(230, 40)
 	_next_btn.visible = false
 	_next_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))

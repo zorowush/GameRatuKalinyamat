@@ -66,7 +66,7 @@ func _on_verify_pressed() -> void:
 		var gained := GameManager.add_challenge_score("l1_tapa_solved", true)
 		AudioManager.play_sfx("correct")
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
-		_feedback_label.text = "[color=#1B6A42][b]✓ ANALISIS KRITIS TEPAT (%s)![/b][/color] " % pts_note + fb
+		_feedback_label.text = "[color=#1B6A42][b]ANALISIS KRITIS TEPAT (%s)![/b][/color] " % pts_note + fb
 		for cid in _evidence_checks.keys():
 			(_evidence_checks[cid] as CheckBox).disabled = true
 		for btn in _conclusion_buttons:
@@ -76,7 +76,7 @@ func _on_verify_pressed() -> void:
 	else:
 		GameManager.add_challenge_score("l1_tapa_solved", false)
 		AudioManager.play_sfx("wrong")
-		_feedback_label.text = "[color=#9E2F24][b]✕ Belum Tepat (0 Poin).[/b][/color] " + fb + " Silakan tinjau kembali keempat bukti di atas dan coba lagi!"
+		_feedback_label.text = "[color=#9E2F24][b]Belum Tepat (0 Poin).[/b][/color] " + fb + " Silakan tinjau kembali keempat bukti di atas dan coba lagi!"
 
 
 func _build_ui() -> void:
@@ -120,7 +120,8 @@ func _build_ui() -> void:
 	header.add_child(title)
 
 	var close_btn := Button.new()
-	close_btn.text = "Tutup ✕"
+	close_btn.text = "Tutup"
+	close_btn.icon = AssetLoader.get_ui_icon("close", Color("#FFF7E6"))
 	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
@@ -249,7 +250,8 @@ func _build_ui() -> void:
 	vbox.add_child(footer)
 
 	_verify_btn = Button.new()
-	_verify_btn.text = "Verifikasi Analisis ✓"
+	_verify_btn.text = "Verifikasi Analisis"
+	_verify_btn.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9"))
 	_verify_btn.custom_minimum_size = Vector2(210, 40)
 	_verify_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	_verify_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))

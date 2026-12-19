@@ -191,16 +191,13 @@ func _show_current_line() -> void:
 	if choices is Array and not choices.is_empty():
 		_choices_box.visible = true
 		_next_button.visible = false
-		var choice_focus_sb := AssetLoader.create_parchment_card_style(6, AssetLoader.COLOR_GOLD)
-		choice_focus_sb.bg_color = Color("#F5E7C8")
-		choice_focus_sb.border_width_left = 5
-		choice_focus_sb.border_width_right = 2
-		choice_focus_sb.border_width_top = 2
-		choice_focus_sb.border_width_bottom = 2
+		var choice_focus_sb := AssetLoader.create_focus_ring_style(AssetLoader.COLOR_GOLD, 6, 2)
 		for c in choices:
 			if c is Dictionary:
 				var btn := Button.new()
-				btn.text = "▸  " + str(c.get("text", "Lanjut"))
+				btn.text = str(c.get("text", "Lanjut"))
+				btn.icon = AssetLoader.get_ui_icon("arrow_right", AssetLoader.COLOR_GOLD)
+				btn.expand_icon = false
 				btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -223,9 +220,17 @@ func _show_current_line() -> void:
 	else:
 		_choices_box.visible = false
 		_next_button.visible = true
-		_next_button.text = "Selesai ✓" if _current_index == _lines.size() - 1 else "Lanjut ▶"
+		_set_next_button_state(_current_index == _lines.size() - 1)
 
 	_begin_typewriter(text)
+
+
+func _set_next_button_state(is_final: bool) -> void:
+	if _next_button == null:
+		return
+	_next_button.text = "Selesai" if is_final else "Lanjut"
+	_next_button.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9")) if is_final else AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
+	_next_button.expand_icon = false
 
 
 func _on_choice_selected(flag: String, reply: String) -> void:
@@ -238,7 +243,7 @@ func _on_choice_selected(flag: String, reply: String) -> void:
 			child.queue_free()
 		_choices_box.visible = false
 		_next_button.visible = true
-		_next_button.text = "Selesai ✓" if _current_index == _lines.size() - 1 else "Lanjut ▶"
+		_set_next_button_state(_current_index == _lines.size() - 1)
 		_begin_typewriter(reply)
 	else:
 		_advance_line()
@@ -482,13 +487,14 @@ func _build_overlay_ui() -> void:
 
 	_caret_label = Label.new()
 	_caret_label.text = "▼"
+	_caret_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 	_caret_label.add_theme_font_size_override("font_size", 14)
 	_caret_label.add_theme_color_override("font_color", AssetLoader.COLOR_TERRACOTTA)
 	_caret_label.visible = false
 	footer.add_child(_caret_label)
 
 	_next_button = Button.new()
-	_next_button.text = "Lanjut ▶"
+	_set_next_button_state(false)
 	_next_button.custom_minimum_size = Vector2(142, 36)
 	_next_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_next_button.add_theme_font_override("font", AssetLoader.get_font_ui(true))

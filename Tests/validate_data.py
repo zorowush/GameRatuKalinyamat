@@ -404,6 +404,95 @@ def validate_no_ai_punctuation() -> None:
             check(diamond not in text, f"{rel} still contains template diamond symbol (U+25C6)")
 
 
+def _read_ttf_codepoints(ttf_path: Path) -> set[int]:
+    data = ttf_path.read_bytes()
+    num_tables = struct.unpack(">H", data[4:6])[0]
+    cmap_off = None
+    for i in range(num_tables):
+        tag, _, off, _ = struct.unpack(">4sIII", data[12 + i * 16 : 28 + i * 16])
+        if tag == b"cmap":
+            cmap_off = off
+            break
+    if cmap_off is None:
+        return set()
+    num_sub = struct.unpack(">H", data[cmap_off + 2 : cmap_off + 4])[0]
+    cps: set[int] = set()
+    for i in range(num_sub):
+        _, _, sub_off = struct.unpack(">HHI", data[cmap_off + 4 + i * 8 : cmap_off + 12 + i * 8])
+        st = cmap_off + sub_off
+        fmt = struct.unpack(">H", data[st : st + 2])[0]
+        if fmt == 4:
+            seg_cnt = struct.unpack(">H", data[st + 6 : st + 8])[0] // 2
+            end_codes = struct.unpack(f">{seg_cnt}H", data[st + 14 : st + 14 + 2 * seg_cnt])
+            start_codes = struct.unpack(f">{seg_cnt}H", data[st + 16 + 2 * seg_cnt : st + 16 + 4 * seg_cnt])
+            for s, e in zip(start_codes, end_codes):
+                if s != 0xFFFF:
+                    cps.update(range(s, e + 1))
+        elif fmt == 12:
+            n_groups = struct.unpack(">I", data[st + 12 : st + 16])[0]
+            for g in range(n_groups):
+                s, e, _ = struct.unpack(">III", data[st + 16 + g * 12 : st + 28 + g * 12])
+                cps.update(range(s, e + 1))
+    return cps
+
+
+def validate_font_glyph_coverage() -> None:
+    font_files = {
+        "PlusJakartaSans.ttf": ROOT / "Assets/Fonts/PlusJakartaSans.ttf",
+        "Cinzel.ttf": ROOT / "Assets/Fonts/Cinzel.ttf",
+        "Lora.ttf": ROOT / "Assets/Fonts/Lora.ttf",
+        "Lora-Italic.ttf": ROOT / "Assets/Fonts/Lora-Italic.ttf",
+    }
+    font_cmaps: dict[str, set[int]] = {}
+    for fname, fpath in font_files.items():
+        exists = fpath.exists() and fpath.is_file()
+        check(exists, f"Missing font file: {fpath.relative_to(ROOT)}")
+        if exists:
+            font_cmaps[fname] = _read_ttf_codepoints(fpath)
+
+    ui_cps = font_cmaps.get("PlusJakartaSans.ttf", set())
+    if not ui_cps:
+        return
+
+    scan_files = sorted(DATA_DIR.rglob("*.json")) + sorted(SCRIPTS_DIR.rglob("*.gd")) + sorted(SCENES_DIR.rglob("*.tscn"))
+    bad_hits: list[str] = []
+    for path in scan_files:
+        rel = path.relative_to(ROOT)
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for ln_no, line in enumerate(lines, 1):
+            if path.suffix == ".gd" and line.lstrip().startswith("#"):
+                continue
+            for ch in line:
+                cp = ord(ch)
+                if cp > 127 and cp not in ui_cps:
+                    bad_hits.append(f"{rel}:{ln_no} U+{cp:04X} ({repr(ch)})")
+    check(len(bad_hits) == 0, f"Glyphs missing in Web UI font PlusJakartaSans.ttf: {bad_hits[:8]}")
+
+    # Direct .tscn FontFile overrides must also cover every non-ASCII char in that node's text
+    ext_font_rx = re.compile(r'\[ext_resource\s+type="FontFile".*?path="res://Assets/Fonts/([^"]+)".*?id="([^"]+)"')
+    tscn_bad: list[str] = []
+    for tscn in sorted(SCENES_DIR.rglob("*.tscn")):
+        txt = tscn.read_text(encoding="utf-8")
+        id_to_font = {eid: fname for fname, eid in ext_font_rx.findall(txt)}
+        cur_font: str | None = None
+        for ln_no, line in enumerate(txt.splitlines(), 1):
+            if line.startswith("[node "):
+                cur_font = None
+            elif line.startswith("theme_override_fonts/") and 'ExtResource("' in line:
+                eid = line.split('ExtResource("', 1)[1].split('")', 1)[0]
+                cur_font = id_to_font.get(eid)
+            elif line.startswith("text = ") and cur_font and cur_font in font_cmaps:
+                cps = font_cmaps[cur_font]
+                for ch in line:
+                    cp = ord(ch)
+                    if cp > 127 and cp not in cps:
+                        tscn_bad.append(f"{tscn.relative_to(ROOT)}:{ln_no} {cur_font} lacks U+{cp:04X}")
+    check(len(tscn_bad) == 0, f"Scene direct FontFile lacks glyphs: {tscn_bad[:8]}")
+
+    pg_txt = (ROOT / "project.godot").read_text(encoding="utf-8")
+    check("window/dpi/allow_hidpi=false" in pg_txt, "project.godot must disable allow_hidpi for crisp lightweight Web/mobile rendering")
+
+
 def main() -> int:
     print("=== Validasi Data & Struktur Proyek: Jejak Sang Ratu ===")
     validate_missions()
@@ -418,6 +507,7 @@ def main() -> int:
     validate_required_png_assets()
     validate_v2_polish_resources()
     validate_no_ai_punctuation()
+    validate_font_glyph_coverage()
 
     print(f"Total checks passed: {checks_passed}")
     if errors:

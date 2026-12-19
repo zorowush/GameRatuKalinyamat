@@ -264,13 +264,15 @@ func _make_level_card(spec: Dictionary) -> PanelContainer:
 		play_btn.add_theme_color_override("font_disabled_color", Color("#9C9082"))
 		play_btn.add_theme_stylebox_override("disabled", AssetLoader.create_button_style(Color("#2B2520"), Color("#5C5047")))
 	elif completed:
-		play_btn.text = "Mainkan Ulang ✓"
+		play_btn.text = "Mainkan Ulang"
+		play_btn.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9"))
 		play_btn.add_theme_color_override("font_color", Color("#FFF7E6"))
 		play_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD))
 		play_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, Color("#F9DF8C")))
 		play_btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK.darkened(0.2), AssetLoader.COLOR_GOLD))
 	else:
-		play_btn.text = "Mulai Level %d ▶" % lv_num
+		play_btn.text = "Mulai Level %d" % lv_num
+		play_btn.icon = AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
 		play_btn.add_theme_color_override("font_color", Color("#F8E7BF"))
 		play_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 		play_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))

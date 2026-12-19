@@ -12,8 +12,6 @@ var _intro_played: bool = false
 
 func _ready() -> void:
 	var map_path: String = "res://Assets/Environments/map_level2_pelabuhan.png"
-	if not ResourceLoader.exists(map_path):
-		map_path = "res://Assets/Environments/map_level2_pelabuhan.jpg"
 	init_arena(
 		2,
 		"Level 2: Kejayaan Maritim Jepara (Bandar Niaga & Diplomasi)",

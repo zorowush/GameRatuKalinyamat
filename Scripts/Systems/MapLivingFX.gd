@@ -10,6 +10,7 @@ var world_size: Vector2 = Vector2(1280.0, 720.0)
 
 var _time: float = 0.0
 var _redraw_accum: float = 0.0
+var _redraw_interval: float = REDRAW_INTERVAL
 
 var _water_zones: Array[Dictionary] = []
 var _banners: Array[Dictionary] = []
@@ -30,6 +31,8 @@ var _atmosphere_layer: Node2D = null
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		_redraw_interval = 1.0 / 12.0
 	_ensure_layers()
 
 
@@ -169,6 +172,11 @@ func add_ambient_wildlife(kind: String, count: int, bounds: Rect2) -> void:
 
 func enable_sunbeams_and_clouds(warmth: Color = Color(1.0, 0.90, 0.68)) -> void:
 	_ensure_layers()
+	if OS.has_feature("web"):
+		_atmosphere_enabled = false
+		_sunbeams.clear()
+		_clouds.clear()
+		return
 	_atmosphere_enabled = true
 	_atmosphere_warmth = warmth
 	_sunbeams.clear()
@@ -205,7 +213,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_redraw_accum += delta
-	if _redraw_accum < REDRAW_INTERVAL:
+	if _redraw_accum < _redraw_interval:
 		return
 	var step_dt := _redraw_accum
 	_redraw_accum = 0.0
@@ -320,10 +328,12 @@ func _step_clouds(dt: float) -> void:
 func _draw_water_layer() -> void:
 	if _water_layer == null or _water_zones.is_empty():
 		return
+	var step_mult := 1.5 if OS.has_feature("web") else 1.0
 	for zone in _water_zones:
 		var zr: Rect2 = zone["rect"] as Rect2
 		var is_ocean := bool(zone.get("is_ocean", true))
-		var band_step := 24.0 if is_ocean else 28.0
+		var band_step := (24.0 if is_ocean else 28.0) * step_mult
+		var x_step := (54.0 if is_ocean else 62.0) * step_mult
 		var y_cur := zr.position.y + (20.0 if is_ocean else 12.0)
 		var row_idx := 0
 		while y_cur < zr.end.y - 8.0:
@@ -344,7 +354,7 @@ func _draw_water_layer() -> void:
 						var g2 := Vector2(minf(p2.x, glint_mid + 4.0), y_cur - 0.5)
 						if g2.x > g1.x + 1.0:
 							_water_layer.draw_line(g1, g2, Color(1.0, 0.96, 0.78, alpha * 0.85), 1.5)
-				x_cur += 54.0 if is_ocean else 62.0
+				x_cur += x_step
 			y_cur += band_step
 			row_idx += 1
 
@@ -361,7 +371,7 @@ func _draw_water_layer() -> void:
 					var f_alpha := clampf(0.14 + 0.16 * lap, 0.08, 0.30)
 					if fx2 > x_f + 4.0:
 						_water_layer.draw_line(Vector2(x_f, fy), Vector2(fx2, fy + 0.6), Color(0.95, 0.99, 1.0, f_alpha), 2.2)
-					x_f += 34.0
+					x_f += 34.0 * step_mult
 		else:
 			# Riak cincin lembut di kolam teratai keraton
 			var ring_x := zr.position.x + zr.size.x * 0.35

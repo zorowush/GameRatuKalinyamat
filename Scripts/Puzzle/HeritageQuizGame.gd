@@ -77,12 +77,7 @@ func _show_question() -> void:
 		_q_options_box.remove_child(c)
 		c.queue_free()
 
-	var opt_focus_sb := AssetLoader.create_parchment_card_style(11, AssetLoader.COLOR_GOLD)
-	opt_focus_sb.bg_color = Color("#F5E7C8")
-	opt_focus_sb.border_width_left = 5
-	opt_focus_sb.border_width_right = 2
-	opt_focus_sb.border_width_top = 2
-	opt_focus_sb.border_width_bottom = 2
+	var opt_focus_sb := AssetLoader.create_focus_ring_style(AssetLoader.COLOR_GOLD, 4, 2)
 
 	var options: Array = q.get("options", [])
 	for i in range(options.size()):
@@ -139,11 +134,11 @@ func _on_answer_pressed(opt_idx: int) -> void:
 		var gained := GameManager.add_challenge_score(step_id, true)
 		AudioManager.play_sfx("correct")
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
-		_q_feedback_label.text = "[color=#1B6A42][b]✓ BENAR (%s)![/b][/color] %s [color=#614937][i](Sumber: %s)[/i][/color]" % [pts_note, explanation, reference]
+		_q_feedback_label.text = "[color=#1B6A42][b]BENAR (%s)![/b][/color] %s [color=#614937][i](Sumber: %s)[/i][/color]" % [pts_note, explanation, reference]
 	else:
 		GameManager.add_challenge_score(step_id, false)
 		AudioManager.play_sfx("wrong")
-		_q_feedback_label.text = "[color=#9E2F24][b]✕ Belum Tepat (0 Poin).[/b][/color] %s [color=#614937][i](Sumber: %s)[/i][/color]" % [explanation, reference]
+		_q_feedback_label.text = "[color=#9E2F24][b]Belum Tepat (0 Poin).[/b][/color] %s [color=#614937][i](Sumber: %s)[/i][/color]" % [explanation, reference]
 
 	_q_next_btn.visible = true
 	_q_next_btn.text = "Lihat Hasil Evaluasi ▶" if _q_idx == _questions.size() - 1 else "Soal Berikutnya ▶"
@@ -172,7 +167,7 @@ func _finish_quiz() -> void:
 	if passed:
 		AudioManager.play_sfx("badge")
 		_q_feedback_label.text = (
-			"[color=#1B6A42][b]★ SELAMAT! Anda Lulus Evaluasi (≥ 70%) dan meraih Lencana 'De Kranige Dame'![/b][/color]\n"
+			"[color=#1B6A42][b]SELAMAT! Anda Lulus Evaluasi (≥ 70%) dan meraih Lencana 'De Kranige Dame'![/b][/color]\n"
 			+ "Anda telah memahami kisah, strategi, dan warisan Ratu Kalinyamat secara kritis dan objektif."
 		)
 	else:
@@ -186,7 +181,8 @@ func _finish_quiz() -> void:
 	_q_options_box.add_child(btn_row)
 
 	var retry_btn := Button.new()
-	retry_btn.text = "Ulangi Evaluasi 10 Soal ↻"
+	retry_btn.text = "Ulangi Evaluasi 10 Soal"
+	retry_btn.icon = AssetLoader.get_ui_icon("retry", Color("#FFF7E6"))
 	retry_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
 	retry_btn.pressed.connect(_start_quiz)
 	btn_row.add_child(retry_btn)
@@ -244,7 +240,8 @@ func _build_ui() -> void:
 	header.add_child(title)
 
 	var close_btn := Button.new()
-	close_btn.text = "Tutup ✕"
+	close_btn.text = "Tutup"
+	close_btn.icon = AssetLoader.get_ui_icon("close", Color("#FFF7E6"))
 	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():

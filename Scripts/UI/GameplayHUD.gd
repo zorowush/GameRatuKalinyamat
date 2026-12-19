@@ -121,10 +121,13 @@ func _process(delta: float) -> void:
 	if _is_paused or is_any_overlay_open() or DialogueManager.is_dialogue_active() or not _touch_controls_enabled:
 		_release_all_touch_inputs()
 	_minimap_pulse += delta
+	if _is_paused or is_any_overlay_open() or DialogueManager.is_dialogue_active():
+		return
 	if _minimap_expanded and _minimap_canvas != null and _minimap_canvas.visible:
-		# Peta mini cukup diperbarui sekitar 15 kali per detik (hemat baterai HP & Web)
+		# Peta mini cukup diperbarui sekitar 8-15 kali per detik (hemat baterai HP & Web)
+		var mm_interval := (1.0 / 8.0) if OS.has_feature("web") else (1.0 / 15.0)
 		_minimap_refresh_accum += delta
-		if _minimap_refresh_accum < (1.0 / 15.0):
+		if _minimap_refresh_accum < mm_interval:
 			return
 		_minimap_refresh_accum = 0.0
 		if _minimap_provider.is_valid():
@@ -179,7 +182,8 @@ func _apply_minimap_state() -> void:
 	if _minimap_canvas != null:
 		_minimap_canvas.visible = _minimap_expanded
 	if _minimap_header_btn != null:
-		_minimap_header_btn.text = "Peta [M] ▾" if _minimap_expanded else "Peta [M] ▸"
+		_minimap_header_btn.text = "Peta [M]"
+		_minimap_header_btn.icon = AssetLoader.get_ui_icon("arrow_down" if _minimap_expanded else "arrow_right", Color("#F9DF8C"))
 	if _minimap_panel != null:
 		if _minimap_expanded:
 			_minimap_panel.offset_left = -196
@@ -633,7 +637,8 @@ func _build_hud() -> void:
 
 	_minimap_header_btn = Button.new()
 	_minimap_header_btn.name = "MinimapToggleButton"
-	_minimap_header_btn.text = "Peta [M] ▾"
+	_minimap_header_btn.text = "Peta [M]"
+	_minimap_header_btn.icon = AssetLoader.get_ui_icon("arrow_down", Color("#F9DF8C"))
 	_minimap_header_btn.custom_minimum_size = Vector2(0, 24)
 	_minimap_header_btn.focus_mode = Control.FOCUS_NONE
 	_minimap_header_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -755,7 +760,8 @@ func _build_hud() -> void:
 	at.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ah.add_child(at)
 	var aclose := Button.new()
-	aclose.text = "Tutup ✕"
+	aclose.text = "Tutup"
+	aclose.icon = AssetLoader.get_ui_icon("close", Color("#FFF7E6"))
 	aclose.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	aclose.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	aclose.pressed.connect(func():
@@ -857,7 +863,8 @@ func _build_hud() -> void:
 	apf.add_child(_archive_popup_ref)
 
 	var ap_ok := Button.new()
-	ap_ok.text = "Simpan ke Catatan ✓"
+	ap_ok.text = "Simpan ke Catatan"
+	ap_ok.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9"))
 	ap_ok.custom_minimum_size = Vector2(180, 38)
 	ap_ok.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	ap_ok.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))

@@ -163,7 +163,7 @@ func _on_check_pressed() -> void:
 		var gained := GameManager.add_challenge_score("l1_chronology_solved", true)
 		AudioManager.play_sfx("correct")
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
-		_feedback_label.text = "[color=#1B6A42][b]✓ KRONOLOGI TEPAT (%s)![/b][/color] " % pts_note + str(_data.get("success_summary", ""))
+		_feedback_label.text = "[color=#1B6A42][b]KRONOLOGI TEPAT (%s)![/b][/color] " % pts_note + str(_data.get("success_summary", ""))
 		_check_btn.visible = false
 		_finish_btn.visible = true
 		_render_cards(true)
@@ -172,7 +172,7 @@ func _on_check_pressed() -> void:
 		AudioManager.play_sfx("wrong")
 		var pos_str := ", ".join(wrong_positions.map(func(n): return ROMAN_NUMERALS[n - 1] if n >= 1 and n <= 5 else str(n)))
 		_feedback_label.text = (
-			"[color=#9E2F24][b]✕ Urutan belum tepat (0 Poin).[/b][/color] "
+			"[color=#9E2F24][b]Urutan belum tepat (0 Poin).[/b][/color] "
 			+ "[b]%d dari 5 kartu[/b] sudah berada di posisi benar. Tinjau ulang kartu pada urutan [b]%s[/b]. " % [right_count, pos_str]
 			+ "[i]Petunjuk: Mulai dari peristiwa pemicu dendam Arya Penangsang hingga penobatan penguasa Jepara.[/i]"
 		)
@@ -294,7 +294,7 @@ func _render_cards(show_verified: bool = false) -> void:
 			row.add_child(grip)
 
 			var grip_lbl := Label.new()
-			grip_lbl.text = "Tukar..." if is_selected_swap else "⋮⋮ Seret"
+			grip_lbl.text = "Tukar..." if is_selected_swap else ":: Seret"
 			grip_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			grip_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			grip_lbl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
@@ -345,7 +345,8 @@ func _build_ui() -> void:
 	header.add_child(title)
 
 	var close_btn := Button.new()
-	close_btn.text = "Tutup ✕"
+	close_btn.text = "Tutup"
+	close_btn.icon = AssetLoader.get_ui_icon("close", Color("#FFF7E6"))
 	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
@@ -394,7 +395,8 @@ func _build_ui() -> void:
 	vbox.add_child(footer)
 
 	_check_btn = Button.new()
-	_check_btn.text = "Periksa Urutan ✓"
+	_check_btn.text = "Periksa Urutan"
+	_check_btn.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9"))
 	_check_btn.custom_minimum_size = Vector2(200, 42)
 	_check_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	_check_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))

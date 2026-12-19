@@ -51,12 +51,7 @@ func _show_mission() -> void:
 		_options_box.remove_child(c)
 		c.queue_free()
 
-	var opt_focus_sb := AssetLoader.create_parchment_card_style(12, AssetLoader.COLOR_GOLD)
-	opt_focus_sb.bg_color = Color("#F5E7C8")
-	opt_focus_sb.border_width_left = 5
-	opt_focus_sb.border_width_right = 2
-	opt_focus_sb.border_width_top = 2
-	opt_focus_sb.border_width_bottom = 2
+	var opt_focus_sb := AssetLoader.create_focus_ring_style(AssetLoader.COLOR_GOLD, 4, 2)
 
 	var options: Array = m.get("options", [])
 	for i in range(options.size()):
@@ -96,7 +91,7 @@ func _on_option_chosen(opt_idx: int) -> void:
 		var gained := GameManager.add_challenge_score(step_id, true)
 		AudioManager.play_sfx("correct")
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
-		_feedback_label.text = "[color=#1B6A42][b]✓ KEPUTUSAN DIPLOMATIK TEPAT (%s)![/b][/color] " % pts_note + str(chosen.get("feedback", ""))
+		_feedback_label.text = "[color=#1B6A42][b]KEPUTUSAN DIPLOMATIK TEPAT (%s)![/b][/color] " % pts_note + str(chosen.get("feedback", ""))
 		var children := _options_box.get_children()
 		for ci in range(children.size()):
 			if children[ci] is Button:
@@ -109,11 +104,16 @@ func _on_option_chosen(opt_idx: int) -> void:
 					b.add_theme_stylebox_override("disabled", AssetLoader.create_panel_style(Color("#EAE0CC"), Color("#B8A586"), 4, 1, 12))
 					b.add_theme_color_override("font_disabled_color", Color("#4F3B2B"))
 		_next_btn.visible = true
-		_next_btn.text = "Selesai Diplomasi ✓" if _idx == _missions.size() - 1 else "Sambut Utusan Berikutnya ▶"
+		if _idx == _missions.size() - 1:
+			_next_btn.text = "Selesai Diplomasi"
+			_next_btn.icon = AssetLoader.get_ui_icon("check", Color("#7CF2A9"))
+		else:
+			_next_btn.text = "Sambut Utusan Berikutnya"
+			_next_btn.icon = AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
 	else:
 		GameManager.add_challenge_score(step_id, false)
 		AudioManager.play_sfx("wrong")
-		_feedback_label.text = "[color=#9E2F24][b]✕ Kurang Tepat (0 Poin).[/b][/color] " + str(chosen.get("feedback", "")) + " Pertimbangkan kembali pilihan lainnya!"
+		_feedback_label.text = "[color=#9E2F24][b]Kurang Tepat (0 Poin).[/b][/color] " + str(chosen.get("feedback", "")) + " Pertimbangkan kembali pilihan lainnya!"
 
 
 func _on_next_pressed() -> void:
@@ -163,7 +163,8 @@ func _build_ui() -> void:
 	header.add_child(title)
 
 	var close_btn := Button.new()
-	close_btn.text = "Tutup ✕"
+	close_btn.text = "Tutup"
+	close_btn.icon = AssetLoader.get_ui_icon("close", Color("#FFF7E6"))
 	close_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
 	close_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
 	close_btn.pressed.connect(func():
@@ -253,7 +254,8 @@ func _build_ui() -> void:
 	vbox.add_child(footer)
 
 	_next_btn = Button.new()
-	_next_btn.text = "Sambut Utusan Berikutnya ▶"
+	_next_btn.text = "Sambut Utusan Berikutnya"
+	_next_btn.icon = AssetLoader.get_ui_icon("play", Color("#F9DF8C"))
 	_next_btn.custom_minimum_size = Vector2(240, 40)
 	_next_btn.visible = false
 	_next_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))

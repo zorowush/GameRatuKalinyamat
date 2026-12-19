@@ -47,6 +47,8 @@ var _compass_pill: PanelContainer = null
 var _compass_label: Label = null
 # Titik yang diklik dari jauh: pemain berjalan dulu, lalu interaksi otomatis saat tiba
 var _pending_spot_id: String = ""
+var _last_fade_player_pos: Vector2 = Vector2(-99999.0, -99999.0)
+var _props_fading: bool = true
 
 
 func _exit_tree() -> void:
@@ -343,6 +345,9 @@ func _update_y_sort_prop_fades(delta: float) -> void:
 	if _y_sort_props.is_empty() or player == null or not is_instance_valid(player):
 		return
 	var p_feet: Vector2 = player.global_position
+	if not _props_fading and _last_fade_player_pos.distance_squared_to(p_feet) < 0.25:
+		return
+	_last_fade_player_pos = p_feet
 	var sample_pts: Array[Vector2] = [
 		p_feet + Vector2(0.0, -14.0),
 		p_feet + Vector2(0.0, -34.0),
@@ -350,6 +355,7 @@ func _update_y_sort_prop_fades(delta: float) -> void:
 		p_feet + Vector2(10.0, -24.0),
 	]
 	var lerp_w: float = minf(1.0, delta * 12.0)
+	var still_fading := false
 	for entry in _y_sort_props:
 		var prop_var: Variant = entry.get("node")
 		if not (prop_var is CanvasItem) or not is_instance_valid(prop_var):
@@ -368,6 +374,11 @@ func _update_y_sort_prop_fades(delta: float) -> void:
 					break
 		var target_alpha: float = 0.48 if behind else 1.0
 		prop.modulate.a = lerpf(prop.modulate.a, target_alpha, lerp_w)
+		if absf(prop.modulate.a - target_alpha) > 0.01:
+			still_fading = true
+		elif prop.modulate.a != target_alpha:
+			prop.modulate.a = target_alpha
+	_props_fading = still_fading
 
 
 func _init_living_fx() -> void:
@@ -456,7 +467,8 @@ func _init_ambient_motes() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_ambient_motes.clear()
-	for i in range(28):
+	var mote_count := 10 if OS.has_feature("web") else 28
+	for i in range(mote_count):
 		var seed_v := float((i * 73 + level_number * 31) % 997) / 997.0
 		var seed_y := float((i * 151 + level_number * 19) % 991) / 991.0
 		_ambient_motes.append({
@@ -531,8 +543,9 @@ func is_interaction_locked() -> bool:
 func _process(delta: float) -> void:
 	_ambient_time += delta
 	if _ambient_overlay != null and not _ambient_motes.is_empty() and DisplayServer.get_name() != "headless":
+		var mote_interval := (1.0 / 12.0) if OS.has_feature("web") else (1.0 / 24.0)
 		_ambient_redraw_accum += delta
-		if _ambient_redraw_accum >= (1.0 / 24.0):
+		if _ambient_redraw_accum >= mote_interval:
 			var step_dt := _ambient_redraw_accum
 			_ambient_redraw_accum = 0.0
 			var mote_h := maxf(560.0, world_height - 140.0)
@@ -900,6 +913,8 @@ func _update_objective_compass(locked: bool) -> void:
 
 
 func _get_pixel_crisp_material() -> ShaderMaterial:
+	if OS.has_feature("web"):
+		return null
 	if _pixel_crisp_material != null:
 		return _pixel_crisp_material
 	if not ResourceLoader.exists(PIXEL_CRISP_SHADER_PATH):
