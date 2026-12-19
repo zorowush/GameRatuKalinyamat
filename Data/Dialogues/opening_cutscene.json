@@ -4,39 +4,43 @@
   "slides": [
     {
       "id": "slide_1_jepara",
-      "era_label": "PESISIR UTARA JAWA | ABAD KE-16",
-      "heading": "Bumi Kartini & Tiga Perempuan Agung Jepara",
-      "visual_preset": "maritime_coast",
+      "era_label": "PESISIR UTARA JAWA  |  ABAD KE-16",
+      "heading": "Bandar Niaga Jepara di Fajar Kejayaan",
+      "image": "res://Assets/Cutscenes/cutscene_01_jepara.jpg",
+      "ken_burns": "zoom_in",
       "source_tag": "FAKTA",
-      "reference": "Chusnul Hayati dkk. (2000), UNDIP (S1) & El-Zastrow (2020) (S4)",
-      "narration": "Di pesisir utara Jawa berdiri bandar niaga Jepara. Tanah ini melahirkan tiga perempuan agung Nusantara: Ratu Shima, Ratu Kalinyamat di abad ke-16, dan R.A. Kartini."
+      "reference": "Chusnul Hayati dkk. (2000), UNDIP (S1)",
+      "narration": "Abad ke-16. Di pesisir utara Jawa, Jepara tumbuh menjadi bandar niaga ramai sekaligus galangan kapal jung tangguh di Nusantara."
     },
     {
       "id": "slide_2_demak",
-      "era_label": "KESULTANAN DEMAK | 1546-1549",
-      "heading": "Retna Kencana di Pusaran Konflik Takhta",
-      "visual_preset": "demak_palace",
+      "era_label": "KESULTANAN DEMAK  |  1546-1549",
+      "heading": "Badai Perebutan Takhta Demak",
+      "image": "res://Assets/Cutscenes/cutscene_02_demak.jpg",
+      "ken_burns": "pan_right",
       "source_tag": "FAKTA",
       "reference": "Chusnul Hayati (S1) & Sri Wintala Achmad (2020) (S3)",
-      "narration": "Retna Kencana adalah putri Sultan Trenggana sekaligus cucu Raden Patah. Konflik suksesi Demak merenggut nyawa kakaknya, Sunan Prawata, serta suaminya, Pangeran Hadirin."
+      "narration": "Namun bara suksesi Kesultanan Demak merenggut orang-orang terdekat Retna Kencana, termasuk kakaknya Sunan Prawata dan suaminya, Pangeran Hadirin."
     },
     {
-      "id": "slide_3_kalinyamat",
-      "era_label": "KEJAYAAN JEPARA | 1549-1579",
-      "heading": "Sang Ratu Bandar & Armada Nusantara",
-      "visual_preset": "armada_glory",
+      "id": "slide_3_danaraja",
+      "era_label": "BUKIT DANARAJA  |  LAKU PRIHATIN SIMBOLIS",
+      "heading": "Tekad Baja dari Bukit Danaraja",
+      "image": "res://Assets/Cutscenes/cutscene_03_danaraja.jpg",
+      "ken_burns": "zoom_out",
+      "source_tag": "TRADISI",
+      "reference": "Bambang Sulistyanto (2019), Puslit Arkenas (S2) & Achmad (2020) (S3)",
+      "narration": "Dari duka dan keteguhan hati di Bukit Danaraja, lahir tekad keadilan yang kelak mengantarnya dinobatkan sebagai Ratu Kalinyamat."
+    },
+    {
+      "id": "slide_4_armada",
+      "era_label": "KEJAYAAN JEPARA  |  1549-1579",
+      "heading": "Jejak Sang Ratu Bandar",
+      "image": "res://Assets/Cutscenes/cutscene_04_armada.jpg",
+      "ken_burns": "pan_left",
       "source_tag": "FAKTA",
-      "reference": "Hayati dkk. (2000) (S1); Catatan Portugis Diego de Couto (S1, S2)",
-      "narration": "Retna Kencana naik takhta menjadi Ratu Kalinyamat. Ia memajukan dagang commenda, seni ukir Mantingan, aliansi Johor, Hitu, dan Aceh, serta mengirim armada besar ke Malaka."
-    },
-    {
-      "id": "slide_4_mission",
-      "era_label": "MISI PENYELIDIK SEJARAH",
-      "heading": "Memilah Fakta, Tradisi, dan Tafsir Sejarah",
-      "visual_preset": "historian_briefing",
-      "source_tag": "FIKSI GAME",
-      "reference": "Bambang Sulistyanto (2019), Puslit Arkenas (S2): Pendekatan Literasi Sejarah Game",
-      "narration": "Perhatikan label di setiap arsip dan dialog: [FAKTA] untuk catatan sejarah, [TRADISI] untuk kisah babad, dan [FIKSI GAME] untuk pemandu. Mari mulai di Keraton Demak!"
+      "reference": "Hayati dkk. (2000) (S1); Diego de Couto (S1, S2); El-Zastrow (S4)",
+      "narration": "Kiprahnya membentang dari perdagangan rempah hingga ekspedisi ke Selat Malaka. Kini, saatnya menelusuri jejak sejarahnya dari Keraton Demak!"
     }
   ]
 }

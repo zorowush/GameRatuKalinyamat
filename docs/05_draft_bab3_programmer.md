@@ -7,14 +7,14 @@ Dokumen ini disiapkan untuk bagian laporan **Ahmad Zuhri Fahrudin (Game Programm
 ## 3.1 Software dan Tools yang Digunakan
 1. **Godot Engine 4.7.2 Stable (GL Compatibility Renderer):** Game engine open-source 2D/3D yang ringan dan mendukung ekspor lintas platform (Windows `.exe` dengan `embed_pck=true` & Web HTML5 single-thread).
 2. **GDScript:** Bahasa skrip bawaan Godot dengan static typing untuk arsitektur modular (`32` berkas `.gd` dan `20` scene `.tscn`).
-3. **Git & GitHub (`https://github.com/zorowush/GameRatuKalinyamat.git`):** Sistem kontrol versi pada branch `main` untuk pencatatan riwayat commit dari inisiasi Fase 1 hingga pembaruan final v6.
+3. **Git & GitHub (`https://github.com/zorowush/GameRatuKalinyamat.git`):** Sistem kontrol versi pada branch `main` untuk pencatatan riwayat commit dari inisiasi Fase 1 hingga pembaruan final v7.
 4. **Python 3.10:** Digunakan untuk skrip validasi otomatis `Tests/validate_data.py` yang memeriksa integritas `16` file JSON, label sumber sejarah, distribusi kunci kuis, serta validitas jalur resource `res://`.
 5. **Visual Studio Code / Godot Editor 2D:** Editor penulisan kode, penyuntingan visual `.tscn` (`MainMenu`, `SplashScreen`, `Level1-3`), dan penyusunan dokumentasi Markdown.
 
 ## 3.2 Spesifikasi Perangkat Pengembangan & Target Pengguna
 - **Perangkat Pengembangan:** OS Windows 10/11 (64-bit), CPU multi-core, RAM minimal 8 GB, Godot Engine 4.7.2 Stable (OpenGL Compatibility).
-- **Spesifikasi Minimal Pengguna (Windows Desktop):** Windows 10 64-bit, RAM 4 GB, GPU mendukung OpenGL 3.3 / Compatibility, ruang penyimpanan ~150 MB (build rilis final `JejakSangRatu.exe` berukuran `130,93 MiB` / `137.287.664` byte, tunggal dengan `.pck` tertanam).
-- **Spesifikasi Minimal Pengguna (Web HTML5):** Browser modern (Chrome, Edge, Firefox) dengan dukungan WebAssembly & WebGL2, koneksi internet standar untuk memuat paket rilis Web (`9` berkas, total `64,82 MiB` / `67.968.460` byte).
+- **Spesifikasi Minimal Pengguna (Windows Desktop):** Windows 10 64-bit, RAM 4 GB, GPU mendukung OpenGL 3.3 / Compatibility, ruang penyimpanan ~150 MB (build rilis final `JejakSangRatu.exe` berukuran `134,29 MiB` / `140.812.016` byte, tunggal dengan `.pck` tertanam).
+- **Spesifikasi Minimal Pengguna (Web HTML5):** Browser modern (Chrome, Edge, Firefox) dengan dukungan WebAssembly & WebGL2, koneksi internet standar untuk memuat paket rilis Web (`9` berkas, total `68,18 MiB` / `71.492.816` byte).
 
 ## 3.5 Struktur Program & Arsitektur Proyek
 Proyek menerapkan pola **Data-Driven & Modular Autoload Architecture** sehingga kode permainan terpisah bersih dari konten sejarah (`Data/*.json`, 16 file) dan aset visual/audio (`Assets/`):
@@ -32,7 +32,7 @@ Proyek menerapkan pola **Data-Driven & Modular Autoload Architecture** sehingga 
    - `InteractableSpot.gd`: Titik interaktif serbaguna untuk NPC, Arsip, Meja Tantangan, dan Gerbang Akhir Level (dipicu via `E`, klik ikon, atau tombol `[E] Aksi` HP).
    - `MapLivingFX.gd` & `AmbientNPC.gd`: Efek kehidupan lingkungan (`WildlifeLowFXLayer` `z = 5` seperti kupu-kupu, burung, ombak pelabuhan) serta NPC warga/prajurit patroli agar arena Keraton, Pelabuhan, dan Pesisir Malaka terasa hidup.
 3. **UI Navigasi, Peta Laut & Menu Pengaturan (`Scripts/UI/`):**
-   - `SplashScreen.gd`, `MainMenu.gd`, `OpeningCutscene.gd`, `LevelSelectScreen.gd`, `InstructionsScreen.gd`, `AboutScreen.gd`, `EndingScreen.gd`.
+   - `SplashScreen.gd`, `MainMenu.gd`, `OpeningCutscene.gd` (4 babak ilustrasi penuh `1280x720` dengan efek Ken Burns, crossfade, dan partikel senja), `LevelSelectScreen.gd`, `InstructionsScreen.gd`, `AboutScreen.gd`, `EndingScreen.gd`.
    - `GameplayHUD.gd` & `SettingsDrawer.gd`: HUD gameplay dengan `ModalLayer` (`layer = 70`) di atas layer dialog dan mini-game, animasi pop-in halus untuk toast & modal arsip, panel Minimap + kompas (`Peta [M]`) plus sorotan emas (`is_primary_objective`) pada target utama arena, serta tombol tunggal **Menu Hamburger** yang membuka panel samping kanan (*Side Drawer*) berisi slider terpisah **Volume BGM (`0-100%`)** dan **Volume SFX (`0-100%`)**, toggle `Suara`, `Mode Layar`, `Kontrol Sentuh HP`, kartu **Progres Permainan**, `Petunjuk Singkat`, `Reset Progres` (Menu Utama), dan `Kembali ke Menu Utama`.
    - `NusantaraMapWidget.gd`: Widget interaktif Peta Laut Portolan Nusantara Abad XVI (`map_nusantara_vintage.png`) dengan mode jalur perdagangan keseluruhan (2A *Commenda*) serta potongan peta Selat Malaka & Nusantara Barat (3A Ekspedisi Malaka).
 4. **Kontroler Level & 7 Mini-Game Edukatif (`Scripts/Missions/`, `Scripts/Puzzle/`, `Scripts/Strategy/`, `Scripts/Arcade/`):**
@@ -66,4 +66,4 @@ Pertanyaan teknis yang sering diajukan dosen kepada Programmer saat demonstrasi:
 3. **"Bagaimana sistem mencegah pemain menggandakan skor atau memicu soft-lock UI?"**
    - Jawab: `GameManager.add_challenge_score(step_id, is_correct)` mencatat ID item di `scored_challenges` dan skor kuis tertinggi (*high-water mark*), sehingga mengulang mini-game tidak pernah menggandakan poin. Untuk UI, `GameplayHUD.gd` meletakkan menu/drawer pada `ModalLayer` (`layer = 70`) di atas layer dialog/mini-game serta memeriksa `is_interaction_locked()` agar tombol tidak memicu interaksi ganda saat modal terbuka.
 4. **"Bagaimana alur pengujian otomatis dan build rilis lintas platform?"**
-   - Jawab: Validasi berlapis dijalankan dengan `python Tests/validate_data.py` (**721 checks, 0 errors**) dan `TestRunner.tscn` di Godot 4.7.2 headless (**16 suite, 379 assertions PASSED, 0 FAILED**, menguji InputMap, save/load, 20 scene, seluruh 7 mini-game, pathfinding `AStarGrid2D`, serta regresi kontrol dan UI v6). Rilis final diekspor via `export_presets.cfg` ke `builds/windows/JejakSangRatu.exe` (`130,93 MiB`) dan `builds/web/` single-thread (`64,82 MiB`, 9 berkas, 0 file `.import`).
+   - Jawab: Validasi berlapis dijalankan dengan `python Tests/validate_data.py` (**721 checks, 0 errors**) dan `TestRunner.tscn` di Godot 4.7.2 headless (**16 suite, 392 assertions PASSED, 0 FAILED**, menguji InputMap, save/load, 20 scene, seluruh 7 mini-game, pathfinding `AStarGrid2D`, serta regresi kontrol dan UI v6-v7). Rilis final diekspor via `export_presets.cfg` ke `builds/windows/JejakSangRatu.exe` (`134,29 MiB`) dan `builds/web/` single-thread (`68,18 MiB`, 9 berkas, 0 file `.import`).

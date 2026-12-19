@@ -1074,4 +1074,35 @@ func _test_v6_final_polish_regressions() -> void:
 	remove_child(spot)
 	spot.free()
 
+	# v7 Opening Cutscene full-art slides & regenerated gold-relief badges
+	var cutscene_paths: Array[String] = [
+		"res://Assets/Cutscenes/cutscene_01_jepara.jpg",
+		"res://Assets/Cutscenes/cutscene_02_demak.jpg",
+		"res://Assets/Cutscenes/cutscene_03_danaraja.jpg",
+		"res://Assets/Cutscenes/cutscene_04_armada.jpg",
+	]
+	for cpath in cutscene_paths:
+		_assert(ResourceLoader.exists(cpath), "Cutscene illustration must exist: %s" % cpath)
+		var ctex := load(cpath) as Texture2D
+		_assert(ctex != null and ctex.get_width() >= 1280, "Cutscene texture must load at HD 1280px+: %s" % cpath)
+
+	var oc_v7 := (load("res://Scenes/Main/OpeningCutscene.tscn") as PackedScene).instantiate()
+	add_child(oc_v7)
+	var oc_texts: Array[String] = []
+	_collect_label_texts(oc_v7, oc_texts)
+	_assert(not "\n".join(oc_texts).contains("Sumber:"), "OpeningCutscene v7 must omit bottom Sumber footer")
+	var skip_btn := oc_v7.find_child("SkipCutsceneButton", true, false) as Button
+	_assert(skip_btn != null and not skip_btn.text.contains("⏭"), "OpeningCutscene SkipCutsceneButton must omit emoji glyph")
+	remove_child(oc_v7)
+	oc_v7.free()
+
+	var badge_paths: Array[String] = [
+		"res://Assets/UI/badge_penyelidik.png",
+		"res://Assets/UI/badge_ratu_bandar.png",
+		"res://Assets/UI/badge_kranige_dame.png",
+	]
+	for bpath in badge_paths:
+		var btex := load(bpath) as Texture2D
+		_assert(btex != null and btex.get_width() >= 128, "Badge medallion must load cleanly: %s" % bpath)
+
 	GameManager.reset_progress()

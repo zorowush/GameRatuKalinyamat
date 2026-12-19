@@ -1,10 +1,9 @@
 extends Control
-## Cutscene Pembukaan (Scene 1 Storyboard): 4 slide sinematik berdata JSON
-## yang memperkenalkan Jepara abad ke-16, Retna Kencana, kejayaan Ratu Kalinyamat,
-## serta sistem label transparansi sumber (FAKTA / TRADISI / FIKSI GAME).
+## Cutscene Pembukaan Sinematik (Prolog 4 Babak Full-Art 16:9).
+## Menampilkan ilustrasi penuh bergaya buku sejarah Nusantara dengan efek Ken Burns,
+## crossfade antar slide, partikel cahaya senja, serta tata letak bioskop bersih.
 
 const CUTSCENE_DATA_PATH := "res://Data/Dialogues/opening_cutscene.json"
-const UI_DIR := "res://Assets/UI/MainMenu/"
 
 var _slides: Array = []
 var _current_index: int = 0
@@ -12,17 +11,24 @@ var _full_text: String = ""
 var _visible_chars: float = 0.0
 var _is_revealing: bool = false
 var _anim_time: float = 0.0
+var _ken_elapsed: float = 0.0
+var _active_motion: String = "zoom_in"
 var _finished: bool = false
 
-var _stage_holder: Control
-var _animated_nodes: Array[Dictionary] = []
+var _bg_prev: TextureRect
+var _bg_current: TextureRect
+var _fx_canvas: Control
+var _fade_tween: Tween
+var _dust_motes: Array[Dictionary] = []
+var _dot_panels: Array[PanelContainer] = []
+
 var _era_label: Label
 var _heading_label: Label
 var _narration_label: Label
 var _source_tag_panel: PanelContainer
 var _source_tag_label: Label
-var _reference_label: Label
 var _progress_label: Label
+var _skip_btn: Button
 var _prev_btn: Button
 var _next_btn: Button
 
@@ -30,26 +36,35 @@ var _next_btn: Button
 func _ready() -> void:
 	theme = AssetLoader.build_theme()
 	AudioManager.play_bgm("bgm_cutscene")
+	_init_dust_motes()
 	_load_slides()
 	_build_ui()
 	_show_slide(0)
 
 
+func _init_dust_motes() -> void:
+	_dust_motes.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1549
+	for i in range(26):
+		_dust_motes.append({
+			"x": rng.randf_range(0.04, 0.96),
+			"y": rng.randf_range(0.08, 0.72),
+			"speed": rng.randf_range(0.012, 0.032),
+			"drift": rng.randf_range(-0.008, 0.008),
+			"size": rng.randf_range(1.6, 3.4),
+			"phase": rng.randf_range(0.0, TAU),
+		})
+
+
 func _process(delta: float) -> void:
 	_anim_time += delta
-	for item in _animated_nodes:
-		var node: Control = item.get("node")
-		if node == null or not is_instance_valid(node):
-			continue
-		var kind: String = str(item.get("kind", ""))
-		var base_pos: Vector2 = item.get("base_pos", Vector2.ZERO)
-		if kind == "bob":
-			node.position.y = base_pos.y + sin(_anim_time * 1.9) * 5.0
-			node.position.x = base_pos.x + cos(_anim_time * 0.7) * 4.0
-		elif kind == "float":
-			node.position.y = base_pos.y + sin(_anim_time * 1.5) * 4.0
-		elif kind == "sway":
-			node.rotation = sin(_anim_time * 1.4) * 0.025
+	_ken_elapsed += delta
+
+	if DisplayServer.get_name() != "headless" and _bg_current != null:
+		_apply_ken_burns(_bg_current, clampf(_ken_elapsed / 9.5, 0.0, 1.0))
+		if _fx_canvas != null:
+			_fx_canvas.queue_redraw()
 
 	if _is_revealing and _narration_label != null:
 		_visible_chars += delta * 68.0
@@ -59,6 +74,28 @@ func _process(delta: float) -> void:
 			_is_revealing = false
 		else:
 			_narration_label.visible_characters = int(_visible_chars)
+
+
+func _apply_ken_burns(rect: TextureRect, t: float) -> void:
+	var ease_t := smoothstep(0.0, 1.0, t)
+	var sc := 1.04
+	var offset := Vector2.ZERO
+	match _active_motion:
+		"zoom_in":
+			sc = lerpf(1.03, 1.09, ease_t)
+			offset = Vector2(lerpf(-6.0, 6.0, ease_t), lerpf(4.0, -4.0, ease_t))
+		"pan_right":
+			sc = 1.06
+			offset = Vector2(lerpf(-16.0, 16.0, ease_t), lerpf(-4.0, 4.0, ease_t))
+		"zoom_out":
+			sc = lerpf(1.09, 1.03, ease_t)
+			offset = Vector2(lerpf(6.0, -4.0, ease_t), lerpf(-4.0, 4.0, ease_t))
+		_:
+			sc = 1.06
+			offset = Vector2(lerpf(16.0, -16.0, ease_t), lerpf(3.0, -5.0, ease_t))
+	rect.pivot_offset = Vector2(640.0, 360.0)
+	rect.scale = Vector2(sc, sc)
+	rect.position = offset
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -72,6 +109,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _gui_input(event: InputEvent) -> void:
+	if _finished:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			_on_next_pressed()
+			accept_event()
+
+
 func _load_slides() -> void:
 	var data: Variant = AssetLoader.load_json_file(CUTSCENE_DATA_PATH)
 	if data is Dictionary and data.get("slides") is Array:
@@ -80,127 +127,159 @@ func _load_slides() -> void:
 		_slides = [
 			{
 				"id": "fallback_1",
-				"era_label": "JEPARA  |  ABAD KE-16",
-				"heading": "Jejak Sang Ratu: Kejayaan Jepara",
-				"visual_preset": "maritime_coast",
+				"era_label": "PESISIR UTARA JAWA  |  ABAD KE-16",
+				"heading": "Bandar Niaga Jepara di Fajar Kejayaan",
+				"image": "res://Assets/Cutscenes/cutscene_01_jepara.jpg",
+				"ken_burns": "zoom_in",
 				"source_tag": "FAKTA",
 				"reference": "Chusnul Hayati dkk. (2000), UNDIP (S1)",
-				"narration": "Mari menelusuri perjalanan bersejarah Retna Kencana hingga menjadi Ratu Kalinyamat, penguasa maritim Jepara abad ke-16.",
+				"narration": "Abad ke-16. Di pesisir utara Jawa, Jepara tumbuh menjadi bandar niaga ramai sekaligus galangan kapal tangguh di Nusantara.",
 			}
 		]
 
 
 func _load_tex(path: String) -> Texture2D:
-	if ResourceLoader.exists(path):
+	if not path.is_empty() and ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	return null
 
 
-func _make_image(path: String, pos: Vector2, sz: Vector2, flip_h: bool = false, flip_v: bool = false) -> TextureRect:
-	var tr := TextureRect.new()
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.texture = _load_tex(path)
-	tr.position = pos
-	tr.size = sz
-	tr.flip_h = flip_h
-	tr.flip_v = flip_v
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return tr
+func _make_vertical_scrim(top_col: Color, mid_col: Color, bot_col: Color, mid_pos: float) -> GradientTexture2D:
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([top_col, mid_col, bot_col])
+	grad.offsets = PackedFloat32Array([0.0, mid_pos, 1.0])
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.fill_from = Vector2(0.0, 0.0)
+	gtex.fill_to = Vector2(0.0, 1.0)
+	gtex.width = 16
+	gtex.height = 256
+	return gtex
 
 
 func _build_ui() -> void:
-	# Latar Demak Senja penuh
-	var bg := TextureRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.texture = _load_tex(UI_DIR + "bg_demak_senja.png")
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	mouse_filter = Control.MOUSE_FILTER_STOP
 
-	# Vignette lembut agar ilustrasi & teks kontras
-	var shade := ColorRect.new()
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.08, 0.11, 0.09, 0.42)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(shade)
+	var root_bg := ColorRect.new()
+	root_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_bg.color = Color(0.03, 0.05, 0.04, 1.0)
+	root_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root_bg)
 
-	# Panggung ilustrasi dinamis per slide (bagian atas layar)
-	_stage_holder = Control.new()
-	_stage_holder.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_stage_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_stage_holder)
+	# Panggung ilustrasi penuh 1280x720 terklip agar skala Ken Burns tetap rapi
+	var stage_clip := Control.new()
+	stage_clip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stage_clip.clip_contents = true
+	stage_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(stage_clip)
 
-	# 4 Ornamen Ukiran Sudut Jawa
-	var corner_tex := _load_tex(UI_DIR + "ukiran_sudut_jawa.png")
-	if corner_tex != null:
-		var corners := [
-			[Vector2(18, 16), false, false],
-			[Vector2(1280 - 118, 16), true, false],
-			[Vector2(18, 720 - 116), false, true],
-			[Vector2(1280 - 118, 720 - 116), true, true],
-		]
-		for c in corners:
-			var tr := TextureRect.new()
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			tr.texture = corner_tex
-			tr.position = c[0]
-			tr.size = Vector2(100, 100)
-			tr.flip_h = c[1]
-			tr.flip_v = c[2]
-			tr.modulate = Color(1, 1, 1, 0.85)
-			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(tr)
+	_bg_prev = TextureRect.new()
+	_bg_prev.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg_prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg_prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg_prev.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg_prev.visible = false
+	stage_clip.add_child(_bg_prev)
 
-	# Header atas: indikator slide + tombol Lewati Cutscene
+	_bg_current = TextureRect.new()
+	_bg_current.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bg_current.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg_current.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg_current.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage_clip.add_child(_bg_current)
+
+	# Partikel cahaya senja ringan di atas lukisan
+	_fx_canvas = Control.new()
+	_fx_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fx_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fx_canvas.draw.connect(_draw_atmosphere)
+	add_child(_fx_canvas)
+
+	# Gradasi gelap sinematik atas & bawah untuk keterbacaan teks
+	var top_scrim := TextureRect.new()
+	top_scrim.position = Vector2(0, 0)
+	top_scrim.size = Vector2(1280, 96)
+	top_scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	top_scrim.stretch_mode = TextureRect.STRETCH_SCALE
+	top_scrim.texture = _make_vertical_scrim(
+		Color(0.03, 0.05, 0.04, 0.78),
+		Color(0.03, 0.05, 0.04, 0.34),
+		Color(0.03, 0.05, 0.04, 0.0),
+		0.55
+	)
+	top_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(top_scrim)
+
+	var bot_scrim := TextureRect.new()
+	bot_scrim.position = Vector2(0, 396)
+	bot_scrim.size = Vector2(1280, 324)
+	bot_scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bot_scrim.stretch_mode = TextureRect.STRETCH_SCALE
+	bot_scrim.texture = _make_vertical_scrim(
+		Color(0.03, 0.05, 0.04, 0.0),
+		Color(0.03, 0.05, 0.04, 0.74),
+		Color(0.03, 0.05, 0.04, 0.94),
+		0.52
+	)
+	bot_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bot_scrim)
+
+	# Header atas: indikator babak & tombol Lewati bersih
 	var top_bar := HBoxContainer.new()
-	top_bar.position = Vector2(126, 24)
-	top_bar.size = Vector2(1028, 42)
+	top_bar.position = Vector2(44, 18)
+	top_bar.size = Vector2(1192, 40)
 	add_child(top_bar)
 
 	_progress_label = Label.new()
 	_progress_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_progress_label.add_theme_font_size_override("font_size", 15)
-	_progress_label.add_theme_color_override("font_color", Color("#E8D39E"))
+	_progress_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	_progress_label.add_theme_font_size_override("font_size", 14)
+	_progress_label.add_theme_color_override("font_color", Color("#F3DDA4"))
+	_progress_label.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.03, 0.92))
+	_progress_label.add_theme_constant_override("outline_size", 4)
 	top_bar.add_child(_progress_label)
 
-	var skip_btn := Button.new()
-	skip_btn.name = "SkipCutsceneButton"
-	skip_btn.text = "Lewati Cutscene ⏭"
-	skip_btn.custom_minimum_size = Vector2(175, 36)
-	skip_btn.focus_mode = Control.FOCUS_NONE
-	skip_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(Color(0.14, 0.19, 0.16, 0.88), AssetLoader.COLOR_GOLD))
-	skip_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(Color(0.22, 0.28, 0.23, 0.96), Color("#F0CB73")))
-	skip_btn.pressed.connect(_on_skip_pressed)
-	top_bar.add_child(skip_btn)
+	_skip_btn = Button.new()
+	_skip_btn.name = "SkipCutsceneButton"
+	_skip_btn.text = "Lewati ▶▶"
+	_skip_btn.custom_minimum_size = Vector2(142, 36)
+	_skip_btn.focus_mode = Control.FOCUS_NONE
+	_skip_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_skip_btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_skip_btn.add_theme_font_size_override("font_size", 13)
+	_skip_btn.add_theme_color_override("font_color", Color("#FFF6E3"))
+	_skip_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(Color(0.11, 0.16, 0.13, 0.88), AssetLoader.COLOR_GOLD_MUTED))
+	_skip_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(Color(0.18, 0.25, 0.20, 0.96), AssetLoader.COLOR_GOLD))
+	_skip_btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(Color(0.09, 0.13, 0.11, 0.96), AssetLoader.COLOR_GOLD))
+	_skip_btn.pressed.connect(_on_skip_pressed)
+	top_bar.add_child(_skip_btn)
 
-	# Panel Narasi Bawah berbingkai emas
+	# Panel Narasi Sinematik Ramping di Bawah (>68% layar terbuka untuk ilustrasi)
 	var story_panel := PanelContainer.new()
-	story_panel.position = Vector2(120, 412)
-	story_panel.size = Vector2(1040, 266)
-	story_panel.add_theme_stylebox_override(
-		"panel",
-		AssetLoader.create_panel_style(Color(0.10, 0.13, 0.11, 0.90), AssetLoader.COLOR_GOLD, 12, 2, 22)
-	)
+	story_panel.position = Vector2(68, 492)
+	story_panel.size = Vector2(1144, 204)
+	var card_sb := StyleBoxFlat.new()
+	card_sb.bg_color = Color(0.06, 0.10, 0.08, 0.84)
+	card_sb.border_color = Color(0.83, 0.64, 0.30, 0.78)
+	card_sb.border_width_top = 2
+	card_sb.border_width_bottom = 1
+	card_sb.border_width_left = 1
+	card_sb.border_width_right = 1
+	card_sb.set_corner_radius_all(10)
+	card_sb.content_margin_left = 24
+	card_sb.content_margin_right = 24
+	card_sb.content_margin_top = 14
+	card_sb.content_margin_bottom = 14
+	card_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+	card_sb.shadow_size = 10
+	story_panel.add_theme_stylebox_override("panel", card_sb)
 	add_child(story_panel)
 
-	var frame_overlay := TextureRect.new()
-	frame_overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	frame_overlay.stretch_mode = TextureRect.STRETCH_SCALE
-	frame_overlay.texture = _load_tex(UI_DIR + "frame_emas_transparan.png")
-	frame_overlay.position = Vector2(114, 406)
-	frame_overlay.size = Vector2(1052, 278)
-	frame_overlay.modulate = Color(1, 1, 1, 0.55)
-	frame_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(frame_overlay)
-
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
+	vbox.add_theme_constant_override("separation", 6)
 	story_panel.add_child(vbox)
 
-	# Baris Era + Badge Sumber
+	# Baris 1: Label Era & Badge Sumber Kompak
 	var meta_row := HBoxContainer.new()
 	meta_row.add_theme_constant_override("separation", 12)
 	vbox.add_child(meta_row)
@@ -209,152 +288,170 @@ func _build_ui() -> void:
 	_era_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_era_label.add_theme_font_override("font", AssetLoader.get_font_display(false))
 	_era_label.add_theme_font_size_override("font_size", 12)
-	_era_label.add_theme_color_override("font_color", Color("#D8B86A"))
+	_era_label.add_theme_color_override("font_color", Color("#DFC075"))
 	meta_row.add_child(_era_label)
 
 	_source_tag_panel = PanelContainer.new()
+	_source_tag_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	meta_row.add_child(_source_tag_panel)
 
 	_source_tag_label = Label.new()
 	_source_tag_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-	_source_tag_label.add_theme_font_size_override("font_size", 12)
-	_source_tag_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM)
+	_source_tag_label.add_theme_font_size_override("font_size", 11)
+	_source_tag_label.add_theme_color_override("font_color", Color("#FFF8EB"))
 	_source_tag_panel.add_child(_source_tag_label)
 
+	# Baris 2: Judul Babak
 	_heading_label = Label.new()
 	_heading_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
 	_heading_label.add_theme_font_size_override("font_size", 23)
-	_heading_label.add_theme_color_override("font_color", Color("#F5DFAA"))
+	_heading_label.add_theme_color_override("font_color", Color("#F8E4AE"))
 	vbox.add_child(_heading_label)
 
+	# Baris 3: Narasi ringkas
 	_narration_label = Label.new()
 	_narration_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_narration_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_narration_label.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
 	_narration_label.add_theme_font_size_override("font_size", 17)
-	_narration_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM)
+	_narration_label.add_theme_color_override("font_color", Color("#F5EFE2"))
 	vbox.add_child(_narration_label)
 
-	# Baris bawah: Sitasi + Tombol Navigasi
+	# Baris 4: Indikator titik slide + Tombol navigasi
 	var bottom_row := HBoxContainer.new()
-	bottom_row.add_theme_constant_override("separation", 12)
+	bottom_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(bottom_row)
 
-	_reference_label = Label.new()
-	_reference_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_reference_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_reference_label.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
-	_reference_label.add_theme_font_size_override("font_size", 12)
-	_reference_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM_DARK)
-	bottom_row.add_child(_reference_label)
+	var dots_row := HBoxContainer.new()
+	dots_row.add_theme_constant_override("separation", 6)
+	dots_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bottom_row.add_child(dots_row)
+
+	_dot_panels.clear()
+	for i in range(maxi(1, _slides.size())):
+		var dot_btn := Button.new()
+		dot_btn.flat = true
+		dot_btn.focus_mode = Control.FOCUS_NONE
+		dot_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		dot_btn.custom_minimum_size = Vector2(22, 10)
+		var dot_sb := StyleBoxFlat.new()
+		dot_sb.bg_color = Color(0.83, 0.64, 0.30, 0.30)
+		dot_sb.set_corner_radius_all(5)
+		dot_btn.add_theme_stylebox_override("normal", dot_sb)
+		dot_btn.add_theme_stylebox_override("hover", dot_sb)
+		dot_btn.add_theme_stylebox_override("pressed", dot_sb)
+		var dot_wrap := PanelContainer.new()
+		dot_wrap.add_theme_stylebox_override("panel", dot_sb)
+		dot_wrap.custom_minimum_size = Vector2(22, 10)
+		var target_i := i
+		dot_btn.pressed.connect(func():
+			AudioManager.play_sfx("click")
+			_show_slide(target_i)
+		)
+		dot_wrap.add_child(dot_btn)
+		dots_row.add_child(dot_wrap)
+		_dot_panels.append(dot_wrap)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom_row.add_child(spacer)
+
+	var hint_lbl := Label.new()
+	hint_lbl.text = "Klik layar / Enter untuk lanjut"
+	hint_lbl.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
+	hint_lbl.add_theme_font_size_override("font_size", 12)
+	hint_lbl.add_theme_color_override("font_color", Color(0.84, 0.78, 0.64, 0.78))
+	bottom_row.add_child(hint_lbl)
 
 	_prev_btn = Button.new()
+	_prev_btn.name = "PrevSlideButton"
 	_prev_btn.text = "◀ Sebelumnya"
-	_prev_btn.custom_minimum_size = Vector2(145, 40)
+	_prev_btn.custom_minimum_size = Vector2(140, 38)
 	_prev_btn.focus_mode = Control.FOCUS_NONE
-	_prev_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(Color(0.16, 0.21, 0.18, 0.92), AssetLoader.COLOR_GOLD))
+	_prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_prev_btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_prev_btn.add_theme_font_size_override("font_size", 13)
+	_prev_btn.add_theme_color_override("font_color", Color("#F5EFE2"))
+	_prev_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(Color(0.14, 0.20, 0.16, 0.92), AssetLoader.COLOR_GOLD_MUTED))
+	_prev_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(Color(0.20, 0.28, 0.23, 0.98), AssetLoader.COLOR_GOLD))
+	_prev_btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(Color(0.11, 0.16, 0.13, 0.98), AssetLoader.COLOR_GOLD))
 	_prev_btn.pressed.connect(_on_prev_pressed)
 	bottom_row.add_child(_prev_btn)
 
 	_next_btn = Button.new()
 	_next_btn.name = "NextSlideButton"
 	_next_btn.text = "Lanjut ▶"
-	_next_btn.custom_minimum_size = Vector2(185, 40)
+	_next_btn.custom_minimum_size = Vector2(178, 38)
 	_next_btn.focus_mode = Control.FOCUS_NONE
-	var wood_tex := _load_tex(UI_DIR + "panel_kayu.png")
-	if wood_tex != null:
-		var wood_style := StyleBoxTexture.new()
-		wood_style.texture = wood_tex
-		wood_style.texture_margin_left = 18
-		wood_style.texture_margin_right = 18
-		wood_style.texture_margin_top = 12
-		wood_style.texture_margin_bottom = 12
-		_next_btn.add_theme_stylebox_override("normal", wood_style)
+	_next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_next_btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_next_btn.add_theme_font_size_override("font_size", 14)
+	_next_btn.add_theme_color_override("font_color", Color("#FFF8EB"))
 	_next_btn.pressed.connect(_on_next_pressed)
 	bottom_row.add_child(_next_btn)
 
 
-func _build_stage_visuals(preset: String) -> void:
-	for child in _stage_holder.get_children():
-		_stage_holder.remove_child(child)
-		child.queue_free()
-	_animated_nodes.clear()
-
-	match preset:
-		"maritime_coast":
-			var masjid := _make_image(UI_DIR + "bangunan_masjid_tajug.png", Vector2(885, 130), Vector2(285, 240))
-			_stage_holder.add_child(masjid)
-			var jong := _make_image(UI_DIR + "kapal_jong_layar_tanja.png", Vector2(95, 118), Vector2(330, 240))
-			_stage_holder.add_child(jong)
-			_animated_nodes.append({"node": jong, "kind": "bob", "base_pos": jong.position})
-			# Logo sudah memuat lambang teratai, jadi tidak perlu lambang terpisah (hindari dobel)
-			var logo := _make_image(UI_DIR + "logo_jejak_sang_ratu.png", Vector2(445, 110), Vector2(390, 200))
-			_stage_holder.add_child(logo)
-			_animated_nodes.append({"node": logo, "kind": "float", "base_pos": logo.position})
-
-		"demak_palace":
-			var keraton := _make_image(UI_DIR + "bangunan_keraton.png", Vector2(170, 96), Vector2(400, 300))
-			_stage_holder.add_child(keraton)
-			var pendopo := _make_image(UI_DIR + "bangunan_pendopo.png", Vector2(730, 154), Vector2(280, 214))
-			_stage_holder.add_child(pendopo)
-			var retna := _make_image("res://Assets/Characters/portrait_retna_muda.png", Vector2(475, 148), Vector2(150, 150))
-			_stage_holder.add_child(retna)
-			_animated_nodes.append({"node": retna, "kind": "float", "base_pos": retna.position})
-			var sultan := _make_image("res://Assets/Characters/portrait_sultan_trenggana.png", Vector2(655, 148), Vector2(150, 150))
-			_stage_holder.add_child(sultan)
-			var panji := _make_image(UI_DIR + "bendera_panji_teratai.png", Vector2(1015, 110), Vector2(130, 230))
-			panji.pivot_offset = Vector2(65, 220)
-			_stage_holder.add_child(panji)
-			_animated_nodes.append({"node": panji, "kind": "sway", "base_pos": panji.position})
-
-		"armada_glory":
-			var dermaga := _make_image(UI_DIR + "dekorasi_dermaga_kayu.png", Vector2(150, 170), Vector2(360, 228))
-			_stage_holder.add_child(dermaga)
-			var jong := _make_image(UI_DIR + "kapal_jong_layar_tanja.png", Vector2(730, 96), Vector2(410, 288))
-			_stage_holder.add_child(jong)
-			_animated_nodes.append({"node": jong, "kind": "bob", "base_pos": jong.position})
-			var ratu := _make_image("res://Assets/Characters/portrait_ratu.png", Vector2(545, 128), Vector2(180, 180))
-			_stage_holder.add_child(ratu)
-			_animated_nodes.append({"node": ratu, "kind": "float", "base_pos": ratu.position})
-			var panji := _make_image(UI_DIR + "bendera_panji_teratai.png", Vector2(438, 120), Vector2(115, 204))
-			panji.pivot_offset = Vector2(57, 196)
-			_stage_holder.add_child(panji)
-			_animated_nodes.append({"node": panji, "kind": "sway", "base_pos": panji.position})
-
-		_:
-			var keris := _make_image(UI_DIR + "keris_dekoratif.png", Vector2(240, 88), Vector2(115, 310))
-			_stage_holder.add_child(keris)
-			_animated_nodes.append({"node": keris, "kind": "float", "base_pos": keris.position})
-			var keris_r := _make_image(UI_DIR + "keris_dekoratif.png", Vector2(925, 88), Vector2(115, 310), true)
-			_stage_holder.add_child(keris_r)
-			_animated_nodes.append({"node": keris_r, "kind": "float", "base_pos": keris_r.position})
-			var teratai := _make_image(UI_DIR + "lambang_teratai.png", Vector2(510, 84), Vector2(260, 155))
-			_stage_holder.add_child(teratai)
-			var batik := _make_image(UI_DIR + "border_batik_kawung.png", Vector2(390, 245), Vector2(500, 64))
-			_stage_holder.add_child(batik)
-			var badges_hint := Label.new()
-			badges_hint.text = "FAKTA  |  TRADISI  |  FIKSI GAME"
-			badges_hint.position = Vector2(340, 326)
-			badges_hint.size = Vector2(600, 36)
-			badges_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			badges_hint.add_theme_font_size_override("font_size", 22)
-			badges_hint.add_theme_color_override("font_color", Color("#F5DFAA"))
-			_stage_holder.add_child(badges_hint)
+func _draw_atmosphere() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for m in _dust_motes:
+		var spd := float(m["speed"])
+		var mx := fposmod(float(m["x"]) + float(m["drift"]) * _anim_time + 0.015 * sin(_anim_time * 0.6 + float(m["phase"])), 1.0) * 1280.0
+		var my := fposmod(float(m["y"]) - spd * _anim_time, 0.72) * 720.0
+		var alpha := 0.20 + 0.24 * (0.5 + 0.5 * sin(_anim_time * 2.1 + float(m["phase"])))
+		_fx_canvas.draw_circle(Vector2(mx, my), float(m["size"]), Color(0.98, 0.86, 0.48, alpha))
 
 
 func _show_slide(idx: int) -> void:
 	_current_index = clampi(idx, 0, maxi(0, _slides.size() - 1))
 	var slide: Dictionary = _slides[_current_index]
-	_build_stage_visuals(str(slide.get("visual_preset", "maritime_coast")))
 
-	_progress_label.text = "PROLOG  |  SLIDE %d / %d" % [_current_index + 1, _slides.size()]
+	# Crossfade ilustrasi latar belakang penuh
+	var next_tex := _load_tex(str(slide.get("image", "")))
+	if _bg_current != null:
+		if _fade_tween != null and _fade_tween.is_valid():
+			_fade_tween.kill()
+		if _bg_current.texture != null and _bg_prev != null and DisplayServer.get_name() != "headless":
+			_bg_prev.texture = _bg_current.texture
+			_bg_prev.scale = _bg_current.scale
+			_bg_prev.position = _bg_current.position
+			_bg_prev.pivot_offset = _bg_current.pivot_offset
+			_bg_prev.modulate.a = 1.0
+			_bg_prev.visible = true
+			_bg_current.texture = next_tex
+			_bg_current.modulate.a = 0.0
+			_fade_tween = create_tween()
+			_fade_tween.tween_property(_bg_current, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_fade_tween.tween_callback(func():
+				if is_instance_valid(_bg_prev):
+					_bg_prev.visible = false
+			)
+		else:
+			_bg_current.texture = next_tex
+			_bg_current.modulate.a = 1.0
+
+	_active_motion = str(slide.get("ken_burns", "zoom_in"))
+	_ken_elapsed = 0.0
+	if _bg_current != null:
+		_apply_ken_burns(_bg_current, 0.0)
+
+	_progress_label.text = "PROLOG  |  BABAK %d / %d" % [_current_index + 1, _slides.size()]
 	_era_label.text = str(slide.get("era_label", ""))
 	_heading_label.text = str(slide.get("heading", ""))
 
 	var tag := str(slide.get("source_tag", "FAKTA")).to_upper()
-	_source_tag_label.text = " %s " % tag
-	_source_tag_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.get_tag_color(tag), AssetLoader.COLOR_GOLD, 6, 1, 6))
-	_reference_label.text = "Sumber: %s" % str(slide.get("reference", "-"))
+	_source_tag_label.text = tag
+	_source_tag_panel.add_theme_stylebox_override("panel", AssetLoader.create_badge_style(tag))
+
+	# Update titik indikator babak
+	for di in range(_dot_panels.size()):
+		var is_cur := di == _current_index
+		var d_sb := StyleBoxFlat.new()
+		d_sb.bg_color = AssetLoader.COLOR_GOLD if is_cur else Color(0.83, 0.64, 0.30, 0.28)
+		d_sb.set_corner_radius_all(5)
+		_dot_panels[di].add_theme_stylebox_override("panel", d_sb)
+		_dot_panels[di].custom_minimum_size = Vector2(36 if is_cur else 18, 10)
 
 	_full_text = str(slide.get("narration", ""))
 	_narration_label.text = _full_text
@@ -369,6 +466,14 @@ func _show_slide(idx: int) -> void:
 	_prev_btn.visible = _current_index > 0
 	var is_last := _current_index >= _slides.size() - 1
 	_next_btn.text = "Mulai Level 1 ▶" if is_last else "Lanjut ▶"
+	if is_last:
+		_next_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, Color("#F6DF9F")))
+		_next_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS.lightened(0.14), Color("#FFF3C4")))
+		_next_btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS.darkened(0.12), AssetLoader.COLOR_GOLD))
+	else:
+		_next_btn.add_theme_stylebox_override("normal", AssetLoader.create_wood_button_style(false, false))
+		_next_btn.add_theme_stylebox_override("hover", AssetLoader.create_wood_button_style(true, false))
+		_next_btn.add_theme_stylebox_override("pressed", AssetLoader.create_wood_button_style(false, true))
 
 
 func _on_prev_pressed() -> void:

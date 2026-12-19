@@ -1,6 +1,6 @@
 # Panduan Build Final (Windows & Web HTML5), Integrasi Aset & Deploy
 
-Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke platform **Windows Desktop (`.exe`)** dan **Web (HTML5 single-thread)** menggunakan `export_presets.cfg` yang sudah dikonfigurasi dan diuji pada codebase v6 final.
+Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke platform **Windows Desktop (`.exe`)** dan **Web (HTML5 single-thread)** menggunakan `export_presets.cfg` yang sudah dikonfigurasi dan diuji pada codebase v7 final.
 
 ---
 
@@ -20,7 +20,7 @@ Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke p
 ## 2. Checklist Pemeliharaan Aset (`Assets/` & Kompresi Web)
 1. Penempatan file visual/audio mengikuti kontrak path pada `docs/01_handoff_spec_json_and_assets.md` dan daftar aktif pada `docs/02_asset_and_ai_credits.md`.
 2. **Panduan Kompresi Ukuran Web (Terukur pada Build Final):**
-   - Peta arena (`map_level1_keraton.png`, `map_level2_pelabuhan.png`, `map_level3_malaka.png`), peta portolan Nusantara (`map_nusantara_vintage.png`), dan latar menu (`bg_demak_senja.png`) merupakan penyumbang visual utama isi `index.pck`. Dengan optimasi v6 (konversi seluruh **6 trek BGM dari MP3 ke OGG Vorbis 112 kbps** serta penambahan 6 foto/rekonstruksi warisan `Assets/Heritage/*.jpg`), ukuran total **Web HTML5** berhasil turun menjadi **67.968.460 byte (64,82 MiB / 9 berkas)** dengan `index.pck` sebesar **28.119.008 byte (26,82 MiB)** dan runtime `index.wasm` sebesar **39.514.754 byte (37,68 MiB)**.
+   - Peta arena (`map_level1_keraton.png`, `map_level2_pelabuhan.png`, `map_level3_malaka.png`), peta portolan Nusantara (`map_nusantara_vintage.png`), 4 ilustrasi sinematik `Assets/Cutscenes/*.jpg`, dan latar menu (`bg_demak_senja.png`) merupakan penyumbang visual utama isi `index.pck`. Dengan optimasi BGM ke OGG Vorbis 112 kbps, penambahan 6 foto warisan `Assets/Heritage/*.jpg`, 4 ilustrasi full-art Opening Cutscene, serta 2 medali emas seragam `256x256`, ukuran total **Web HTML5** terukur **71.492.816 byte (68,18 MiB / 9 berkas)** dengan `index.pck` sebesar **31.643.364 byte (30,18 MiB)** dan runtime `index.wasm` sebesar **39.514.754 byte (37,68 MiB)**.
    - Seluruh jalur aset dan `16` berkas JSON diverifikasi oleh `python Tests/validate_data.py` (`721` checks, `0 errors`) sebelum ekspor.
 
 ---
@@ -32,9 +32,9 @@ Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke p
   New-Item -ItemType Directory -Force builds\windows | Out-Null
   & "D:\Game Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --export-release "Windows Desktop" builds/windows/JejakSangRatu.exe
   ```
-- **Hasil Verifikasi Build Final (19 Desember 2026):**
+- **Hasil Verifikasi Build Final (19 Desember 2026 - v7):**
   - Berkas: `builds/windows/JejakSangRatu.exe` (`embed_pck = true`, tunggal tanpa `.pck` terpisah).
-  - Ukuran terukur: **137.287.664 byte (130,93 MiB)**.
+  - Ukuran terukur: **140.812.016 byte (134,29 MiB)**.
 
 ---
 
@@ -45,9 +45,9 @@ Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke p
   New-Item -ItemType Directory -Force builds\web | Out-Null
   & "D:\Game Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --export-release "Web" builds/web/index.html
   ```
-- **Hasil Verifikasi Build Final Web (19 Desember 2026):**
+- **Hasil Verifikasi Build Final Web (19 Desember 2026 - v7):**
   - Total berkas di `builds/web/`: **9 berkas** (`index.html`, `index.js`, `index.wasm`, `index.pck`, `index.png`, `index.icon.png`, `index.apple-touch-icon.png`, `index.audio.worklet.js`, `index.audio.position.worklet.js`) dengan **0 berkas `.import`**.
-  - Total ukuran: **67.968.460 byte (64,82 MiB)** (`index.pck`: `28.119.008` B / `26,82 MiB`; `index.wasm`: `39.514.754` B / `37,68 MiB`).
+  - Total ukuran: **71.492.816 byte (68,18 MiB)** (`index.pck`: `31.643.364` B / `30,18 MiB`; `index.wasm`: `39.514.754` B / `37,68 MiB`).
 - **Uji Lokal di Browser:** Jangan membuka `index.html` secara langsung lewat protokol `file://`. Jalankan server HTTP lokal:
   ```powershell
   python -m http.server 8080 --directory builds/web
