@@ -86,6 +86,7 @@ body {
 	bottom: 10%;
 	width: 50%;
 	margin: 0 auto;
+	accent-color: #D4A24C;
 }
 
 #status-notice {
@@ -122,9 +123,22 @@ body {
 			<a href="../" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:2;color:#EED69A;background:rgba(11,26,20,0.88);border:1px solid rgba(217,178,95,0.6);padding:7px 16px;border-radius:999px;font-family:sans-serif;font-size:13px;text-decoration:none;">&#9664; Kembali ke Beranda &amp; Panduan</a>
 		</div>
 
+		<script>
+		(function () {
+			try {
+				var dpr = Number(window.devicePixelRatio) || 1;
+				if (dpr > 2) {
+					Object.defineProperty(window, 'devicePixelRatio', {
+						get: function () { return 2; },
+						configurable: true
+					});
+				}
+			} catch (_e) {}
+		})();
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11445060,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17277588,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
