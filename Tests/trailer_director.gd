@@ -274,7 +274,7 @@ func _show_outro_card() -> void:
 	_title_badge_icon.visible = true
 	_title_heading.text = "TERIMA KASIH TELAH MENYUSURI JEJAK SANG RATU"
 	_title_sub.text = "Tersedia untuk Windows Desktop (.exe) dan Web Browser (HTML5)"
-	_title_meta_label.text = "github.com/zorowush/GameRatuKalinyamat"
+	_title_meta_label.text = "Main Online: zorowush.github.io/GameRatuKalinyamat  |  github.com/zorowush/GameRatuKalinyamat"
 	_title_credits_label.text = (
 		"Tim Pengembang:\n"
 		+ "Chika Anggraini (Game Designer & PM)  |  Ahmad Zuhri Fahrudin (Game Programmer)\n"
@@ -349,6 +349,8 @@ func _process(delta: float) -> void:
 	_process_cues()
 	if _spice_ai_active:
 		_drive_spice_catch_basket()
+	if _elapsed >= DURATION_SECONDS + 0.05:
+		get_tree().quit(0)
 
 
 func _update_fade_curtain() -> void:

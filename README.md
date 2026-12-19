@@ -2,6 +2,8 @@
 
 Game edukasi sejarah 2D berbasis **Godot Engine 4 (4.7.2 GL Compatibility, GDScript)** yang mengangkat kisah perjuangan, kepemimpinan maritim, seni ukir, dan keteladanan **Ratu Kalinyamat** (Retna Kencana), penguasa Jepara abad ke-16 dan Pahlawan Nasional RI (ditetapkan 10 November 2023).
 
+- **Bermain Langsung di Browser (GitHub Pages):** [Halaman Info & SEO](https://zorowush.github.io/GameRatuKalinyamat/) | [Mainkan Game HTML5 (`/play/`)](https://zorowush.github.io/GameRatuKalinyamat/play/)
+
 Proyek ini dikembangkan untuk memenuhi tugas PjBL **Mata Kuliah Game Programming** - Prodi Rekayasa Perangkat Lunak (Semester 5), Dosen Pengampu: **A. Faiq Abror** (Periode 23 November - 27 Desember 2026).
 
 ---

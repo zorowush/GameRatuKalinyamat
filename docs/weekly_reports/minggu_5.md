@@ -21,12 +21,16 @@
    - `Tests/TestRunner.tscn` headless: **16 suite, 392 PASSED, 0 FAILED** (menguji 20 scene, 7 mini-game, Opening Cutscene 4 babak + 3 medali, `TileMapLayer` + `AStarGrid2D`, Y-Sort `Polygon2D`, `SettingsDrawer`, OGG Vorbis, dan regresi UI/kontrol).
 5. **Sinkronisasi Seluruh Dokumen UAS (`docs/`):**
    - Memperbarui `docs/02_asset_and_ai_credits.md`, `docs/03_testing_and_bug_log.md` (`BUG-001` s.d. `BUG-014` & 6 skenario wajib), `docs/04_build_and_deploy_guide.md`, `docs/05_draft_bab3_programmer.md`, dan `docs/06_formulir_kontribusi_individu.md` (format Bagian 7.1 & 7.3 untuk 3 anggota).
-6. **Pembuatan Video Trailer Demonstrasi MP4 (`Tests/TrailerDirector.tscn` & `Tests/build_trailer_mp4.py`):**
-   - Direkam langsung via Godot 4.7.2 OpenGL3 Movie Maker (`1280x720`, `30 FPS`, `2280` frame / `01:16`) dan di-encode ke **builds/video/JejakSangRatu_Trailer_Demo.mp4** (`H.264 + AAC 48 kHz stereo`), ukuran **42.759.260 byte (40,78 MiB)** (`build_trailer_mp4.py` sudah diselaraskan agar membaca `.ogg` untuk re-render lanjutan).
+6. **Deploy Web HTML5 & Landing Page SEO ke GitHub Pages (Branch `gh-pages` - `47814c4`):**
+   - Menyiapkan branch orphan `gh-pages` berisi Landing Page SEO (`index.html`, JSON-LD `VideoGame` + `FAQPage`, `robots.txt`, `sitemap.xml`, `.nojekyll`, `og-cover.jpg`) dan paket build Web HTML5 v7 di subdirektori `/play/` (9 berkas, `0` `.import`).
+   - Alamat akses online (setelah aktif di *Settings -> Pages*): `https://zorowush.github.io/GameRatuKalinyamat/` dan `https://zorowush.github.io/GameRatuKalinyamat/play/`.
+7. **Pembuatan Video Trailer Demonstrasi MP4 v7 (`Tests/TrailerDirector.tscn` & `Tests/build_trailer_mp4.py`):**
+   - Direkam ulang via Godot 4.7.2 OpenGL3 Movie Maker (`1280x720`, `30 FPS`, `01:16`) menampilkan Menu Utama v6, *Opening Cutscene* full-art 16:9 v7, Level 1-3 (peta modular + Y-Sort), dialog Lontar bersih, tantangan 1A/2A/2C/3A/3B v6, hingga layar Ending berhiaskan 3 medali emas v7 & Outro URL GitHub Pages.
+   - Di-encode ke **builds/video/JejakSangRatu_Trailer_Demo.mp4** (`H.264 High + AAC 48 kHz stereo` dari 4 trek `.ogg`), ukuran **45.200.912 byte (43,11 MiB)** (`4757 kb/s`, `mean_volume: -19.4 dB`, `max_volume: -1.7 dB`).
 
 ## 2. Checklist Pengumpulan Akhir (Sesuai Bagian 10 Panduan Tugas)
 - [x] Integrasi aset visual utama, 4 font SIL OFL, 6 BGM OGG Vorbis, 4 ilustrasi Opening Cutscene full-art, 3 medali emas seragam, peta portolan Nusantara, 6 foto warisan nyata, dan validasi otomatis `Tests/validate_data.py` (**721 checks, 0 errors**) serta `TestRunner.tscn` (**392 PASSED, 0 FAILED**).
 - [x] Ekspor build final **Windows Desktop (`.exe`, 134,29 MiB)** dan **Web (HTML5, 9 berkas, 68,18 MiB)** dari codebase v7 terbaru.
-- [x] Sinkronisasi repositori GitHub (`origin/main`) dan dokumentasi teknis (`docs/02` s.d. `docs/06`).
-- [x] Video trailer demonstrasi final `.mp4` (`1280x720`, `30 FPS`, `01:16`, `40,78 MiB`) tersedia di `builds/video/JejakSangRatu_Trailer_Demo.mp4`.
-- [ ] Uji klik manual final & deploy build Web ke itch.io / GitHub Pages oleh tim, lengkapi `[Isi NIM]` pada `docs/06_formulir_kontribusi_individu.md`, serta kompilasi Laporan Akhir + Slide Presentasi (PDF/PPT).
+- [x] Deploy Landing Page SEO + build Web HTML5 `/play/` ke branch `gh-pages` (`47814c4`) dan sinkronisasi repositori `main` + dokumentasi (`docs/02` s.d. `docs/06`).
+- [x] Video trailer demonstrasi final `.mp4` versi v7 (`1280x720`, `30 FPS`, `01:16`, `43,11 MiB`) tersedia di `builds/video/JejakSangRatu_Trailer_Demo.mp4`.
+- [ ] Aktifkan *GitHub Pages (`gh-pages / root`)* di tab *Settings* & kirim `sitemap.xml` ke Google Search Console, lengkapi `[Isi NIM]` pada `docs/06_formulir_kontribusi_individu.md`, serta kompilasi Laporan Akhir + Slide Presentasi (PDF/PPT).

@@ -56,5 +56,7 @@ Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke p
 - **Deploy ke itch.io (Rekomendasi Tercepat untuk Dosen):**
   1. Kompres isi folder `builds/web/` (9 berkas di atas, tanpa folder luar) menjadi `jejak_sang_ratu_web.zip` sehingga `index.html` tepat berada di root zip.
   2. Buat proyek baru di [itch.io](https://itch.io) -> *Kind of project: HTML* -> unggah zip -> centang *"This file will be played in the browser"* -> atur resolusi viewport `1280 x 720`.
-- **Alternatif Deploy ke GitHub Pages:**
-  - Salin isi `builds/web/` ke branch `gh-pages`, lalu aktifkan **Settings -> Pages -> Deploy from branch `gh-pages`**.
+- **Deploy Web & Landing Page SEO di GitHub Pages (Aktif pada Branch `gh-pages` - `47814c4`):**
+  - Landing Page SEO & Open Graph + JSON-LD + `sitemap.xml` / `robots.txt`: `https://zorowush.github.io/GameRatuKalinyamat/`
+  - Game Web HTML5 langsung (`/play/`): `https://zorowush.github.io/GameRatuKalinyamat/play/`
+  - Pengaturan repo: **Settings -> Pages -> Build and deployment -> Deploy from a branch -> `gh-pages` / `(root)`**.
