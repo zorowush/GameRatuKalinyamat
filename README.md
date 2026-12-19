@@ -40,7 +40,7 @@ Game edukasi sejarah 2D berbasis **Godot Engine 4.7.2 (GL Compatibility)** yang 
   3. **Level 3 (Armada ke Malaka):** Pesisir & Benteng Malaka. Tantangan 3A: Strategi & Refleksi Objektif Ekspedisi Malaka 1551 & 1574 (Peta Selat Malaka + 5 babak Dewan Perang); Tantangan 3B: Galeri Warisan dengan 6 foto/rekonstruksi nyata (Masjid Mantingan 1559, Seni Ukir Jepara, Benteng Kalinyamat) + Evaluasi 10 Soal & Epilog. Lencana: **De Kranige Dame** (skor kuis >= 70%).
 - **Sistem Skor:** Misi Utama selesai `+30` | Tantangan/Puzzle/Kuis benar `+10` | Bongkar Muat Rempah (2C) `+35` | Temuan Arsip Sejarah `+5` (9 arsip total) | Jawaban salah `0` (disertai umpan balik korektif & opsi coba lagi).
 - **Menu Hamburger Side Drawer & Pengaturan Audio:** Tombol tunggal `Menu` di Menu Utama dan HUD Gameplay membuka panel samping kanan dengan slider terpisah `Musik Latar (BGM)` (`0-100%`) dan `Efek Suara (SFX)` (`0-100%`), toggle cepat `Suara: Aktif/Bisu`, `Mode Layar: Layar Penuh/Jendela`, `Kontrol Sentuh HP: ON/OFF`, kartu ringkasan **Progres Permainan**, serta aksi kontekstual.
-- **Visual, Audio & Penyimpanan:** Palet Hijau Keraton, Emas & Lontar; font SIL OFL (`Cinzel`, `Lora`, `Plus Jakarta Sans`); **4 ilustrasi sinematik full-art 16:9 Opening Cutscene** (efek *Ken Burns* + crossfade); **3 medali penghargaan berukir emas seragam**; 3 map top-down pixel-art + peta portolan Nusantara + 6 foto/rekonstruksi warisan + sprite karakter 4 arah + 6 trek BGM OGG Vorbis + SFX; scene `MainMenu.tscn`, `SplashScreen.tscn`, dan `Level1-3.tscn` dapat disunting langsung di Editor 2D Godot; save/load otomatis pada `user://save_data.json` (Windows Desktop & Web HTML5).
+- **Visual, Audio & Penyimpanan:** Palet Hijau Keraton, Emas & Lontar; font SIL OFL (`Cinzel`, `Lora`, `Plus Jakarta Sans`) ber-fallback Web 0 glyph kotak; ikon & boot splash resmi (`app_icon.png`, `boot_splash.png`); **4 ilustrasi sinematik full-art 16:9 Opening Cutscene** (efek *Ken Burns* + crossfade); **3 medali penghargaan berukir emas seragam**; 4 peta **Lossless Ultra-HD** (`allow_hidpi=true` + Smart DPR cap `2.0x` di Web/HP) + 6 foto/rekonstruksi warisan + sprite karakter 4 arah; **Sistem Audio Dinamis v11** (`8` BGM OGG Vorbis seamless loop `-16 LUFS` termasuk musik khusus Level 3 Armada Malaka & Mini-Game 2C Bongkar Muat Rempah, `3` loop ambient lokasi, `default_bus_layout.tres`, Dual-Deck A/B Crossfade, Low-Pass Dynamic Ducking, & 6-channel SFX Pool); save/load otomatis pada `user://save_data.json` (Windows Desktop & Web HTML5).
 
 ---
 
@@ -60,7 +60,7 @@ Game edukasi sejarah 2D berbasis **Godot Engine 4.7.2 (GL Compatibility)** yang 
 
 ```text
 GameRatuKalinyamat/
-├── Assets/              # Audio (6 BGM OGG & SFX), Characters, Cutscenes (4 lukisan 16:9), Environments (3 map HD-2D), Fonts (SIL OFL), Heritage (6 foto nyata), Objects, UI (peta portolan & medali emas)
+├── Assets/              # Audio (8 BGM OGG seamless + 3 Ambient), Characters, Cutscenes (4 lukisan 16:9), Environments (3 map HD-2D), Fonts (SIL OFL), Heritage (6 foto nyata), Objects, UI (ikon/splash resmi, peta portolan & medali emas)
 ├── Data/                # Konten JSON terpisah dari kode (Dialogues, Historical_Data, Missions)
 ├── Resources/           # Shader pixel_crisp.gdshader & TileSet map_collision_tileset.tres
 ├── Scenes/              # 20 scene Godot (.tscn): Main, UI, Characters, Interactables, Challenges, Levels
@@ -69,7 +69,8 @@ GameRatuKalinyamat/
 ├── docs/                # Dokumentasi proyek, handoff, log bug, panduan build/deploy, laporan mingguan, draft BAB III
 ├── LICENSE              # Dual-License: MIT (kode) & CC BY-NC-SA 4.0 (aset visual, audio, naskah)
 ├── CARA_MENJALANKAN.md  # Panduan cepat menjalankan proyek untuk anggota tim
-├── project.godot        # Konfigurasi Godot 4.7.2 (1280x720, GL Compatibility, Input Map, Autoloads)
+├── default_bus_layout.tres # Konfigurasi 4 audio bus (Master, BGM + LowPassFilter, Ambience, SFX)
+├── project.godot        # Konfigurasi Godot 4.7.2 (1280x720, GL Compatibility, HiDPI, Input Map, Autoloads)
 └── export_presets.cfg   # Preset export Windows Desktop (.exe) & Web (HTML5 single-thread)
 ```
 
@@ -90,12 +91,12 @@ GameRatuKalinyamat/
    ```powershell
    python Tests/validate_data.py
    ```
-   (Memeriksa konsistensi JSON, jalur aset, struktur data, ikon/splash resmi, pengaturan Ultra-HD, dan cakupan glyph font TTF sebanyak **735 checks**).
+   (Memeriksa konsistensi JSON, jalur aset, struktur data, ikon/splash resmi, pengaturan Ultra-HD, bus audio + 8 BGM + 3 Ambient, dan cakupan glyph font TTF sebanyak **753 checks**).
 4. **Menjalankan Pengujian Headless Godot (Unit Logic + Verifikasi Scene & Mini-Game):**
    ```powershell
    & "D:\Game Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://Tests/TestRunner.tscn --quit
    ```
-   (Menjalankan **406 pengujian** otomatis pada **16 suite** untuk autoload, sistem misi, dialog, Opening Cutscene 4 babak, 3 medali emas, seluruh 20 scene, 7 tantangan, peta portolan/foto, OGG audio, watermark, ikon Web custom, kontras fokus transparan, dan regresi UI/HUD).
+   (Menjalankan **424 pengujian** otomatis pada **16 suite** untuk autoload, sistem misi, dialog, Opening Cutscene 4 babak, 3 medali emas, seluruh 20 scene, 7 tantangan, peta portolan/foto, 8 BGM + 3 Ambient + Dual-Deck Crossfade + Ducking + SFX Pool, watermark, ikon Web custom, kontras fokus transparan, dan regresi UI/HUD).
 
 ---
 

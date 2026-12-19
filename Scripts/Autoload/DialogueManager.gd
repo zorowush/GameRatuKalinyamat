@@ -91,6 +91,7 @@ func start_dialogue_lines(dialogue_id: String, lines: Array) -> bool:
 	_chosen_flags.clear()
 	_is_active = true
 	_root.visible = true
+	AudioManager.set_ducking("dialogue", true)
 	_play_open_animation()
 	dialogue_started.emit(dialogue_id)
 	_show_current_line()
@@ -105,6 +106,7 @@ func close_dialogue(emit_finished: bool = true) -> void:
 	_is_active = false
 	_is_revealing = false
 	_root.visible = false
+	AudioManager.set_ducking("dialogue", false)
 	_lines = []
 	_current_dialogue_id = ""
 	if emit_finished:

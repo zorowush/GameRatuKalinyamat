@@ -9,6 +9,7 @@ const CORNER_TEXTURE_PATH := "res://Assets/UI/MainMenu/ukiran_sudut_jawa.png"
 
 func _ready() -> void:
 	theme = AssetLoader.build_theme()
+	AudioManager.stop_ambience()
 	AudioManager.play_bgm("bgm_ending")
 	_build_ui()
 

@@ -1061,12 +1061,13 @@ func _test_v6_final_polish_regressions() -> void:
 	hquiz.free()
 
 	# 12: OGG BGM tracks & InteractableSpot primary objective highlight
-	var bgm_tracks: Array[String] = ["bgm_menu", "bgm_level1", "bgm_cutscene", "bgm_penobatan", "bgm_level2", "bgm_ending"]
+	var bgm_tracks: Array[String] = ["bgm_menu", "bgm_level1", "bgm_cutscene", "bgm_penobatan", "bgm_level2", "bgm_level3", "bgm_minigame", "bgm_ending"]
 	for bgm_name in bgm_tracks:
 		var bgm_path: String = "res://Assets/Audio/BGM/%s.ogg" % bgm_name
 		_assert(FileAccess.file_exists(bgm_path), "OGG BGM must exist: %s" % bgm_path)
 		_assert(AudioManager.call("_resolve_bgm_stream", bgm_name) is AudioStreamOggVorbis, "AudioManager must resolve %s as AudioStreamOggVorbis" % bgm_name)
 		AudioManager.play_bgm(bgm_name)
+	_assert(AudioManager.call("_resolve_bgm_stream", "bgm_level3") != AudioManager.call("_resolve_bgm_stream", "bgm_cutscene"), "bgm_level3 must use dedicated track distinct from bgm_cutscene (v11)")
 	AudioManager.stop_bgm()
 
 	var spot := (load("res://Scenes/Interactables/InteractableSpot.tscn") as PackedScene).instantiate()
@@ -1166,5 +1167,34 @@ func _test_v6_final_polish_regressions() -> void:
 		_assert(efs != null and not efs.draw_center, "ExpeditionStrategyGame focus stylebox must have draw_center=false (v9)")
 	remove_child(e_v9)
 	e_v9.free()
+
+	# v11 Dual-deck crossfade, AudioServer buses, Ambient loops, Dynamic Ducking & SFX Pool
+	var amb_tracks: Array[String] = ["amb_level1_keraton", "amb_level2_pelabuhan", "amb_level3_malaka"]
+	for amb_name in amb_tracks:
+		_assert(AudioManager.call("_resolve_ambience_stream", amb_name) is AudioStreamOggVorbis, "AudioManager must resolve ambient %s as AudioStreamOggVorbis (v11)" % amb_name)
+	_assert(AudioManager.get("_bgm_player_a") != null and AudioManager.get("_bgm_player_b") != null, "AudioManager must maintain dual BGM decks (v11)")
+	_assert(AudioManager.get("_amb_player") != null, "AudioManager must create AmbiencePlayer (v11)")
+	var sfx_pool_var: Variant = AudioManager.get("_sfx_pool")
+	_assert(sfx_pool_var is Array and (sfx_pool_var as Array).size() >= 6, "AudioManager must create >= 6 SFX polyphony pool players (v11)")
+	_assert(AudioServer.get_bus_index("BGM") >= 0, "AudioServer must define BGM bus (v11)")
+	_assert(AudioServer.get_bus_index("Ambience") >= 0, "AudioServer must define Ambience bus (v11)")
+	_assert(AudioServer.get_bus_index("SFX") >= 0, "AudioServer must define SFX bus (v11)")
+
+	AudioManager.set_ducking("dialogue", true)
+	_assert(AudioManager.is_ducked() == true, "Dialogue ducking activates is_ducked() (v11)")
+	AudioManager.set_ducking("dialogue", false)
+	_assert(AudioManager.is_ducked() == false, "Clearing dialogue ducking restores is_ducked() == false (v11)")
+	AudioManager.set_ducking("pause", true)
+	AudioManager.clear_ducking()
+	_assert(AudioManager.is_ducked() == false, "clear_ducking() resets all ducking states (v11)")
+
+	var spice_v11 := (load("res://Scenes/Challenges/SpiceCatchGame.tscn") as PackedScene).instantiate()
+	add_child(spice_v11)
+	spice_v11.call("_on_start_pressed")
+	_assert(str(AudioManager.get("_current_bgm_name")) == "bgm_minigame", "SpiceCatchGame _on_start_pressed switches BGM to bgm_minigame (v11)")
+	AudioManager.stop_bgm()
+	AudioManager.stop_ambience()
+	remove_child(spice_v11)
+	spice_v11.free()
 
 	GameManager.reset_progress()

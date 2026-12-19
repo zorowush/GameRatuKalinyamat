@@ -78,6 +78,8 @@ func _exit_tree() -> void:
 	if _is_paused and is_inside_tree():
 		get_tree().paused = false
 		_is_paused = false
+	AudioManager.set_ducking("pause", false)
+	AudioManager.set_ducking("modal", false)
 	if GameManager.score_changed.is_connected(_on_score_changed):
 		GameManager.score_changed.disconnect(_on_score_changed)
 	if GameManager.archive_found.is_connected(_on_archive_found):
@@ -293,7 +295,16 @@ func _toggle_pause() -> void:
 	elif _settings_drawer != null:
 		_settings_drawer.call("close_drawer", false)
 	get_tree().paused = _is_paused
+	AudioManager.set_ducking("pause", _is_paused)
 	pause_toggled.emit(_is_paused)
+
+
+func _sync_modal_audio_ducking() -> void:
+	var modal_open := (
+		(_archive_overlay != null and _archive_overlay.visible)
+		or (_archive_popup_overlay != null and _archive_popup_overlay.visible)
+	)
+	AudioManager.set_ducking("modal", modal_open)
 
 
 func _refresh_labels() -> void:
@@ -735,6 +746,7 @@ func _build_hud() -> void:
 
 	# === Archive Ledger Overlay (Sampul Kayu Jati + Lembaran Perkamen) ===
 	_archive_overlay = _make_modal_backdrop(modal_root)
+	_archive_overlay.visibility_changed.connect(_sync_modal_audio_ducking)
 	var arch_cover := PanelContainer.new()
 	arch_cover.custom_minimum_size = Vector2(820, 540)
 	arch_cover.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 6, 2, 10))
@@ -786,6 +798,7 @@ func _build_hud() -> void:
 
 	# === Single Archive Discovery Popup (Folio Manuskrip Lontar ala Valiant Hearts / Pentiment) ===
 	_archive_popup_overlay = _make_modal_backdrop(modal_root)
+	_archive_popup_overlay.visibility_changed.connect(_sync_modal_audio_ducking)
 	var ap_cover := PanelContainer.new()
 	ap_cover.custom_minimum_size = Vector2(720, 420)
 	ap_cover.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED, 6, 2, 10))

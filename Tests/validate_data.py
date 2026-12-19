@@ -502,6 +502,42 @@ def validate_font_glyph_coverage() -> None:
             check(bdims is not None and bdims[0] >= 256 and bdims[1] >= 256, f"Invalid PNG dims for {brand_rel}: {bdims}")
 
 
+def validate_v11_audio_resources() -> None:
+    bgm_tracks = [
+        "bgm_menu",
+        "bgm_cutscene",
+        "bgm_level1",
+        "bgm_level2",
+        "bgm_level3",
+        "bgm_minigame",
+        "bgm_penobatan",
+        "bgm_ending",
+    ]
+    for name in bgm_tracks:
+        p = ROOT / f"Assets/Audio/BGM/{name}.ogg"
+        check(p.exists() and p.is_file() and p.stat().st_size > 10000, f"Missing or too small mastered BGM: {p.relative_to(ROOT)}")
+
+    amb_tracks = [
+        "amb_level1_keraton",
+        "amb_level2_pelabuhan",
+        "amb_level3_malaka",
+    ]
+    for name in amb_tracks:
+        p = ROOT / f"Assets/Audio/Ambience/{name}.ogg"
+        check(p.exists() and p.is_file() and p.stat().st_size > 10000, f"Missing or too small ambient loop: {p.relative_to(ROOT)}")
+
+    bus_path = ROOT / "default_bus_layout.tres"
+    bus_ok = bus_path.exists() and bus_path.is_file() and bus_path.stat().st_size > 0
+    check(bus_ok, "Missing default_bus_layout.tres")
+    if bus_ok:
+        btxt = bus_path.read_text(encoding="utf-8")
+        for needle in ['"BGM"', '"Ambience"', '"SFX"', "AudioEffectLowPassFilter"]:
+            check(needle in btxt, f"default_bus_layout.tres must contain {needle}")
+
+    pg_txt = (ROOT / "project.godot").read_text(encoding="utf-8")
+    check('buses/default_bus_layout="res://default_bus_layout.tres"' in pg_txt, "project.godot must reference default_bus_layout.tres")
+
+
 def main() -> int:
     print("=== Validasi Data & Struktur Proyek: Jejak Sang Ratu ===")
     validate_missions()
@@ -517,6 +553,7 @@ def main() -> int:
     validate_v2_polish_resources()
     validate_no_ai_punctuation()
     validate_font_glyph_coverage()
+    validate_v11_audio_resources()
 
     print(f"Total checks passed: {checks_passed}")
     if errors:

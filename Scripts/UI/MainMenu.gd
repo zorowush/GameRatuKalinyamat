@@ -24,6 +24,7 @@ var _ocean_shimmers: Array[Dictionary] = []
 
 func _ready() -> void:
 	theme = AssetLoader.build_theme()
+	AudioManager.stop_ambience()
 	AudioManager.play_bgm("bgm_menu")
 	_init_ocean_fx()
 	_bind_scene_nodes()

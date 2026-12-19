@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/bgm_cutscene.ogg-0f02e64dd53c560b50c586e2fbf2
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

@@ -19,6 +19,10 @@ boot_splash/image="res://Assets/UI/boot_splash.png"
 boot_splash/fullsize=false
 boot_splash/use_filter=true
 
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
 [autoload]
 
 AssetLoader="*res://Scripts/Autoload/AssetLoader.gd"

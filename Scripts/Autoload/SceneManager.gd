@@ -43,6 +43,8 @@ func change_scene(scene_path: String, instant: bool = false) -> void:
 		return
 
 	DialogueManager.close_dialogue(false)
+	AudioManager.clear_ducking()
+	AudioManager.stop_ambience()
 	get_tree().paused = false
 
 	if instant or DisplayServer.get_name() == "headless":

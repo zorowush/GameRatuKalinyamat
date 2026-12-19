@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/bgm_level2.ogg-b17b5bc81406ab61a41ba600d3745d
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

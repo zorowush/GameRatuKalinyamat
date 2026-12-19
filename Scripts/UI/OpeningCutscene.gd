@@ -35,6 +35,7 @@ var _next_btn: Button
 
 func _ready() -> void:
 	theme = AssetLoader.build_theme()
+	AudioManager.stop_ambience()
 	AudioManager.play_bgm("bgm_cutscene")
 	_init_dust_motes()
 	_load_slides()

@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/bgm_penobatan.ogg-3d23adeee3e89be4180f89eceb2
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

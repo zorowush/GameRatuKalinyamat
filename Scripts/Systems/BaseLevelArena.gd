@@ -81,6 +81,9 @@ func init_arena(
 
 	MissionManager.start_level_missions(level_number)
 	AudioManager.play_bgm("bgm_level%d" % level_number)
+	var amb_map := {1: "amb_level1_keraton", 2: "amb_level2_pelabuhan", 3: "amb_level3_malaka"}
+	if amb_map.has(level_number):
+		AudioManager.play_ambience(str(amb_map[level_number]))
 
 	_setup_background()
 	_setup_map_grid_layer()
@@ -683,6 +686,7 @@ func open_challenge_scene(scene_path: String, on_completed: Callable) -> void:
 				return
 			instance.queue_free()
 			_active_challenge = null
+			AudioManager.play_bgm("bgm_level%d" % level_number)
 			if success and on_completed.is_valid():
 				on_completed.call()
 		)

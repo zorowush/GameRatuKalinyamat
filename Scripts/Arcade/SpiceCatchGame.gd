@@ -429,12 +429,13 @@ func _handle_catch(item_data: Dictionary, is_hazard: bool, world_pos: Vector2) -
 	_basket_flash_color = Color("#F9DF8C")
 
 	var item_id: String = str(item_data.get("id", ""))
+	var combo_pitch: float = 1.0 + float(_combo - 1) * 0.07
 	if item_id == "peti_commenda" or _combo >= 3:
-		AudioManager.play_sfx("badge")
+		AudioManager.play_sfx("badge", combo_pitch)
 	elif _combo == 2:
-		AudioManager.play_sfx("archive")
+		AudioManager.play_sfx("archive", combo_pitch)
 	else:
-		AudioManager.play_sfx("correct")
+		AudioManager.play_sfx("correct", combo_pitch)
 
 	var label_txt: String = "+%d" % gained if _combo == 1 else "+%d (x%d!)" % [gained, _combo]
 	var col: Color = Color("#8AF0B2") if _combo >= 2 else Color("#F9DF8C")
@@ -548,6 +549,7 @@ func force_win_for_test() -> void:
 
 func _on_start_pressed() -> void:
 	AudioManager.play_sfx("click")
+	AudioManager.play_bgm("bgm_minigame")
 	_waiting_to_start = false
 	_countdown_timer = 1.2 if DisplayServer.get_name() != "headless" else 0.0
 	if _start_overlay != null:
@@ -564,6 +566,7 @@ func _on_win_confirm_pressed() -> void:
 
 func _on_retry_pressed() -> void:
 	AudioManager.play_sfx("click")
+	AudioManager.play_bgm("bgm_minigame")
 	_reset_session(true)
 
 
