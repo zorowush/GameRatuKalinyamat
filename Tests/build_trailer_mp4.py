@@ -58,10 +58,15 @@ def main() -> int:
         print(f"ERROR: Raw movie not found: {RAW_AVI}", file=sys.stderr)
         return 1
 
-    bgm_menu = BGM_DIR / "bgm_menu.mp3"
-    bgm_lv1 = BGM_DIR / "bgm_level1.mp3"
-    bgm_lv2 = BGM_DIR / "bgm_level2.mp3"
-    bgm_end = BGM_DIR / "bgm_ending.mp3"
+    def resolve_bgm(stem: str) -> Path:
+        ogg = BGM_DIR / f"{stem}.ogg"
+        mp3 = BGM_DIR / f"{stem}.mp3"
+        return ogg if ogg.exists() else mp3
+
+    bgm_menu = resolve_bgm("bgm_menu")
+    bgm_lv1 = resolve_bgm("bgm_level1")
+    bgm_lv2 = resolve_bgm("bgm_level2")
+    bgm_end = resolve_bgm("bgm_ending")
     for p in (bgm_menu, bgm_lv1, bgm_lv2, bgm_end):
         if not p.exists():
             print(f"ERROR: Missing BGM track: {p}", file=sys.stderr)

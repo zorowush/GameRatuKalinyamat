@@ -1,7 +1,7 @@
 {
   "challenge_id": "l1_challenge_chronology",
   "title": "Tantangan 1A: Urutan Kronologi Konflik Demak",
-  "instruction": "Susun 5 peristiwa konflik Demak berikut dari urutan 1 (paling awal) hingga 5 (paling akhir), lalu klik 'Periksa Urutan'.",
+  "instruction": "Seret dan lepaskan kartu untuk menyusun 5 peristiwa konflik Demak dari awal (I) hingga akhir (V), lalu klik 'Periksa Urutan'.",
   "source_tag": "FAKTA",
   "reference": "Hayati dkk. (2000) (S1) & Achmad (2020) (S3)",
   "success_summary": "Tepat! Kronologi konflik Demak tersusun runtut dari gugurnya Pangeran Sekar, balas dendam Arya Penangsang (1549), pertapaan Danaraja, hingga penobatan Ratu Kalinyamat (1549/1550).",
@@ -28,8 +28,8 @@
       "id": "ev_3",
       "order": 3,
       "year_hint": "1549 M",
-      "title": "Gugurnya Pangeran Hadiri saat Pulang dari Kudus",
-      "description": "Setelah gagal mendapat keadilan dari Sunan Kudus, Pangeran Hadiri dihadang dan gugur saat pulang ke Kalinyamat.",
+      "title": "Gugurnya Pangeran Hadirin saat Pulang dari Kudus",
+      "description": "Setelah gagal mendapat keadilan dari Sunan Kudus, Pangeran Hadirin dihadang dan gugur saat pulang ke Kalinyamat.",
       "source_tag": "FAKTA",
       "reference": "Hayati dkk. (2000) (S1) & Sulistyanto (2019) (S2)"
     },

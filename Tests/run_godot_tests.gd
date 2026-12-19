@@ -30,6 +30,7 @@ func _ready() -> void:
 	_test_ui_screens_with_badges()
 	_test_v2_polish_screens_and_hud()
 	_test_bugfix_regressions()
+	_test_v6_final_polish_regressions()
 
 	# Clean up temporary test save WITHOUT ever overwriting real user://save_data.json
 	GameManager.reset_progress()
@@ -906,4 +907,171 @@ func _test_bugfix_regressions() -> void:
 	DialogueManager.call("_on_next_pressed")
 	_assert(not DialogueManager.is_dialogue_active() and picked.size() == 1, "Keyboard-picked choice finishes the dialogue with its flag")
 	DialogueManager.dialogue_finished.disconnect(cb_pick)
+	GameManager.reset_progress()
+
+
+func _collect_label_texts(root: Node, out: Array[String]) -> void:
+	if root is Label:
+		out.append((root as Label).text)
+	elif root is RichTextLabel:
+		out.append((root as RichTextLabel).text)
+	for ch in root.get_children():
+		_collect_label_texts(ch, out)
+
+
+func _test_v6_final_polish_regressions() -> void:
+	print("[16/16] Testing v6 final polish regressions (clean UI, drag-drop 1A, 2A/3A maps, 2C briefing, 3B heritage photos, OGG audio, objective highlight)...")
+	GameManager.reset_progress()
+
+	# 1 & 3: SplashScreen & AboutScreen academic label cleanup + references.json
+	var splash := (load("res://Scenes/Main/SplashScreen.tscn") as PackedScene).instantiate()
+	add_child(splash)
+	var course_lbl := splash.find_child("CourseLabel", true, false) as Label
+	_assert(course_lbl != null, "SplashScreen must retain CourseLabel")
+	if course_lbl != null:
+		_assert(not course_lbl.text.contains("Prodi") and not course_lbl.text.contains("Semester"), "SplashScreen CourseLabel must omit Prodi/Semester")
+	remove_child(splash)
+	splash.free()
+
+	var about := (load("res://Scenes/UI/AboutScreen.tscn") as PackedScene).instantiate()
+	add_child(about)
+	var about_texts: Array[String] = []
+	_collect_label_texts(about, about_texts)
+	var about_joined := "\n".join(about_texts)
+	_assert(not about_joined.contains("Mata Kuliah") and not about_joined.contains("Semester 5") and not about_joined.contains("Prodi") and not about_joined.contains("Faiq Abror"), "AboutScreen must omit Mata Kuliah, Prodi, Semester 5, and lecturer")
+	remove_child(about)
+	about.free()
+
+	var refs_json: Variant = AssetLoader.load_json_file("res://Data/Historical_Data/references.json")
+	_assert(refs_json is Dictionary, "references.json must parse as Dictionary")
+	if refs_json is Dictionary:
+		var rdict := refs_json as Dictionary
+		_assert(str(rdict.get("lecturer", "")).is_empty(), "references.json lecturer must be empty")
+		_assert(not str(rdict.get("course", "")).contains("Prodi"), "references.json course must omit Prodi")
+
+	# 2: MainMenu removes StatusPanel and SettingsDrawer hosts DrawerStatsLabel
+	var menu := (load("res://Scenes/Main/MainMenu.tscn") as PackedScene).instantiate()
+	add_child(menu)
+	_assert(menu.find_child("StatusPanel", true, false) == null and menu.find_child("StatsLabel", true, false) == null, "MainMenu must remove bottom StatusPanel")
+	remove_child(menu)
+	menu.free()
+
+	var drawer_script := load("res://Scripts/UI/SettingsDrawer.gd") as GDScript
+	var drawer: Control = drawer_script.new() as Control
+	add_child(drawer)
+	drawer.call("setup", "main_menu")
+	_assert(drawer.find_child("DrawerStatsLabel", true, false) != null, "SettingsDrawer main_menu mode must show DrawerStatsLabel")
+	remove_child(drawer)
+	drawer.free()
+
+	# 4: ChronologyPuzzle 1A supports drag-drop reorder_item
+	var chrono := (load("res://Scenes/Challenges/ChronologyPuzzle.tscn") as PackedScene).instantiate()
+	add_child(chrono)
+	_assert(chrono.has_method("reorder_item"), "ChronologyPuzzle must expose reorder_item() for drag-drop")
+	var order_arr: Array = chrono.get("_current_order")
+	_assert(order_arr.size() >= 3, "ChronologyPuzzle must populate >= 3 event cards")
+	if order_arr.size() >= 3:
+		var moved_id := str(order_arr[0].get("id", ""))
+		chrono.call("reorder_item", 0, 2)
+		var new_arr: Array = chrono.get("_current_order")
+		_assert(str(new_arr[2].get("id", "")) == moved_id, "ChronologyPuzzle reorder_item(0, 2) moves card cleanly")
+	remove_child(chrono)
+	chrono.free()
+
+	# 5 & 6: Hadirin spelling + no inline "(sumber lain ...)" in live text + hidden Dialogue ref footer + Bug #11 choice focus
+	var rx_hadiri := RegEx.new()
+	rx_hadiri.compile("\\bHadiri\\b")
+	var json_paths: Array[String] = [
+		"res://Data/Dialogues/level1_dialogues.json",
+		"res://Data/Dialogues/opening_cutscene.json",
+		"res://Data/Historical_Data/level1_archives.json",
+		"res://Data/Historical_Data/level1_chronology.json",
+		"res://Data/Historical_Data/level2_archives.json",
+		"res://Data/Historical_Data/level3_heritage_quiz.json",
+	]
+	for jpath in json_paths:
+		var raw_txt := FileAccess.get_file_as_string(jpath)
+		_assert(not raw_txt.is_empty(), "%s must be readable" % jpath)
+		_assert(rx_hadiri.search(raw_txt) == null, "%s must use 'Pangeran Hadirin', never 'Hadiri'" % jpath)
+		_assert(not raw_txt.contains("\u2014"), "%s must contain zero em-dashes" % jpath)
+	var l1_dlg_var: Variant = AssetLoader.load_json_file("res://Data/Dialogues/level1_dialogues.json")
+	if l1_dlg_var is Dictionary:
+		var dlgs: Dictionary = (l1_dlg_var as Dictionary).get("dialogues", {})
+		for did in dlgs.keys():
+			for dline in dlgs[did].get("lines", []):
+				_assert(not str(dline.get("text", "")).contains("sumber lain"), "level1_dialogues.json dialogue text (%s) must omit inline '(sumber lain ...)' note" % str(did))
+
+	DialogueManager.start_dialogue_from_file("res://Data/Dialogues/level1_dialogues.json", "prolog_keraton")
+	var guard := 0
+	var choices_box := DialogueManager.get("_choices_box") as VBoxContainer
+	while choices_box != null and choices_box.get_child_count() == 0 and guard < 6:
+		DialogueManager.call("_on_next_pressed")
+		guard += 1
+	var dlg_ref := DialogueManager.get("_ref_label") as Label
+	_assert(dlg_ref != null and dlg_ref.visible == false, "DialogueManager must hide bottom reference footer")
+	_assert(choices_box != null and choices_box.get_child_count() >= 1, "DialogueManager prolog_keraton must display choices")
+	if choices_box != null and choices_box.get_child_count() >= 1:
+		var cbtn := choices_box.get_child(0) as Button
+		_assert(cbtn.has_theme_stylebox_override("focus"), "Dialogue choice button must override focus stylebox (Bug #11)")
+		_assert(cbtn.has_theme_color_override("font_focus_color") and cbtn.get_theme_color("font_focus_color").get_luminance() < 0.35, "Dialogue choice font_focus_color must stay dark ink (Bug #11)")
+	DialogueManager.close_dialogue(false)
+
+	# 7 & 9: Vintage map asset + NusantaraMapWidget active modes + 2A/3A scenes
+	_assert(ResourceLoader.exists("res://Assets/UI/map_nusantara_vintage.png"), "map_nusantara_vintage.png must exist")
+	var map_script := load("res://Scripts/UI/NusantaraMapWidget.gd") as GDScript
+	var map_w: Control = map_script.new() as Control
+	add_child(map_w)
+	map_w.call("configure_expedition_mode")
+	remove_child(map_w)
+	map_w.free()
+
+	# 8: 2C SpiceCatchGame starts in pre-game briefing mode until Start is pressed
+	var spice := (load("res://Scenes/Challenges/SpiceCatchGame.tscn") as PackedScene).instantiate()
+	add_child(spice)
+	var start_overlay := spice.get("_start_overlay") as Control
+	_assert(bool(spice.get("_waiting_to_start")) == true and start_overlay != null and start_overlay.visible == true, "SpiceCatchGame must wait on pre-start briefing overlay")
+	spice.call("_on_start_pressed")
+	_assert(bool(spice.get("_waiting_to_start")) == false, "SpiceCatchGame _on_start_pressed must exit waiting state")
+	spice.call("force_win_for_test")
+	remove_child(spice)
+	spice.free()
+
+	# 10: All 6 real heritage photos load and HeritageQuizGame instantiates cleanly
+	var hfiles: Array[String] = [
+		"heritage_masjid_mantingan_1559.jpg",
+		"heritage_masjid_mantingan_foto.jpg",
+		"heritage_masjid_mantingan_dinding.jpg",
+		"heritage_ukir_jepara.jpg",
+		"heritage_relief_mantingan.jpg",
+		"heritage_benteng_kalinyamat.jpg",
+	]
+	for hfile in hfiles:
+		var hpath: String = "res://Assets/Heritage/" + hfile
+		_assert(ResourceLoader.exists(hpath), "Heritage photo must exist: %s" % hpath)
+		var htex := load(hpath) as Texture2D
+		_assert(htex != null and htex.get_width() > 0, "Heritage photo must load cleanly as Texture2D: %s" % hpath)
+
+	var hquiz := (load("res://Scenes/Challenges/HeritageQuizGame.tscn") as PackedScene).instantiate()
+	add_child(hquiz)
+	remove_child(hquiz)
+	hquiz.free()
+
+	# 12: OGG BGM tracks & InteractableSpot primary objective highlight
+	var bgm_tracks: Array[String] = ["bgm_menu", "bgm_level1", "bgm_cutscene", "bgm_penobatan", "bgm_level2", "bgm_ending"]
+	for bgm_name in bgm_tracks:
+		var bgm_path: String = "res://Assets/Audio/BGM/%s.ogg" % bgm_name
+		_assert(FileAccess.file_exists(bgm_path), "OGG BGM must exist: %s" % bgm_path)
+		_assert(AudioManager.call("_resolve_bgm_stream", bgm_name) is AudioStreamOggVorbis, "AudioManager must resolve %s as AudioStreamOggVorbis" % bgm_name)
+		AudioManager.play_bgm(bgm_name)
+	AudioManager.stop_bgm()
+
+	var spot := (load("res://Scenes/Interactables/InteractableSpot.tscn") as PackedScene).instantiate()
+	add_child(spot)
+	spot.call("set_primary_objective", true)
+	_assert(bool(spot.get("is_primary_objective")) == true, "InteractableSpot.set_primary_objective(true) sets flag")
+	spot.call("set_primary_objective", false)
+	_assert(bool(spot.get("is_primary_objective")) == false, "InteractableSpot.set_primary_objective(false) clears flag")
+	remove_child(spot)
+	spot.free()
+
 	GameManager.reset_progress()

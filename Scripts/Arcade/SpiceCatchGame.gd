@@ -35,6 +35,8 @@ var _game_won: bool = false
 var _bonus_awarded: bool = false
 # Tetap true setelah pemain pernah menang, walau sesi berikutnya kalah atau ditutup
 var _won_once: bool = false
+var _waiting_to_start: bool = true
+var _countdown_timer: float = 0.0
 var _hud_last_secs: int = -1
 var _hud_last_combo: int = -1
 var _hud_last_dur: int = -1
@@ -78,6 +80,9 @@ var _summary_body: RichTextLabel
 var _summary_retry_btn: Button
 var _summary_close_btn: Button
 var _summary_confirm_btn: Button
+var _start_overlay: Control
+var _start_btn: Button
+var _countdown_label: Label
 
 
 func _ready() -> void:
@@ -131,7 +136,7 @@ func _load_config() -> void:
 		})
 
 
-func _reset_session() -> void:
+func _reset_session(auto_start: bool = false) -> void:
 	_time_left = _duration_seconds
 	_score = 0
 	_durability = _max_durability
@@ -141,6 +146,8 @@ func _reset_session() -> void:
 	_caught_count = 0
 	_game_ended = false
 	_game_won = false
+	_waiting_to_start = not auto_start
+	_countdown_timer = 1.2 if (auto_start and DisplayServer.get_name() != "headless") else 0.0
 	_spawn_timer = 0.40
 	_falling_items.clear()
 	_floating_texts.clear()
@@ -172,6 +179,10 @@ func _reset_session() -> void:
 	)
 	if _summary_overlay != null:
 		_summary_overlay.visible = false
+	if _start_overlay != null:
+		_start_overlay.visible = _waiting_to_start
+	if _countdown_label != null:
+		_countdown_label.visible = _countdown_timer > 0.0
 	if _playfield != null:
 		_playfield.queue_redraw()
 
@@ -195,6 +206,38 @@ func _process(delta: float) -> void:
 	var psize: Vector2 = _get_playfield_size()
 	var pw: float = psize.x
 	var ph: float = psize.y
+
+	if _waiting_to_start:
+		_crane_x = pw * 0.5 + sin(_anim_time * 0.9) * 110.0
+		_crane_swing = sin(_anim_time * 2.1) * 0.06
+		if _playfield != null:
+			_playfield.queue_redraw()
+		return
+
+	if _countdown_timer > 0.0:
+		_countdown_timer = maxf(0.0, _countdown_timer - delta)
+		if _countdown_label != null:
+			if _countdown_timer > 0.0:
+				var num := clampi(ceili(_countdown_timer / 0.4), 1, 3)
+				_countdown_label.text = str(num)
+				_countdown_label.visible = true
+			else:
+				_countdown_label.visible = false
+		_crane_x = pw * 0.5 + sin(_anim_time * 1.1) * 90.0
+		_crane_swing = sin(_anim_time * 2.4) * 0.06
+		var cd_move: float = 0.0
+		if Input.is_action_pressed("move_left") or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			cd_move -= 1.0
+		if Input.is_action_pressed("move_right") or Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			cd_move += 1.0
+		if absf(cd_move) > 0.01:
+			_mouse_control_active = false
+			_basket_x = clampf(_basket_x + cd_move * BASKET_SPEED * delta, BASKET_HALF_WIDTH + 14.0, pw - BASKET_HALF_WIDTH - 14.0)
+		elif _mouse_control_active:
+			_basket_x = clampf(lerpf(_basket_x, _mouse_target_x, minf(1.0, delta * 24.0)), BASKET_HALF_WIDTH + 14.0, pw - BASKET_HALF_WIDTH - 14.0)
+		if _playfield != null:
+			_playfield.queue_redraw()
+		return
 
 	_time_left = maxf(0.0, _time_left - delta)
 
@@ -475,6 +518,10 @@ func _show_summary_modal(won: bool, awarded_bonus: int) -> void:
 
 
 func simulate_catch_item_for_test(is_hazard: bool) -> void:
+	_waiting_to_start = false
+	_countdown_timer = 0.0
+	if _start_overlay != null:
+		_start_overlay.visible = false
 	if _game_ended:
 		return
 	var psize: Vector2 = _get_playfield_size()
@@ -488,9 +535,24 @@ func simulate_catch_item_for_test(is_hazard: bool) -> void:
 
 
 func force_win_for_test() -> void:
+	_waiting_to_start = false
+	_countdown_timer = 0.0
+	if _start_overlay != null:
+		_start_overlay.visible = false
 	_score = maxi(_score, _target_score)
 	if not _game_ended:
 		_finish_game(true)
+
+
+func _on_start_pressed() -> void:
+	AudioManager.play_sfx("click")
+	_waiting_to_start = false
+	_countdown_timer = 1.2 if DisplayServer.get_name() != "headless" else 0.0
+	if _start_overlay != null:
+		_start_overlay.visible = false
+	if _countdown_label != null:
+		_countdown_label.text = "3"
+		_countdown_label.visible = (_countdown_timer > 0.0)
 
 
 func _on_win_confirm_pressed() -> void:
@@ -500,7 +562,7 @@ func _on_win_confirm_pressed() -> void:
 
 func _on_retry_pressed() -> void:
 	AudioManager.play_sfx("click")
-	_reset_session()
+	_reset_session(true)
 
 
 func _update_hud_labels() -> void:
@@ -554,7 +616,7 @@ func _set_ticker(tag: String, ref_code: String, note_text: String) -> void:
 
 
 func _on_playfield_gui_input(event: InputEvent) -> void:
-	if _game_ended:
+	if _game_ended or _waiting_to_start:
 		return
 	if event is InputEventScreenTouch:
 		var st: InputEventScreenTouch = event
@@ -1337,6 +1399,104 @@ func _build_ui() -> void:
 	_playfield.draw.connect(_draw_playfield)
 	_playfield.gui_input.connect(_on_playfield_gui_input)
 	field_frame.add_child(_playfield)
+
+	# Overlay Briefing Pra-Main + Tombol Mulai agar pemain tidak terburu-buru
+	_start_overlay = Control.new()
+	_start_overlay.name = "StartBriefingOverlay"
+	_start_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_start_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_playfield.add_child(_start_overlay)
+
+	var s_dim := ColorRect.new()
+	s_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	s_dim.color = Color(0.04, 0.08, 0.07, 0.72)
+	s_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_start_overlay.add_child(s_dim)
+
+	var s_center := CenterContainer.new()
+	s_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_start_overlay.add_child(s_center)
+
+	var s_card := PanelContainer.new()
+	s_card.custom_minimum_size = Vector2(640, 290)
+	s_card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color(0.07, 0.13, 0.11, 0.96), AssetLoader.COLOR_GOLD, 10, 2, 22))
+	s_center.add_child(s_card)
+
+	var sv := VBoxContainer.new()
+	sv.alignment = BoxContainer.ALIGNMENT_CENTER
+	sv.add_theme_constant_override("separation", 12)
+	s_card.add_child(sv)
+
+	var s_title := Label.new()
+	s_title.text = "SIAP BONGKAR MUAT DERMAGA JEPARA?"
+	s_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s_title.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	s_title.add_theme_font_size_override("font_size", 21)
+	s_title.add_theme_color_override("font_color", Color("#F5DFAA"))
+	sv.add_child(s_title)
+
+	var s_cols := HBoxContainer.new()
+	s_cols.add_theme_constant_override("separation", 12)
+	sv.add_child(s_cols)
+
+	var good_card := PanelContainer.new()
+	good_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	good_card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color(0.11, 0.24, 0.17, 0.95), AssetLoader.COLOR_SUCCESS, 6, 1, 10))
+	s_cols.add_child(good_card)
+	var good_lbl := Label.new()
+	good_lbl.text = "TANGKAP MUATAN BERHARGA:\n• Peti Commenda (+25) & Rempah (+15)\n• Jati (+12) & Beras Jawa (+10)"
+	good_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	good_lbl.add_theme_font_override("font", AssetLoader.get_font_ui(false))
+	good_lbl.add_theme_font_size_override("font_size", 13)
+	good_lbl.add_theme_color_override("font_color", Color("#E8F6EC"))
+	good_card.add_child(good_lbl)
+
+	var bad_card := PanelContainer.new()
+	bad_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bad_card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color(0.28, 0.11, 0.09, 0.95), AssetLoader.COLOR_ERROR, 6, 1, 10))
+	s_cols.add_child(bad_card)
+	var bad_lbl := Label.new()
+	bad_lbl.text = "HINDARI MUATAN RUSAK:\n• Karung Basah Air Laut (-1 Keranjang)\n• Kayu Lapuk Dermaga (-1 Keranjang)"
+	bad_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bad_lbl.add_theme_font_override("font", AssetLoader.get_font_ui(false))
+	bad_lbl.add_theme_font_size_override("font_size", 13)
+	bad_lbl.add_theme_color_override("font_color", Color("#FCEAE6"))
+	bad_card.add_child(bad_lbl)
+
+	var s_target := Label.new()
+	s_target.text = "Target: %d Poin dalam %d Detik  |  Kontrol: A / D, Panah, Mouse, atau Geser Sentuh" % [_target_score, int(_duration_seconds)]
+	s_target.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s_target.add_theme_font_override("font", AssetLoader.get_font_serif(false, true))
+	s_target.add_theme_font_size_override("font_size", 13)
+	s_target.add_theme_color_override("font_color", Color("#E4D5B7"))
+	sv.add_child(s_target)
+
+	_start_btn = Button.new()
+	_start_btn.name = "StartSpiceButton"
+	_start_btn.text = "MULAI BONGKAR MUAT ▶"
+	_start_btn.custom_minimum_size = Vector2(280, 46)
+	_start_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_start_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_start_btn.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	_start_btn.add_theme_font_size_override("font_size", 16)
+	_start_btn.add_theme_color_override("font_color", Color("#FFF8E8"))
+	_start_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))
+	_start_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS.lightened(0.15), Color("#FFF0A3")))
+	_start_btn.pressed.connect(_on_start_pressed)
+	sv.add_child(_start_btn)
+
+	_countdown_label = Label.new()
+	_countdown_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_countdown_label.add_theme_font_override("font", AssetLoader.get_font_display(true))
+	_countdown_label.add_theme_font_size_override("font_size", 76)
+	_countdown_label.add_theme_color_override("font_color", Color("#F9DF8C"))
+	_countdown_label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02, 0.95))
+	_countdown_label.add_theme_constant_override("outline_size", 8)
+	_countdown_label.visible = false
+	_countdown_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_playfield.add_child(_countdown_label)
 
 	# Ticker catatan sejarah 1 baris dengan lencana [source_tag • S1]
 	var ticker_card := PanelContainer.new()

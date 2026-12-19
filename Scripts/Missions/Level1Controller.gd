@@ -50,7 +50,7 @@ func _spawn_level1_spots() -> void:
 
 	# 3 Arsip Sejarah Level 1 (tersebar di kompleks Keraton 2048x1638)
 	spawn_spot("l1_arc_silsilah", "Arsip: Silsilah\nRetna Kencana", "archive", Vector2(500, 960), "res://Assets/Objects/icon_archive.png")
-	spawn_spot("l1_arc_hadiri", "Arsip: Versi Asal\nPangeran Hadiri", "archive", Vector2(1545, 725), "res://Assets/Objects/icon_archive.png")
+	spawn_spot("l1_arc_hadiri", "Arsip: Versi Asal\nPangeran Hadirin", "archive", Vector2(1545, 725), "res://Assets/Objects/icon_archive.png")
 	spawn_spot("l1_arc_sengkalan", "Arsip: Sengkalan\n10 April 1549", "archive", Vector2(435, 340), "res://Assets/Objects/icon_archive.png")
 
 	# 2 Tantangan Utama Level 1

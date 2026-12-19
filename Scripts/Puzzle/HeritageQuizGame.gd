@@ -6,10 +6,19 @@ signal challenge_completed(success: bool)
 signal challenge_closed()
 
 const DATA_PATH := "res://Data/Historical_Data/level3_heritage_quiz.json"
-const HERITAGE_ICONS := [
-	"res://Assets/UI/MainMenu/bangunan_masjid_tajug.png",
-	"res://Assets/UI/MainMenu/ukiran_sudut_jawa.png",
-	"res://Assets/UI/MainMenu/bendera_panji_teratai.png",
+const HERITAGE_GALLERY := [
+	[
+		{"path": "res://Assets/Heritage/heritage_masjid_mantingan_1559.jpg", "label": "Rekonstruksi Masjid (1559)"},
+		{"path": "res://Assets/Heritage/heritage_masjid_mantingan_foto.jpg", "label": "Foto Masjid Mantingan Kini"},
+		{"path": "res://Assets/Heritage/heritage_masjid_mantingan_dinding.jpg", "label": "Dinding Panel Relief Asli"},
+	],
+	[
+		{"path": "res://Assets/Heritage/heritage_ukir_jepara.jpg", "label": "Foto Seni Ukir Kayu Jepara"},
+		{"path": "res://Assets/Heritage/heritage_relief_mantingan.jpg", "label": "Relief Teratai Batu Putih"},
+	],
+	[
+		{"path": "res://Assets/Heritage/heritage_benteng_kalinyamat.jpg", "label": "Rekonstruksi Benteng Kalinyamat"},
+	],
 ]
 
 var _data: Dictionary = {}
@@ -68,18 +77,30 @@ func _show_question() -> void:
 		_q_options_box.remove_child(c)
 		c.queue_free()
 
+	var opt_focus_sb := AssetLoader.create_parchment_card_style(11, AssetLoader.COLOR_GOLD)
+	opt_focus_sb.bg_color = Color("#F5E7C8")
+	opt_focus_sb.border_width_left = 5
+	opt_focus_sb.border_width_right = 2
+	opt_focus_sb.border_width_top = 2
+	opt_focus_sb.border_width_bottom = 2
+
 	var options: Array = q.get("options", [])
 	for i in range(options.size()):
 		var btn := Button.new()
 		btn.text = "%s. %s" % [char(65 + i), str(options[i])]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 		btn.add_theme_font_size_override("font_size", 14)
 		btn.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
+		btn.add_theme_color_override("font_focus_color", AssetLoader.COLOR_INK)
 		btn.add_theme_color_override("font_hover_color", Color("#F8F1E3"))
+		btn.add_theme_color_override("font_pressed_color", Color("#F8F1E3"))
 		btn.add_theme_stylebox_override("normal", AssetLoader.create_parchment_card_style(11, AssetLoader.COLOR_GOLD_DARK))
+		btn.add_theme_stylebox_override("focus", opt_focus_sb)
 		btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
+		btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD))
 		btn.pressed.connect(_on_answer_pressed.bind(i))
 		_q_options_box.add_child(btn)
 
@@ -110,7 +131,8 @@ func _on_answer_pressed(opt_idx: int) -> void:
 				b.add_theme_stylebox_override("disabled", AssetLoader.create_button_style(AssetLoader.COLOR_ERROR, AssetLoader.COLOR_CREAM))
 				b.add_theme_color_override("font_disabled_color", Color("#F8F1E3"))
 			else:
-				b.add_theme_color_override("font_disabled_color", AssetLoader.COLOR_INK_MUTED)
+				b.add_theme_stylebox_override("disabled", AssetLoader.create_panel_style(Color("#EAE0CC"), Color("#B8A586"), 4, 1, 11))
+				b.add_theme_color_override("font_disabled_color", Color("#4F3B2B"))
 
 	if opt_idx == correct_idx:
 		_correct_count += 1
@@ -269,19 +291,71 @@ func _build_ui() -> void:
 			cv.add_theme_constant_override("separation", 8)
 			card.add_child(cv)
 
-			# Ilustrasi artefak di bagian atas plakat museum
+			# Foto nyata & rekonstruksi peninggalan sejarah di dalam bingkai museum
+			var photos: Array = HERITAGE_GALLERY[idx] if idx < HERITAGE_GALLERY.size() else HERITAGE_GALLERY[0]
+			var photo_idx := [0]
+			var first_photo: Dictionary = photos[0]
+
 			var art_box := PanelContainer.new()
-			art_box.custom_minimum_size = Vector2(0, 108)
-			art_box.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD_MUTED, 4, 1, 8))
+			art_box.custom_minimum_size = Vector2(0, 162)
+			art_box.clip_contents = true
+			art_box.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD_MUTED, 6, 2, 2))
 			cv.add_child(art_box)
 
+			var art_holder := Control.new()
+			art_holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+			art_holder.clip_contents = true
+			art_box.add_child(art_holder)
+
 			var art_tr := TextureRect.new()
+			art_tr.name = "HeritagePhoto"
+			art_tr.set_anchors_preset(Control.PRESET_FULL_RECT)
 			art_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			art_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			art_tr.custom_minimum_size = Vector2(92, 92)
-			var icon_path: String = HERITAGE_ICONS[idx % HERITAGE_ICONS.size()]
-			art_tr.texture = AssetLoader.load_texture_or_placeholder(icon_path, Vector2i(96, 96), AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD, "gate")
-			art_box.add_child(art_tr)
+			art_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			art_tr.texture = AssetLoader.load_texture_or_placeholder(str(first_photo["path"]), Vector2i(320, 180), AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD, "gate")
+			art_holder.add_child(art_tr)
+
+			var cap_pill := PanelContainer.new()
+			cap_pill.anchor_left = 0.0
+			cap_pill.anchor_right = 1.0
+			cap_pill.anchor_top = 1.0
+			cap_pill.anchor_bottom = 1.0
+			cap_pill.offset_top = -26.0
+			cap_pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color(0.06, 0.09, 0.08, 0.84), AssetLoader.COLOR_GOLD_DARK, 0, 0, 4))
+			art_holder.add_child(cap_pill)
+
+			var cap_row := HBoxContainer.new()
+			cap_row.add_theme_constant_override("separation", 6)
+			cap_pill.add_child(cap_row)
+
+			var cap_lbl := Label.new()
+			cap_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cap_lbl.text = str(first_photo["label"]) if photos.size() == 1 else "%s (%d/%d)" % [str(first_photo["label"]), 1, photos.size()]
+			cap_lbl.clip_text = true
+			cap_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			cap_lbl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+			cap_lbl.add_theme_font_size_override("font_size", 11)
+			cap_lbl.add_theme_color_override("font_color", Color("#FFF3D4"))
+			cap_row.add_child(cap_lbl)
+
+			if photos.size() > 1:
+				var cycle_btn := Button.new()
+				cycle_btn.text = "Foto Lain ▶"
+				cycle_btn.custom_minimum_size = Vector2(82, 20)
+				cycle_btn.focus_mode = Control.FOCUS_NONE
+				cycle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				cycle_btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+				cycle_btn.add_theme_font_size_override("font_size", 10)
+				cycle_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD_MUTED))
+				cycle_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_WOOD_HOVER, AssetLoader.COLOR_GOLD))
+				cycle_btn.pressed.connect(func():
+					AudioManager.play_sfx("click")
+					photo_idx[0] = (photo_idx[0] + 1) % photos.size()
+					var cur: Dictionary = photos[photo_idx[0]]
+					art_tr.texture = AssetLoader.load_texture_or_placeholder(str(cur["path"]), Vector2i(320, 180), AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD, "gate")
+					cap_lbl.text = "%s (%d/%d)" % [str(cur["label"]), photo_idx[0] + 1, photos.size()]
+				)
+				cap_row.add_child(cycle_btn)
 
 			var tb := PanelContainer.new()
 			tb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

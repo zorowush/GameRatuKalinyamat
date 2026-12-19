@@ -276,10 +276,9 @@ func _show_outro_card() -> void:
 	_title_sub.text = "Tersedia untuk Windows Desktop (.exe) dan Web Browser (HTML5)"
 	_title_meta_label.text = "github.com/zorowush/GameRatuKalinyamat"
 	_title_credits_label.text = (
-		"Tim Pengembang (RPL Semester 5 - Mata Kuliah Game Programming):\n"
+		"Tim Pengembang:\n"
 		+ "Chika Anggraini (Game Designer & PM)  |  Ahmad Zuhri Fahrudin (Game Programmer)\n"
-		+ "Diva Anggi Wulan Maulida (UI/UX Designer, Asset Creator & Tester)\n"
-		+ "Dosen Pengampu: A. Faiq Abror"
+		+ "Diva Anggi Wulan Maulida (UI/UX Designer, Asset Creator & Tester)"
 	)
 	_caption_panel.visible = false
 
@@ -505,6 +504,16 @@ func _process_cues() -> void:
 		_close_active_challenge()
 		if _current_stage != null and _current_stage.has_method("open_challenge_scene"):
 			_current_stage.call("open_challenge_scene", CHALLENGE_SPICE, Callable())
+
+	# 47.2s: Tekan tombol Mulai Bongkar Muat
+	if _once("challenge_2c_start", 47.2):
+		var ch: Variant = _current_stage.get("_active_challenge") if _current_stage != null else null
+		if ch is Node and ch.has_method("_on_start_pressed"):
+			ch.call("_on_start_pressed")
+			ch.set("_countdown_timer", 0.0)
+			var cd_lbl: Variant = ch.get("_countdown_label")
+			if cd_lbl is CanvasItem:
+				(cd_lbl as CanvasItem).visible = false
 			_spice_ai_active = true
 
 	# 54.5s: Level 3 - Armada ke Malaka

@@ -172,8 +172,8 @@ func _show_current_line() -> void:
 	_tag_label.text = source_tag
 	_tag_panel.add_theme_stylebox_override("panel", AssetLoader.create_badge_style(source_tag))
 
-	_ref_label.text = ("Sumber: %s" % reference) if not reference.is_empty() else ""
-	_ref_label.visible = not reference.is_empty()
+	_ref_label.text = ""
+	_ref_label.visible = false
 
 	_progress_label.text = "Hlm. %d / %d" % [_current_index + 1, _lines.size()]
 
@@ -191,6 +191,12 @@ func _show_current_line() -> void:
 	if choices is Array and not choices.is_empty():
 		_choices_box.visible = true
 		_next_button.visible = false
+		var choice_focus_sb := AssetLoader.create_parchment_card_style(6, AssetLoader.COLOR_GOLD)
+		choice_focus_sb.bg_color = Color("#F5E7C8")
+		choice_focus_sb.border_width_left = 5
+		choice_focus_sb.border_width_right = 2
+		choice_focus_sb.border_width_top = 2
+		choice_focus_sb.border_width_bottom = 2
 		for c in choices:
 			if c is Dictionary:
 				var btn := Button.new()
@@ -201,10 +207,15 @@ func _show_current_line() -> void:
 				btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 				btn.add_theme_font_size_override("font_size", 14)
 				btn.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
+				btn.add_theme_color_override("font_focus_color", AssetLoader.COLOR_INK)
 				btn.add_theme_color_override("font_hover_color", AssetLoader.COLOR_CREAM)
+				btn.add_theme_color_override("font_pressed_color", AssetLoader.COLOR_CREAM)
+				btn.add_theme_color_override("font_hover_pressed_color", AssetLoader.COLOR_CREAM)
 				btn.add_theme_stylebox_override("normal", AssetLoader.create_parchment_card_style(6, AssetLoader.COLOR_TERRACOTTA))
+				btn.add_theme_stylebox_override("focus", choice_focus_sb)
 				btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
 				btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD))
+				btn.add_theme_stylebox_override("hover_pressed", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
 				var flag := str(c.get("flag", ""))
 				var reply := str(c.get("reply", ""))
 				btn.pressed.connect(_on_choice_selected.bind(flag, reply))

@@ -18,6 +18,8 @@ var _answered: bool = false
 var _in_reflection: bool = false
 
 var _map_widget: Control
+var _phase_pills: Array[PanelContainer] = []
+var _fleet_label: Label
 var _spirit_label: Label
 var _era_label: Label
 var _tag_panel: PanelContainer
@@ -54,6 +56,7 @@ func _show_scenario() -> void:
 	_answered = false
 	_retry_btn.visible = false
 	_update_spirit_display()
+	_update_war_timeline()
 
 	if _idx >= _scenarios.size():
 		_show_reflection_phase()
@@ -65,6 +68,14 @@ func _show_scenario() -> void:
 	var sc: Dictionary = _scenarios[_idx]
 	_era_label.text = "Babak %d/%d: %s" % [_idx + 1, _scenarios.size(), str(sc.get("era", ""))]
 	_situation_label.text = str(sc.get("situation", ""))
+	if _fleet_label != null:
+		var is_1551 := str(sc.get("id", "")).contains("1551")
+		_fleet_label.text = (
+			"Kekuatan Armada 1551: 40 Kapal Jepara (200 Kapal Sekutu Johor)  |  4.000-5.000 Prajurit"
+			if is_1551
+			else "Kekuatan Armada 1574: 300 Kapal Jepara (80 Jung Besar)  |  15.000 Prajurit"
+		)
+		_fleet_label.visible = true
 
 	var tag := str(sc.get("source_tag", "FAKTA")).to_upper()
 	_tag_label.text = tag
@@ -74,6 +85,13 @@ func _show_scenario() -> void:
 		_options_box.remove_child(c)
 		c.queue_free()
 
+	var opt_focus_sb := AssetLoader.create_parchment_card_style(10, AssetLoader.COLOR_GOLD)
+	opt_focus_sb.bg_color = Color("#F5E7C8")
+	opt_focus_sb.border_width_left = 5
+	opt_focus_sb.border_width_right = 2
+	opt_focus_sb.border_width_top = 2
+	opt_focus_sb.border_width_bottom = 2
+
 	var options: Array = sc.get("options", [])
 	for i in range(options.size()):
 		var opt: Dictionary = options[i]
@@ -81,17 +99,55 @@ func _show_scenario() -> void:
 		btn.text = "%s. %s" % [char(65 + i), str(opt.get("text", ""))]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 		btn.add_theme_font_size_override("font_size", 13)
 		btn.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
+		btn.add_theme_color_override("font_focus_color", AssetLoader.COLOR_INK)
 		btn.add_theme_color_override("font_hover_color", Color("#F8F1E3"))
+		btn.add_theme_color_override("font_pressed_color", Color("#F8F1E3"))
 		btn.add_theme_stylebox_override("normal", AssetLoader.create_parchment_card_style(10, AssetLoader.COLOR_TERRACOTTA))
+		btn.add_theme_stylebox_override("focus", opt_focus_sb)
 		btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
+		btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD))
 		btn.pressed.connect(_on_scenario_option.bind(i))
 		_options_box.add_child(btn)
 
 	_feedback_label.text = "[color=#614937][i]Tentukan keputusan taktis Dewan Perang berdasarkan catatan sejarah Ekspedisi Malaka.[/i][/color]"
 	_action_btn.visible = false
+
+
+func _update_war_timeline() -> void:
+	var active_step := _scenarios.size() if _in_reflection else _idx
+	for i in range(_phase_pills.size()):
+		var pill: PanelContainer = _phase_pills[i]
+		var lbl := pill.get_child(0) as Label
+		if i < active_step or (_in_reflection and _answered):
+			pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD, 8, 1, 5))
+			lbl.add_theme_color_override("font_color", Color("#FFF6E3"))
+		elif i == active_step:
+			pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD, 8, 2, 5))
+			lbl.add_theme_color_override("font_color", Color("#F9DF8C"))
+		else:
+			pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color("#E5D6BA"), Color("#A9926E"), 8, 1, 5))
+			lbl.add_theme_color_override("font_color", Color("#5C4835"))
+
+
+func _apply_disabled_option_styles(chosen_idx: int, correct_idx: int) -> void:
+	var children := _options_box.get_children()
+	for i in range(children.size()):
+		if children[i] is Button:
+			var b := children[i] as Button
+			b.disabled = true
+			if i == correct_idx:
+				b.add_theme_stylebox_override("disabled", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))
+				b.add_theme_color_override("font_disabled_color", Color("#FFF8E8"))
+			elif i == chosen_idx:
+				b.add_theme_stylebox_override("disabled", AssetLoader.create_button_style(AssetLoader.COLOR_ERROR, AssetLoader.COLOR_CREAM))
+				b.add_theme_color_override("font_disabled_color", Color("#FFF8E8"))
+			else:
+				b.add_theme_stylebox_override("disabled", AssetLoader.create_panel_style(Color("#EAE0CC"), Color("#B8A586"), 4, 1, 10))
+				b.add_theme_color_override("font_disabled_color", Color("#4F3B2B"))
 
 
 func _on_scenario_option(opt_idx: int) -> void:
@@ -108,9 +164,7 @@ func _on_scenario_option(opt_idx: int) -> void:
 		AudioManager.play_sfx("correct")
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
 		_feedback_label.text = "[color=#1B6A42][b]✓ KEPUTUSAN STRATEGIS TEPAT (%s)![/b][/color] " % pts_note + str(chosen.get("feedback", ""))
-		for child in _options_box.get_children():
-			if child is Button:
-				child.disabled = true
+		_apply_disabled_option_styles(opt_idx, opt_idx)
 		_action_btn.visible = true
 		_action_btn.text = "Masuk ke Refleksi Sejarah ▶" if _idx == _scenarios.size() - 1 else "Skenario Berikutnya ▶"
 	else:
@@ -120,9 +174,7 @@ func _on_scenario_option(opt_idx: int) -> void:
 		AudioManager.play_sfx("wrong")
 		if _spirit == 0:
 			_feedback_label.text = "[color=#9E2F24][b]✕ Semangat Armada Habis (0 Poin).[/b][/color] " + str(chosen.get("feedback", "")) + " Tekan 'Pulihkan Armada & Coba Lagi' untuk mengulang babak ini!"
-			for child in _options_box.get_children():
-				if child is Button:
-					child.disabled = true
+			_apply_disabled_option_styles(opt_idx, -1)
 			_retry_btn.visible = true
 		else:
 			_feedback_label.text = "[color=#9E2F24][b]✕ Keputusan Berisiko (0 Poin, -1 Semangat).[/b][/color] " + str(chosen.get("feedback", "")) + " Coba pilih strategi lain!"
@@ -132,6 +184,9 @@ func _show_reflection_phase() -> void:
 	_in_reflection = true
 	_answered = false
 	_retry_btn.visible = false
+	_update_war_timeline()
+	if _fleet_label != null:
+		_fleet_label.text = "Evaluasi Historiografi: Bandingkan 4 faktor nyata penyebab kegagalan militer di Selat Malaka."
 	if _map_widget != null:
 		_map_widget.call("set_expedition_progress", _scenarios.size(), _scenarios.size())
 	var ref_data: Dictionary = _data.get("reflection", {})
@@ -274,6 +329,22 @@ func _build_ui() -> void:
 	)
 	header.add_child(close_btn)
 
+	var timeline_row := HBoxContainer.new()
+	timeline_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(timeline_row)
+	_phase_pills.clear()
+	for ptitle in ["1. 1551 Aliansi", "2. 1551 Badai", "3. 1574 Armada", "4. 1574 Logistik", "5. Refleksi"]:
+		var pp := PanelContainer.new()
+		pp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var pl := Label.new()
+		pl.text = ptitle
+		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+		pl.add_theme_font_size_override("font_size", 11)
+		pp.add_child(pl)
+		timeline_row.add_child(pp)
+		_phase_pills.append(pp)
+
 	# Split Dewan Perang: Kiri = Peta Armada Selat Malaka, Kanan = Skenario & Pilihan Taktis
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -333,6 +404,16 @@ func _build_ui() -> void:
 	_situation_label.add_theme_font_size_override("font_size", 14)
 	_situation_label.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 	cv.add_child(_situation_label)
+
+	var fleet_strip := PanelContainer.new()
+	fleet_strip.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD_MUTED, 5, 1, 7))
+	cv.add_child(fleet_strip)
+	_fleet_label = Label.new()
+	_fleet_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_fleet_label.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	_fleet_label.add_theme_font_size_override("font_size", 12)
+	_fleet_label.add_theme_color_override("font_color", Color("#F5DFAA"))
+	fleet_strip.add_child(_fleet_label)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

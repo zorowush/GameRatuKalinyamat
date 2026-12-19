@@ -244,7 +244,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.847059, 0.772549, 0.607843, 1)
 theme_override_fonts/font = ExtResource("8_font_ui")
 theme_override_font_sizes/font_size = 13
-text = "Prodi Rekayasa Perangkat Lunak  |  Petualangan Sejarah"
+text = "Petualangan Sejarah  |  Jepara Abad ke-16"
 horizontal_alignment = 1
 
 [node name="Divider" type="ColorRect" parent="CenterWrap/CardHolder/CardPanel/InnerCard/CardContent"]

@@ -27,6 +27,7 @@ var _sfx_slider: HSlider
 var _mute_btn: Button
 var _fullscreen_btn: Button
 var _touch_btn: Button
+var _stats_label: Label
 var _reset_btn: Button
 var _gameplay_actions_box: VBoxContainer
 var _main_menu_actions_box: VBoxContainer
@@ -141,6 +142,16 @@ func refresh_state() -> void:
 		var touch_bd := Color("#F9DF8C") if touch_on else AssetLoader.COLOR_GOLD_MUTED
 		_touch_btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(touch_bg, touch_bd))
 		_touch_btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(touch_bg.lightened(0.12), Color("#F9DF8C")))
+
+	if _stats_label != null:
+		var badge_names: String = ", ".join(GameManager.badges) if not GameManager.badges.is_empty() else "Belum ada"
+		_stats_label.text = "Skor: %d  |  Level: %d/3  |  Arsip: %d/9\nLencana: %d/3 (%s)" % [
+			GameManager.total_score,
+			GameManager.unlocked_level,
+			GameManager.get_archive_count(),
+			GameManager.badges.size(),
+			badge_names,
+		]
 
 	if _reset_btn != null:
 		var has_any_progress: bool = GameManager.has_save_progress() or GameManager.opening_cutscene_seen
@@ -293,6 +304,18 @@ func _build_ui() -> void:
 	_main_menu_actions_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_main_menu_actions_box.add_theme_constant_override("separation", 10)
 	main_col.add_child(_main_menu_actions_box)
+
+	var stats_card := _make_sub_card("PROGRES PERMAINAN")
+	_main_menu_actions_box.add_child(stats_card)
+	var stats_v := stats_card.get_child(0) as VBoxContainer
+	_stats_label = Label.new()
+	_stats_label.name = "DrawerStatsLabel"
+	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stats_label.add_theme_font_override("font", AssetLoader.get_font_ui(false))
+	_stats_label.add_theme_font_size_override("font_size", 13)
+	_stats_label.add_theme_color_override("font_color", AssetLoader.COLOR_CREAM)
+	_stats_label.text = "Skor: 0  |  Level: 1/3  |  Arsip: 0/9\nLencana: 0/3 (Belum ada)"
+	stats_v.add_child(_stats_label)
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL

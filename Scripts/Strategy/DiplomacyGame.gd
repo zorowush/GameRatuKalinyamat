@@ -51,6 +51,13 @@ func _show_mission() -> void:
 		_options_box.remove_child(c)
 		c.queue_free()
 
+	var opt_focus_sb := AssetLoader.create_parchment_card_style(12, AssetLoader.COLOR_GOLD)
+	opt_focus_sb.bg_color = Color("#F5E7C8")
+	opt_focus_sb.border_width_left = 5
+	opt_focus_sb.border_width_right = 2
+	opt_focus_sb.border_width_top = 2
+	opt_focus_sb.border_width_bottom = 2
+
 	var options: Array = m.get("options", [])
 	for i in range(options.size()):
 		var opt: Dictionary = options[i]
@@ -58,12 +65,17 @@ func _show_mission() -> void:
 		btn.text = "%s. %s" % [char(65 + i), str(opt.get("text", ""))]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
 		btn.add_theme_font_size_override("font_size", 14)
 		btn.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
+		btn.add_theme_color_override("font_focus_color", AssetLoader.COLOR_INK)
 		btn.add_theme_color_override("font_hover_color", Color("#F8F1E3"))
+		btn.add_theme_color_override("font_pressed_color", Color("#F8F1E3"))
 		btn.add_theme_stylebox_override("normal", AssetLoader.create_parchment_card_style(12, AssetLoader.COLOR_GOLD_DARK))
+		btn.add_theme_stylebox_override("focus", opt_focus_sb)
 		btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_JADE_SURFACE, AssetLoader.COLOR_GOLD))
+		btn.add_theme_stylebox_override("pressed", AssetLoader.create_button_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD))
 		btn.pressed.connect(_on_option_chosen.bind(i))
 		_options_box.add_child(btn)
 
@@ -85,9 +97,17 @@ func _on_option_chosen(opt_idx: int) -> void:
 		AudioManager.play_sfx("correct")
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
 		_feedback_label.text = "[color=#1B6A42][b]✓ KEPUTUSAN DIPLOMATIK TEPAT (%s)![/b][/color] " % pts_note + str(chosen.get("feedback", ""))
-		for child in _options_box.get_children():
-			if child is Button:
-				child.disabled = true
+		var children := _options_box.get_children()
+		for ci in range(children.size()):
+			if children[ci] is Button:
+				var b := children[ci] as Button
+				b.disabled = true
+				if ci == opt_idx:
+					b.add_theme_stylebox_override("disabled", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))
+					b.add_theme_color_override("font_disabled_color", Color("#FFF8E8"))
+				else:
+					b.add_theme_stylebox_override("disabled", AssetLoader.create_panel_style(Color("#EAE0CC"), Color("#B8A586"), 4, 1, 12))
+					b.add_theme_color_override("font_disabled_color", Color("#4F3B2B"))
 		_next_btn.visible = true
 		_next_btn.text = "Selesai Diplomasi ✓" if _idx == _missions.size() - 1 else "Sambut Utusan Berikutnya ▶"
 	else:

@@ -98,22 +98,11 @@ func _build_ui() -> void:
 	team_panel.add_child(team_box)
 
 	var team_heading := Label.new()
-	team_heading.text = "TIM PENGEMBANG & KONTEKS AKADEMIK"
+	team_heading.text = "TIM PENGEMBANG"
 	team_heading.add_theme_font_override("font", AssetLoader.get_font_display(true))
 	team_heading.add_theme_font_size_override("font_size", 16)
 	team_heading.add_theme_color_override("font_color", Color("#F5DFAA"))
 	team_box.add_child(team_heading)
-
-	var course_lbl := Label.new()
-	course_lbl.text = "%s | Dosen Pengampu: %s" % [
-		str(ref_dict.get("course", "Mata Kuliah Game Programming")),
-		str(ref_dict.get("lecturer", "A. Faiq Abror")),
-	]
-	course_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	course_lbl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
-	course_lbl.add_theme_font_size_override("font_size", 13)
-	course_lbl.add_theme_color_override("font_color", Color("#E8C472"))
-	team_box.add_child(course_lbl)
 
 	team_box.add_child(_make_gold_divider())
 

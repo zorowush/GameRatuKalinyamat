@@ -344,6 +344,7 @@ def validate_required_png_assets() -> None:
         "Assets/Environments/map_level2_pelabuhan.png",
         "Assets/Environments/map_level3_malaka.png",
         "Assets/UI/map_grid_tiles.png",
+        "Assets/UI/map_nusantara_vintage.png",
     ]
     for rel in other_assets:
         p = ROOT / rel

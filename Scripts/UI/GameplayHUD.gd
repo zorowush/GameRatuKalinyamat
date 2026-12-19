@@ -210,14 +210,21 @@ func show_toast(message: String, accent_color: Color = AssetLoader.COLOR_GOLD) -
 	_toast_label.text = message
 	_toast_panel.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_JADE_DARK, accent_color, 6, 2, 10))
 	_toast_panel.visible = true
-	_toast_panel.modulate.a = 1.0
+	_toast_panel.pivot_offset = _toast_panel.size * 0.5
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()
 	if DisplayServer.get_name() == "headless":
+		_toast_panel.modulate.a = 1.0
+		_toast_panel.scale = Vector2.ONE
 		return
+	_toast_panel.modulate.a = 0.0
+	_toast_panel.scale = Vector2(0.94, 0.94)
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(2.6)
-	_toast_tween.tween_property(_toast_panel, "modulate:a", 0.0, 0.4)
+	var pop_tw := _toast_tween.parallel()
+	pop_tw.tween_property(_toast_panel, "modulate:a", 1.0, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	pop_tw.tween_property(_toast_panel, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_toast_tween.chain().tween_interval(2.6)
+	_toast_tween.tween_property(_toast_panel, "modulate:a", 0.0, 0.35)
 	_toast_tween.tween_callback(func(): _toast_panel.visible = false)
 
 
@@ -235,6 +242,7 @@ func show_archive_popup(archive_data: Dictionary, score_gained: int) -> void:
 	_archive_popup_body.text = str(archive_data.get("content", "")) + gained_note
 	_archive_popup_ref.text = "Sumber: " + str(archive_data.get("reference", "-"))
 	_archive_popup_overlay.visible = true
+	_animate_modal_pop(_archive_popup_overlay)
 	AudioManager.play_sfx("archive")
 
 
@@ -317,6 +325,28 @@ func _on_open_archives_pressed() -> void:
 	AudioManager.play_sfx("click")
 	_populate_archive_list()
 	_archive_overlay.visible = true
+	_animate_modal_pop(_archive_overlay)
+
+
+func _animate_modal_pop(overlay: Control) -> void:
+	if overlay == null:
+		return
+	if DisplayServer.get_name() == "headless":
+		overlay.modulate.a = 1.0
+		return
+	overlay.modulate.a = 0.0
+	var center := overlay.get_node_or_null("Center") as Control
+	if center != null and center.get_child_count() > 0:
+		var inner := center.get_child(0) as Control
+		if inner != null:
+			inner.pivot_offset = inner.size * 0.5
+			inner.scale = Vector2(0.95, 0.95)
+			var tw := create_tween().set_parallel(true)
+			tw.tween_property(overlay, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			tw.tween_property(inner, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			return
+	var tw_fade := create_tween()
+	tw_fade.tween_property(overlay, "modulate:a", 1.0, 0.16)
 
 
 func _on_dialogue_started(_dialogue_id: String) -> void:

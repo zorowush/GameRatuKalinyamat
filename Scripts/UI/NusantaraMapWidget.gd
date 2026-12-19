@@ -1,38 +1,42 @@
 extends Control
-## Peta Laut Kartografi Nusantara Abad XVI (terinspirasi 80 Days & peta portolan kuno).
+## Peta Laut Kartografi Nusantara Abad XVI (bergaya atlas maritim abad ke-16).
 ## Mendukung mode "trade" (Niaga Commenda: klik pelabuhan langsung di peta + kapal berlayar)
-## dan mode "expedition" (Peta Strategi Ekspedisi Malaka 1551 & 1574).
+## dan mode "expedition" (Peta Strategi Ekspedisi Malaka 1551 & 1574 terpotong proporsional).
 
 signal port_clicked(port_name: String)
 
 const SHIP_TEX_PATH := "res://Assets/UI/MainMenu/perahu_layar_tanja.png"
+const MAP_TEX_PATH := "res://Assets/UI/map_nusantara_vintage.png"
 
-# Koordinat ternormalisasi (0.0..1.0) pelabuhan strategis Nusantara abad XVI
+# Koordinat ternormalisasi (0.0..1.0) sesuai geografi map_nusantara_vintage.png (1280x720)
 const PORTS := {
-	"Jepara": Vector2(0.41, 0.72),
-	"Banten": Vector2(0.27, 0.73),
-	"Malaka": Vector2(0.19, 0.25),
-	"Aceh": Vector2(0.08, 0.14),
-	"Johor": Vector2(0.24, 0.34),
-	"Makassar": Vector2(0.68, 0.63),
-	"Maluku": Vector2(0.88, 0.48),
+	"Jepara": Vector2(0.355, 0.735),
+	"Banten": Vector2(0.265, 0.720),
+	"Malaka": Vector2(0.180, 0.380),
+	"Aceh": Vector2(0.042, 0.262),
+	"Johor": Vector2(0.218, 0.440),
+	"Makassar": Vector2(0.590, 0.652),
+	"Maluku": Vector2(0.785, 0.542),
 }
 
-# Poligon siluet kepulauan Nusantara bergaya peta kartografi tua (koordinat ternormalisasi)
+const PORT_HINTS := {
+	"Jepara": "Pusat Armada & Commenda",
+	"Malaka": "Bandar Internasional Selat",
+	"Maluku": "Kepulauan Rempah Timur",
+	"Banten": "Bandar Lada Barat Jawa",
+	"Makassar": "Transit Sulawesi Selatan",
+	"Aceh": "Sekutu Utara Sumatra",
+	"Johor": "Sekutu Semenanjung",
+}
+
+# Poligon fallback jika gambar kartografi tidak ditemukan
 const ISLANDS := [
-	# Sumatra
-	[Vector2(0.03, 0.11), Vector2(0.11, 0.13), Vector2(0.21, 0.36), Vector2(0.26, 0.57), Vector2(0.22, 0.65), Vector2(0.15, 0.56), Vector2(0.06, 0.32)],
-	# Semenanjung Malaya (Malaka & Johor)
-	[Vector2(0.14, 0.08), Vector2(0.22, 0.10), Vector2(0.27, 0.30), Vector2(0.24, 0.37), Vector2(0.18, 0.28)],
-	# Pulau Jawa (Banten -> Jepara -> Jawa Timur)
-	[Vector2(0.25, 0.72), Vector2(0.36, 0.71), Vector2(0.46, 0.74), Vector2(0.57, 0.78), Vector2(0.55, 0.84), Vector2(0.41, 0.82), Vector2(0.26, 0.79)],
-	# Kalimantan
-	[Vector2(0.39, 0.24), Vector2(0.54, 0.21), Vector2(0.60, 0.36), Vector2(0.56, 0.52), Vector2(0.44, 0.54), Vector2(0.37, 0.42)],
-	# Sulawesi (Makassar di selatan)
-	[Vector2(0.65, 0.31), Vector2(0.75, 0.32), Vector2(0.71, 0.47), Vector2(0.74, 0.60), Vector2(0.67, 0.68), Vector2(0.63, 0.52)],
-	# Kepulauan Maluku (Halmahera / Ternate / Ambon / Hitu)
-	[Vector2(0.85, 0.32), Vector2(0.92, 0.35), Vector2(0.90, 0.54), Vector2(0.84, 0.52)],
-	[Vector2(0.81, 0.57), Vector2(0.89, 0.58), Vector2(0.87, 0.64), Vector2(0.80, 0.62)],
+	[Vector2(0.03, 0.23), Vector2(0.11, 0.30), Vector2(0.21, 0.52), Vector2(0.25, 0.66), Vector2(0.18, 0.61), Vector2(0.08, 0.40)],
+	[Vector2(0.12, 0.20), Vector2(0.19, 0.24), Vector2(0.23, 0.42), Vector2(0.21, 0.46), Vector2(0.16, 0.37)],
+	[Vector2(0.25, 0.71), Vector2(0.36, 0.72), Vector2(0.46, 0.76), Vector2(0.44, 0.80), Vector2(0.26, 0.77)],
+	[Vector2(0.35, 0.28), Vector2(0.53, 0.26), Vector2(0.57, 0.44), Vector2(0.51, 0.58), Vector2(0.37, 0.56), Vector2(0.33, 0.44)],
+	[Vector2(0.59, 0.40), Vector2(0.69, 0.42), Vector2(0.65, 0.54), Vector2(0.67, 0.65), Vector2(0.58, 0.67), Vector2(0.57, 0.52)],
+	[Vector2(0.76, 0.42), Vector2(0.83, 0.45), Vector2(0.81, 0.61), Vector2(0.75, 0.59)],
 ]
 
 var map_mode: String = "trade" # "trade" atau "expedition"
@@ -42,11 +46,13 @@ var interactive_enabled: bool = true
 var _active_target: String = ""
 var _last_result_ok: bool = true
 var _hovered_port: String = ""
+var _external_hover_port: String = ""
 var _ship_progress: float = 0.0
 var _ship_sailing: bool = false
 var _expedition_stage: int = 0
 var _anim_time: float = 0.0
 var _ship_tex: Texture2D
+var _map_tex: Texture2D
 
 
 func _ready() -> void:
@@ -54,6 +60,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	if ResourceLoader.exists(SHIP_TEX_PATH):
 		_ship_tex = load(SHIP_TEX_PATH) as Texture2D
+	if ResourceLoader.exists(MAP_TEX_PATH):
+		_map_tex = load(MAP_TEX_PATH) as Texture2D
 
 
 func configure_trade_mode(ports: Array) -> void:
@@ -62,6 +70,8 @@ func configure_trade_mode(ports: Array) -> void:
 	for p in ports:
 		clickable_ports.append(str(p))
 	_active_target = ""
+	_hovered_port = ""
+	_external_hover_port = ""
 	_ship_progress = 0.0
 	_ship_sailing = false
 	queue_redraw()
@@ -71,9 +81,11 @@ func configure_expedition_mode() -> void:
 	map_mode = "expedition"
 	clickable_ports.clear()
 	interactive_enabled = false
+	_hovered_port = ""
+	_external_hover_port = ""
 	_expedition_stage = 0
 	_active_target = "Malaka"
-	_ship_progress = 0.12
+	_ship_progress = 0.14
 	_ship_sailing = false
 	queue_redraw()
 
@@ -82,6 +94,13 @@ func set_expedition_progress(stage_idx: int, total_stages: int) -> void:
 	_expedition_stage = stage_idx
 	var frac := clampf(float(stage_idx + 1) / float(maxi(1, total_stages + 1)), 0.15, 0.92)
 	_ship_progress = frac
+	queue_redraw()
+
+
+func set_external_hover(port_name: String) -> void:
+	if _external_hover_port == port_name:
+		return
+	_external_hover_port = port_name
 	queue_redraw()
 
 
@@ -130,13 +149,46 @@ func _find_port_at(local_pos: Vector2) -> String:
 	for pname in clickable_ports:
 		if PORTS.has(pname):
 			var pt := _to_px(PORTS[pname])
-			if local_pos.distance_to(pt) <= 30.0:
+			if local_pos.distance_to(pt) <= 32.0:
 				return pname
 	return ""
 
 
+func _get_active_uv_rect() -> Rect2:
+	var w := maxf(1.0, size.x)
+	var h := maxf(1.0, size.y)
+	var tex_w := 1280.0
+	var tex_h := 720.0
+	if _map_tex != null:
+		var ts := _map_tex.get_size()
+		if ts.x > 0.0 and ts.y > 0.0:
+			tex_w = ts.x
+			tex_h = ts.y
+
+	var widget_aspect := w / h
+	var tex_aspect := tex_w / tex_h
+	# Base area per mode agar seluruh kepulauan penting masuk & 100% bebas distorsi aspek
+	var base := Rect2(0.0, 0.06, 0.90, 0.88) if map_mode == "trade" else Rect2(0.0, 0.14, 0.44, 0.72)
+	var uv_w := base.size.x
+	var uv_h := base.size.y
+	var cur_pixel_aspect := (uv_w * tex_aspect) / uv_h
+	if cur_pixel_aspect < widget_aspect:
+		uv_w = minf(1.0, (uv_h * widget_aspect) / tex_aspect)
+	else:
+		uv_h = minf(1.0, (uv_w * tex_aspect) / widget_aspect)
+
+	var cx := base.position.x + base.size.x * 0.5
+	var cy := base.position.y + base.size.y * 0.5
+	var ux := clampf(cx - uv_w * 0.5, 0.0, maxf(0.0, 1.0 - uv_w))
+	var uy := clampf(cy - uv_h * 0.5, 0.0, maxf(0.0, 1.0 - uv_h))
+	return Rect2(ux, uy, uv_w, uv_h)
+
+
 func _to_px(norm: Vector2) -> Vector2:
-	return Vector2(norm.x * size.x, norm.y * size.y)
+	var uv := _get_active_uv_rect()
+	var rx := (norm.x - uv.position.x) / maxf(0.001, uv.size.x)
+	var ry := (norm.y - uv.position.y) / maxf(0.001, uv.size.y)
+	return Vector2(rx * size.x, ry * size.y)
 
 
 func _quad_bezier(p0: Vector2, p1: Vector2, p2: Vector2, t: float) -> Vector2:
@@ -147,12 +199,12 @@ func _quad_bezier(p0: Vector2, p1: Vector2, p2: Vector2, t: float) -> Vector2:
 func _route_control_point(a: Vector2, b: Vector2, target_name: String) -> Vector2:
 	var mid := (a + b) * 0.5
 	if target_name == "Malaka" or target_name == "Aceh":
-		return mid + Vector2(28.0, -24.0)
+		return mid + Vector2(26.0, -24.0)
 	if target_name == "Maluku":
-		return mid + Vector2(0.0, 22.0)
+		return mid + Vector2(0.0, 34.0)
 	if target_name == "Banten":
-		return mid + Vector2(0.0, -28.0)
-	return mid + Vector2(0.0, -18.0)
+		return mid + Vector2(0.0, -26.0)
+	return mid + Vector2(0.0, -20.0)
 
 
 func _draw_dashed_curve(a: Vector2, ctrl: Vector2, b: Vector2, col: Color, width: float) -> void:
@@ -163,57 +215,45 @@ func _draw_dashed_curve(a: Vector2, ctrl: Vector2, b: Vector2, col: Color, width
 		draw_line(_quad_bezier(a, ctrl, b, t0), _quad_bezier(a, ctrl, b, t1), col, width, true)
 
 
-func _draw_compass_rose(center: Vector2, radius: float) -> void:
-	var ink_soft := Color(0.45, 0.36, 0.24, 0.45)
-	draw_arc(center, radius, 0.0, TAU, 32, ink_soft, 1.2)
-	draw_arc(center, radius * 0.68, 0.0, TAU, 24, ink_soft, 1.0)
-	for k in range(8):
-		var ang := float(k) * (PI / 4.0)
-		var r := radius * (1.15 if k % 2 == 0 else 0.78)
-		draw_line(center, center + Vector2(cos(ang), sin(ang)) * r, ink_soft, 1.5 if k % 2 == 0 else 1.0, true)
-	var font := AssetLoader.get_font_display(true)
-	draw_string(font, center + Vector2(-5, -radius - 4), "U", HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Color("#5F4736"))
+func _get_effective_hover() -> String:
+	return _hovered_port if not _hovered_port.is_empty() else _external_hover_port
 
 
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
-	# 1. Lautan peta kuno (teal-perkamen pudar ala atlas abad XVI)
-	draw_rect(rect, Color("#D8DFD4"))
-	draw_rect(rect.grow(-5.0), Color(0.55, 0.45, 0.30, 0.55), false, 1.5)
-	draw_rect(rect.grow(-9.0), Color(0.55, 0.45, 0.30, 0.30), false, 1.0)
+	var uv := _get_active_uv_rect()
 
-	# 2. Garis navigasi portolan (rhumb lines tipis)
-	var compass_pos := Vector2(size.x * 0.11, size.y * 0.82)
-	var rhumb_col := Color(0.42, 0.50, 0.48, 0.20)
-	for k in range(12):
-		var ang := float(k) * (TAU / 12.0)
-		draw_line(compass_pos, compass_pos + Vector2(cos(ang), sin(ang)) * size.x * 1.1, rhumb_col, 1.0, true)
-	for gx in range(1, 6):
-		var x := size.x * float(gx) / 6.0
-		draw_line(Vector2(x, 10), Vector2(x, size.y - 10), Color(0.45, 0.40, 0.30, 0.12), 1.0)
-	for gy in range(1, 4):
-		var y := size.y * float(gy) / 4.0
-		draw_line(Vector2(10, y), Vector2(size.x - 10, y), Color(0.45, 0.40, 0.30, 0.12), 1.0)
+	# 1. Peta Kartografi Nusantara Vintage (proporsional bebas distorsi)
+	if _map_tex != null:
+		var ts := _map_tex.get_size()
+		var src_rect := Rect2(uv.position * ts, uv.size * ts)
+		draw_texture_rect_region(_map_tex, rect, src_rect)
+		# Sentuhan warna hangat lembut agar pin & label kontras terbaca
+		draw_rect(rect, Color(0.10, 0.14, 0.12, 0.06))
+	else:
+		draw_rect(rect, Color("#CBD9D2"))
+		for poly_norm in ISLANDS:
+			var pts := PackedVector2Array()
+			for p in poly_norm:
+				pts.append(_to_px(p))
+			draw_colored_polygon(pts, Color("#CDBB93"))
+			draw_polyline(pts + PackedVector2Array([pts[0]]), Color("#735E42"), 1.6, true)
 
-	# 3. Siluet Kepulauan Nusantara (kertas zaitun hangat + garis pantai sepia)
-	for poly_norm in ISLANDS:
-		var pts := PackedVector2Array()
-		for p in poly_norm:
-			pts.append(_to_px(p))
-		draw_colored_polygon(pts, Color("#CDBB93"))
-		var outline := pts.duplicate()
-		outline.append(pts[0])
-		draw_polyline(outline, Color("#735E42"), 1.6, true)
+	# Bingkai ganda kartografi
+	draw_rect(rect.grow(-4.0), Color(0.45, 0.34, 0.20, 0.65), false, 1.5)
+	draw_rect(rect.grow(-8.0), Color(0.45, 0.34, 0.20, 0.30), false, 1.0)
 
-	_draw_compass_rose(compass_pos, minf(size.x, size.y) * 0.085)
-
-	# Judul kartografi sudut kanan bawah
 	var font_disp := AssetLoader.get_font_display(true)
 	var font_ui := AssetLoader.get_font_ui(true)
-	var title_txt := "PETA NIAGA NUSANTARA  •  ABAD XVI" if map_mode == "trade" else "PETA ARMADA SELAT MALAKA  •  1551 & 1574"
-	draw_string(font_disp, Vector2(size.x - 290, size.y - 16), title_txt, HORIZONTAL_ALIGNMENT_RIGHT, 276, 11, Color("#5C4630"))
+	var font_hint := AssetLoader.get_font_ui(false)
+	var title_txt := "PETA NIAGA NUSANTARA  |  ABAD XVI" if map_mode == "trade" else "PETA ARMADA SELAT MALAKA  |  1551 & 1574"
+	var t_pill := Rect2(maxf(12.0, size.x - 310.0), size.y - 34.0, 296.0, 22.0)
+	draw_rect(t_pill, Color(0.96, 0.92, 0.84, 0.86))
+	draw_rect(t_pill, Color(0.55, 0.43, 0.26, 0.70), false, 1.0)
+	draw_string(font_disp, Vector2(t_pill.position.x + 8.0, t_pill.position.y + 15.0), title_txt, HORIZONTAL_ALIGNMENT_CENTER, t_pill.size.x - 16.0, 10, Color("#3B2418"))
 
-	# 4. Garis Rute Pelayaran dari Jepara
+	# 2. Garis Rute Pelayaran dari Jepara
+	var eff_hover := _get_effective_hover()
 	var jepara_px := _to_px(PORTS["Jepara"])
 	if map_mode == "trade":
 		for pname in clickable_ports:
@@ -222,31 +262,29 @@ func _draw() -> void:
 			var dst := _to_px(PORTS[pname])
 			var ctrl := _route_control_point(jepara_px, dst, pname)
 			var is_active := (pname == _active_target)
-			var is_hover := (pname == _hovered_port)
-			var r_col := Color(0.12, 0.42, 0.48, 0.35)
-			var r_w := 1.6
+			var is_hover := (pname == eff_hover)
+			var r_col := Color(0.11, 0.36, 0.42, 0.42)
+			var r_w := 1.8
 			if is_active:
 				r_col = Color("#1F7A4D") if _last_result_ok else Color("#B5382B")
-				r_w = 3.0
+				r_w = 3.4
 			elif is_hover:
-				r_col = Color("#9E6819")
-				r_w = 2.4
+				r_col = Color("#A86614")
+				r_w = 2.8
 			_draw_dashed_curve(jepara_px, ctrl, dst, r_col, r_w)
 	else:
-		# Mode Ekspedisi: jalur Jepara -> Johor -> Malaka & Aceh -> Malaka
 		var malaka_px := _to_px(PORTS["Malaka"])
 		var aceh_px := _to_px(PORTS["Aceh"])
 		var johor_px := _to_px(PORTS["Johor"])
 		var ctrl_exp := _route_control_point(jepara_px, malaka_px, "Malaka")
-		_draw_dashed_curve(jepara_px, ctrl_exp, malaka_px, Color("#8E3426"), 2.8)
-		_draw_dashed_curve(aceh_px, (aceh_px + malaka_px) * 0.5 + Vector2(10, 12), malaka_px, Color(0.12, 0.42, 0.48, 0.65), 1.8)
-		_draw_dashed_curve(johor_px, (johor_px + malaka_px) * 0.5 + Vector2(10, 0), malaka_px, Color(0.12, 0.42, 0.48, 0.65), 1.8)
+		_draw_dashed_curve(jepara_px, ctrl_exp, malaka_px, Color("#8E3426"), 3.2)
+		_draw_dashed_curve(aceh_px, (aceh_px + malaka_px) * 0.5 + Vector2(12, 12), malaka_px, Color(0.11, 0.36, 0.42, 0.72), 2.0)
+		_draw_dashed_curve(johor_px, (johor_px + malaka_px) * 0.5 + Vector2(10, 0), malaka_px, Color(0.11, 0.36, 0.42, 0.72), 2.0)
 
-		# Zona blokade / badai di sekitar Malaka
 		var pulse_m := 0.5 + 0.5 * sin(_anim_time * 3.0)
-		draw_arc(malaka_px, 16.0 + pulse_m * 5.0, 0.0, TAU, 24, Color(0.75, 0.22, 0.16, 0.55), 2.0)
+		draw_arc(malaka_px, 16.0 + pulse_m * 5.0, 0.0, TAU, 24, Color(0.75, 0.22, 0.16, 0.65), 2.2)
 
-	# 5. Titik Pelabuhan & Label
+	# 3. Pin Pelabuhan & Pill Nama Kontras Tinggi
 	var visible_ports: Array[String] = ["Jepara"]
 	if map_mode == "trade":
 		visible_ports.append_array(clickable_ports)
@@ -258,43 +296,66 @@ func _draw() -> void:
 			continue
 		var pt := _to_px(PORTS[pname])
 		var is_hub := (pname == "Jepara")
-		var is_hover := (pname == _hovered_port)
+		var is_hover := (pname == eff_hover)
 		var is_active := (pname == _active_target)
 		var pulse := 0.5 + 0.5 * sin(_anim_time * 3.2)
 
 		if is_hub:
 			draw_circle(pt, 9.0, Color("#8E3426"))
-			draw_arc(pt, 12.0 + pulse * 2.5, 0.0, TAU, 24, Color("#9E6819"), 2.0)
-			draw_circle(pt, 4.0, Color("#F6E6BF"))
+			draw_arc(pt, 12.5 + pulse * 2.0, 0.0, TAU, 24, Color("#D4A24C"), 2.0)
+			draw_circle(pt, 3.8, Color("#F6E6BF"))
 		else:
-			var node_col := Color("#1B5D6B")
+			var node_col := Color("#164E5B")
 			if is_active:
 				node_col = Color("#1F7A4D") if _last_result_ok else Color("#B5382B")
 			elif is_hover:
-				node_col = Color("#9E6819")
+				node_col = Color("#B57419")
 			elif map_mode == "expedition" and pname == "Malaka":
 				node_col = Color("#8E3426")
-			var r := 9.0 if (is_hover or is_active) else 7.0
+			var r := 9.5 if (is_hover or is_active) else 7.5
+			draw_circle(pt, r + 2.0, Color("#FFF4DB"))
 			draw_circle(pt, r, node_col)
-			draw_arc(pt, r + 3.0 + (pulse * 2.5 if is_hover else 0.0), 0.0, TAU, 20, Color("#3B2418"), 1.5)
+			if is_hover or is_active:
+				draw_arc(pt, r + 5.0 + pulse * 2.5, 0.0, TAU, 24, node_col, 2.0)
 			draw_circle(pt, 2.8, Color("#F6E6BF"))
 
-		# Label pelabuhan dengan pill tipis agar sangat terbaca
-		var lbl_offset := Vector2(-32, -15)
-		if pname == "Jepara":
-			lbl_offset = Vector2(-28, 22)
-		elif pname == "Banten":
-			lbl_offset = Vector2(-24, 22)
-		elif pname == "Aceh":
-			lbl_offset = Vector2(12, 4)
-		elif pname == "Johor":
-			lbl_offset = Vector2(12, 6)
-		elif pname == "Maluku":
-			lbl_offset = Vector2(-42, -14)
+		# Label pill kecil yang sangat terbaca di atas pulau/laut
 		var lbl_text := "★ JEPARA" if is_hub else pname.to_upper()
-		draw_string(font_ui, pt + lbl_offset, lbl_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#2A1B12"))
+		var pw_box := float(lbl_text.length()) * 7.2 + 12.0
+		var lbl_pos := pt + Vector2(-pw_box * 0.5, -28.0)
+		if pname == "Jepara" or pname == "Banten":
+			lbl_pos = pt + Vector2(-pw_box * 0.5, 13.0)
+		elif pname == "Aceh" or pname == "Johor":
+			lbl_pos = pt + Vector2(13.0, -9.0)
+		elif pname == "Maluku":
+			lbl_pos = pt + Vector2(-pw_box - 12.0, -9.0)
 
-	# 6. Kapal Jung Jepara yang berlayar di sepanjang rute aktif
+		lbl_pos.x = clampf(lbl_pos.x, 12.0, maxf(12.0, size.x - pw_box - 12.0))
+		lbl_pos.y = clampf(lbl_pos.y, 12.0, maxf(12.0, size.y - 30.0))
+
+		var pill_rect := Rect2(lbl_pos, Vector2(pw_box, 18.0))
+		var pill_bg := Color(0.11, 0.19, 0.16, 0.90) if (is_hub or is_hover or is_active) else Color(0.97, 0.93, 0.85, 0.90)
+		var pill_bd := Color("#D4A24C") if (is_hub or is_hover) else Color("#5C4630")
+		var txt_col := Color("#FFF3D6") if (is_hub or is_hover or is_active) else Color("#24150C")
+		draw_rect(pill_rect, pill_bg)
+		draw_rect(pill_rect, pill_bd, false, 1.2)
+		draw_string(font_ui, pill_rect.position + Vector2(4.0, 13.0), lbl_text, HORIZONTAL_ALIGNMENT_CENTER, pw_box - 8.0, 10, txt_col)
+
+	# 4. Tooltip informasi bandar saat hover di mode Niaga Commenda
+	if map_mode == "trade" and not eff_hover.is_empty() and PORTS.has(eff_hover) and eff_hover != "Jepara":
+		var hpt := _to_px(PORTS[eff_hover])
+		var hint_str: String = "%s: %s" % [eff_hover, str(PORT_HINTS.get(eff_hover, "Pelabuhan Nusantara"))]
+		var tip_w := clampf(float(hint_str.length()) * 6.8 + 18.0, 160.0, 260.0)
+		var tip_pos := Vector2(
+			clampf(hpt.x - tip_w * 0.5, 14.0, maxf(14.0, size.x - tip_w - 14.0)),
+			clampf(hpt.y + 18.0, 14.0, maxf(14.0, size.y - 60.0))
+		)
+		var tip_rect := Rect2(tip_pos, Vector2(tip_w, 24.0))
+		draw_rect(tip_rect, Color(0.08, 0.14, 0.12, 0.95))
+		draw_rect(tip_rect, Color("#D4A24C"), false, 1.5)
+		draw_string(font_hint, tip_rect.position + Vector2(8.0, 16.0), hint_str, HORIZONTAL_ALIGNMENT_CENTER, tip_w - 16.0, 11, Color("#FFF4D4"))
+
+	# 5. Kapal Jung Jepara berlayar di sepanjang rute aktif
 	var ship_pos := jepara_px
 	if not _active_target.is_empty() and PORTS.has(_active_target) and _ship_progress > 0.01:
 		var dst_px := _to_px(PORTS[_active_target])

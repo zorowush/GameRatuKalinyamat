@@ -430,23 +430,6 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="StatusPanel" type="PanelContainer" parent="CenterColumn"]
-custom_minimum_size = Vector2(520, 36)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_status_panel")
-
-[node name="StatsLabel" type="Label" parent="CenterColumn/StatusPanel"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.968627, 0.901961, 1)
-theme_override_fonts/font = ExtResource("16_font_ui")
-theme_override_font_sizes/font_size = 14
-text = "Skor: 0  |  Level: 1/3  |  Arsip: 0/9  |  Lencana: 0/3"
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
-
 [node name="Footer" type="Label" parent="CenterColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.913725, 0.843137, 0.678431, 1)

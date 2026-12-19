@@ -22,6 +22,7 @@ var _desc_label: Label
 var _tag_panel: PanelContainer
 var _tag_label: Label
 var _ports_row: HBoxContainer
+var _step_pills: Array[PanelContainer] = []
 var _feedback_label: RichTextLabel
 var _next_btn: Button
 
@@ -54,11 +55,41 @@ func _show_turn() -> void:
 
 	if _map_widget != null:
 		_map_widget.call("reset_route")
+		_map_widget.call("set_external_hover", "")
 		_map_widget.set("interactive_enabled", true)
 
-	_feedback_label.text = "[color=#614937][i]Klik pelabuhan tujuan langsung pada Peta Laut Nusantara atau tekan tombol bandar di bawah.[/i][/color]"
+	_update_step_pills()
+	_feedback_label.text = "[color=#614937][i]Baca petunjuk muatan di kartu kanan, lalu klik pelabuhan tujuan pada Peta atau tombol bandar di bawah.[/i][/color]"
 	_next_btn.visible = false
+	_reset_port_button_styles()
 	_set_port_buttons_disabled(false)
+
+
+func _update_step_pills() -> void:
+	for i in range(_step_pills.size()):
+		var pill: PanelContainer = _step_pills[i]
+		var lbl := pill.get_child(0) as Label
+		if i < _turn_idx:
+			pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD, 10, 1, 4))
+			lbl.add_theme_color_override("font_color", Color("#FFF6E3"))
+		elif i == _turn_idx:
+			pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_WOOD_DARK, AssetLoader.COLOR_GOLD, 10, 2, 4))
+			lbl.add_theme_color_override("font_color", Color("#F9DF8C"))
+		else:
+			pill.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color("#E5D6BA"), Color("#A9926E"), 10, 1, 4))
+			lbl.add_theme_color_override("font_color", Color("#5C4835"))
+
+
+func _reset_port_button_styles() -> void:
+	for child in _ports_row.get_children():
+		if child is Button:
+			var b := child as Button
+			b.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
+			b.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+			b.add_theme_stylebox_override("focus", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+			b.add_theme_color_override("font_color", Color("#FFF6E3"))
+			b.add_theme_color_override("font_focus_color", Color("#FFF6E3"))
+			b.add_theme_color_override("font_hover_color", Color("#FFF8E8"))
 
 
 func _on_port_chosen(port_name: String) -> void:
@@ -77,6 +108,16 @@ func _on_port_chosen(port_name: String) -> void:
 			_map_widget.set("interactive_enabled", false)
 		var pts_note := "+%d Poin" % gained if gained > 0 else "Skor sudah tercatat"
 		_feedback_label.text = "[color=#1B6A42][b]✓ RUTE NIAGA TEPAT (%s)![/b][/color] " % pts_note + str(turn.get("feedback_correct", ""))
+		for child in _ports_row.get_children():
+			if child is Button:
+				var b := child as Button
+				var is_chosen_port := b.text.ends_with(port_name)
+				if is_chosen_port:
+					b.add_theme_stylebox_override("disabled", AssetLoader.create_button_style(AssetLoader.COLOR_SUCCESS, AssetLoader.COLOR_GOLD))
+					b.add_theme_color_override("font_disabled_color", Color("#FFF6E3"))
+				else:
+					b.add_theme_stylebox_override("disabled", AssetLoader.create_panel_style(Color("#E8DEC8"), Color("#B9A483"), 4, 1, 8))
+					b.add_theme_color_override("font_disabled_color", Color("#5B4736"))
 		_set_port_buttons_disabled(true)
 		_next_btn.visible = true
 		_next_btn.text = "Selesai & Simpan Hasil ✓" if _turn_idx == _turns.size() - 1 else "Giliran Berikutnya ▶"
@@ -200,6 +241,7 @@ func _build_ui() -> void:
 	turn_card.add_child(tv)
 
 	var th := HBoxContainer.new()
+	th.add_theme_constant_override("separation", 6)
 	tv.add_child(th)
 
 	_progress_label = Label.new()
@@ -216,6 +258,23 @@ func _build_ui() -> void:
 	_tag_label.add_theme_font_size_override("font_size", 11)
 	_tag_label.add_theme_color_override("font_color", Color("#F8F1E3"))
 	_tag_panel.add_child(_tag_label)
+
+	# Indikator 6 langkah giliran
+	var stepper_row := HBoxContainer.new()
+	stepper_row.add_theme_constant_override("separation", 6)
+	tv.add_child(stepper_row)
+	_step_pills.clear()
+	for si in range(6):
+		var sp := PanelContainer.new()
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var sp_lbl := Label.new()
+		sp_lbl.text = str(si + 1)
+		sp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sp_lbl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+		sp_lbl.add_theme_font_size_override("font_size", 11)
+		sp.add_child(sp_lbl)
+		stepper_row.add_child(sp)
+		_step_pills.append(sp)
 
 	_commodity_label = Label.new()
 	_commodity_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -235,13 +294,40 @@ func _build_ui() -> void:
 	trule.color = AssetLoader.COLOR_PARCHMENT_RULE
 	tv.add_child(trule)
 
+	var clue_card := PanelContainer.new()
+	clue_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	clue_card.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(Color("#FBF4E5"), Color("#C8B38E"), 6, 1, 12))
+	tv.add_child(clue_card)
+
+	var clue_v := VBoxContainer.new()
+	clue_v.add_theme_constant_override("separation", 5)
+	clue_card.add_child(clue_v)
+
+	var clue_head := Label.new()
+	clue_head.text = "PETUNJUK PELAYARAN:"
+	clue_head.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	clue_head.add_theme_font_size_override("font_size", 11)
+	clue_head.add_theme_color_override("font_color", AssetLoader.COLOR_GOLD_DARK)
+	clue_v.add_child(clue_head)
+
 	_desc_label = Label.new()
 	_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc_label.add_theme_font_override("font", AssetLoader.get_font_serif(false, false))
 	_desc_label.add_theme_font_size_override("font_size", 15)
 	_desc_label.add_theme_color_override("font_color", AssetLoader.COLOR_INK)
 	_desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tv.add_child(_desc_label)
+	clue_v.add_child(_desc_label)
+
+	var prompt_banner := PanelContainer.new()
+	prompt_banner.add_theme_stylebox_override("panel", AssetLoader.create_panel_style(AssetLoader.COLOR_JADE_DARK, AssetLoader.COLOR_GOLD_MUTED, 6, 1, 9))
+	tv.add_child(prompt_banner)
+	var prompt_lbl := Label.new()
+	prompt_lbl.text = "Kirim ke bandar mana? Klik pin di Peta atau pilih tombol di bawah."
+	prompt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	prompt_lbl.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+	prompt_lbl.add_theme_font_size_override("font_size", 12)
+	prompt_lbl.add_theme_color_override("font_color", Color("#F5DFAA"))
+	prompt_banner.add_child(prompt_lbl)
 
 	# Tombol Pelabuhan Tujuan
 	_ports_row = HBoxContainer.new()
@@ -254,10 +340,20 @@ func _build_ui() -> void:
 		btn.text = "⚓  " + pname
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size = Vector2(0, 42)
-		btn.add_theme_stylebox_override("normal", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL_DARK, AssetLoader.COLOR_GOLD_MUTED))
-		btn.add_theme_stylebox_override("hover", AssetLoader.create_button_style(AssetLoader.COLOR_SEA_TEAL, AssetLoader.COLOR_GOLD))
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.add_theme_font_override("font", AssetLoader.get_font_ui(true))
+		btn.add_theme_font_size_override("font_size", 14)
 		btn.pressed.connect(_on_port_chosen.bind(pname))
+		btn.mouse_entered.connect(func():
+			if _map_widget != null and not _turn_answered:
+				_map_widget.call("set_external_hover", pname)
+		)
+		btn.mouse_exited.connect(func():
+			if _map_widget != null:
+				_map_widget.call("set_external_hover", "")
+		)
 		_ports_row.add_child(btn)
+	_reset_port_button_styles()
 
 	_feedback_label = RichTextLabel.new()
 	_feedback_label.bbcode_enabled = true

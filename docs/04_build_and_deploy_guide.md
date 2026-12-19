@@ -1,6 +1,6 @@
 # Panduan Build Final (Windows & Web HTML5), Integrasi Aset & Deploy
 
-Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke platform **Windows Desktop (`.exe`)** dan **Web (HTML5 single-thread)** menggunakan `export_presets.cfg` yang sudah dikonfigurasi dan diuji pada codebase v5 final (`59d75b8`).
+Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke platform **Windows Desktop (`.exe`)** dan **Web (HTML5 single-thread)** menggunakan `export_presets.cfg` yang sudah dikonfigurasi dan diuji pada codebase v6 final.
 
 ---
 
@@ -20,9 +20,8 @@ Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke p
 ## 2. Checklist Pemeliharaan Aset (`Assets/` & Kompresi Web)
 1. Penempatan file visual/audio mengikuti kontrak path pada `docs/01_handoff_spec_json_and_assets.md` dan daftar aktif pada `docs/02_asset_and_ai_credits.md`.
 2. **Panduan Kompresi Ukuran Web (Terukur pada Build Final):**
-   - Peta arena (`map_level1_keraton.png`, `map_level2_pelabuhan.png`, `map_level3_malaka.png`) dan latar menu (`bg_demak_senja.png`) merupakan penyumbang terbesar isi `index.pck`. Dengan aset final lengkap saat ini (3 peta HD-2D, 27 UI PNG MainMenu, 18 sprite/potret karakter, 4 font SIL OFL, 3 lencana, dan 6 trek BGM MP3), ukuran total **Web HTML5** terukur **74.760.168 byte (71,30 MiB / 9 berkas)** dengan `index.pck` sebesar **34.910.716 byte (33,29 MiB)** dan runtime `index.wasm` sebesar **39.514.754 byte (37,68 MiB)**.
-   - Bila tim ingin memperkecil ukuran Web di bawah 40-50 MB pada optimasi lanjutan, kompres ulang 6 berkas MP3 di `Assets/Audio/BGM/` (saat ini ~3-4 MB per trek) ke OGG Vorbis bitrate `96-112 kbps` dan konversi tekstur besar bila perlu.
-3. Setiap kali mengganti aset atau JSON, jalankan `python Tests/validate_data.py` (`0 errors`) lalu ekspor ulang.
+   - Peta arena (`map_level1_keraton.png`, `map_level2_pelabuhan.png`, `map_level3_malaka.png`), peta portolan Nusantara (`map_nusantara_vintage.png`), dan latar menu (`bg_demak_senja.png`) merupakan penyumbang visual utama isi `index.pck`. Dengan optimasi v6 (konversi seluruh **6 trek BGM dari MP3 ke OGG Vorbis 112 kbps** serta penambahan 6 foto/rekonstruksi warisan `Assets/Heritage/*.jpg`), ukuran total **Web HTML5** berhasil turun menjadi **67.968.460 byte (64,82 MiB / 9 berkas)** dengan `index.pck` sebesar **28.119.008 byte (26,82 MiB)** dan runtime `index.wasm` sebesar **39.514.754 byte (37,68 MiB)**.
+   - Seluruh jalur aset dan `16` berkas JSON diverifikasi oleh `python Tests/validate_data.py` (`721` checks, `0 errors`) sebelum ekspor.
 
 ---
 
@@ -33,9 +32,9 @@ Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke p
   New-Item -ItemType Directory -Force builds\windows | Out-Null
   & "D:\Game Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --export-release "Windows Desktop" builds/windows/JejakSangRatu.exe
   ```
-- **Hasil Verifikasi Build Final (17 Desember 2026):**
+- **Hasil Verifikasi Build Final (19 Desember 2026):**
   - Berkas: `builds/windows/JejakSangRatu.exe` (`embed_pck = true`, tunggal tanpa `.pck` terpisah).
-  - Ukuran terukur: **144.079.368 byte (137,40 MiB)**.
+  - Ukuran terukur: **137.287.664 byte (130,93 MiB)**.
 
 ---
 
@@ -46,9 +45,9 @@ Dokumen ini memandu proses ekspor game **Jejak Sang Ratu: Kejayaan Jepara** ke p
   New-Item -ItemType Directory -Force builds\web | Out-Null
   & "D:\Game Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --path . --export-release "Web" builds/web/index.html
   ```
-- **Hasil Verifikasi Build Final Web (17 Desember 2026):**
+- **Hasil Verifikasi Build Final Web (19 Desember 2026):**
   - Total berkas di `builds/web/`: **9 berkas** (`index.html`, `index.js`, `index.wasm`, `index.pck`, `index.png`, `index.icon.png`, `index.apple-touch-icon.png`, `index.audio.worklet.js`, `index.audio.position.worklet.js`) dengan **0 berkas `.import`**.
-  - Total ukuran: **74.760.168 byte (71,30 MiB)** (`index.pck`: `34.910.716` B / `33,29 MiB`; `index.wasm`: `39.514.754` B / `37,68 MiB`).
+  - Total ukuran: **67.968.460 byte (64,82 MiB)** (`index.pck`: `28.119.008` B / `26,82 MiB`; `index.wasm`: `39.514.754` B / `37,68 MiB`).
 - **Uji Lokal di Browser:** Jangan membuka `index.html` secara langsung lewat protokol `file://`. Jalankan server HTTP lokal:
   ```powershell
   python -m http.server 8080 --directory builds/web

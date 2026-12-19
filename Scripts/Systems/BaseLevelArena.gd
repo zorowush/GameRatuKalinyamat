@@ -849,12 +849,16 @@ func _init_objective_compass() -> void:
 
 
 func _update_objective_compass(locked: bool) -> void:
+	var target_id := "" if locked else get_primary_objective_spot_id()
+	for sid in spots.keys():
+		var sp = spots[sid]
+		if is_instance_valid(sp) and sp.has_method("set_primary_objective"):
+			sp.call("set_primary_objective", sid == target_id and not target_id.is_empty())
 	if _compass_pill == null or _compass_label == null:
 		return
 	if locked:
 		_compass_pill.visible = false
 		return
-	var target_id := get_primary_objective_spot_id()
 	if target_id.is_empty() or not spots.has(target_id) or not is_instance_valid(spots[target_id]):
 		_compass_pill.visible = false
 		return
