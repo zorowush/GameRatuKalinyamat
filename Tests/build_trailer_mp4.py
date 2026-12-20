@@ -67,8 +67,9 @@ def main() -> int:
     bgm_menu = resolve_bgm("bgm_menu")
     bgm_lv1 = resolve_bgm("bgm_level1")
     bgm_lv2 = resolve_bgm("bgm_level2")
+    bgm_lv3 = resolve_bgm("bgm_level3")
     bgm_end = resolve_bgm("bgm_ending")
-    for p in (bgm_menu, bgm_lv1, bgm_lv2, bgm_end):
+    for p in (bgm_menu, bgm_lv1, bgm_lv2, bgm_lv3, bgm_end):
         if not p.exists():
             print(f"ERROR: Missing BGM track: {p}", file=sys.stderr)
             return 1
@@ -91,29 +92,32 @@ def main() -> int:
         if "Duration:" in line or "Stream #" in line:
             print(line.strip())
 
-    # 2. Mix 4 crossfaded BGM tracks & transcode video to 1280x720 30 FPS H.264/AAC MP4 + subtle watermark
+    # 2. Mix 5 crossfaded v11 BGM tracks & transcode video to Full HD 1920x1080 30 FPS H.264/AAC MP4 + subtle watermark
     wm_filter = (
         "drawtext=fontfile='Assets/Fonts/PlusJakartaSans.ttf':"
         "text='© 2026 Jejak Sang Ratu • zorowush.github.io/GameRatuKalinyamat':"
-        "fontsize=14:fontcolor=#F5EAD0@0.62:shadowcolor=black@0.70:shadowx=1:shadowy=1:"
-        "x=w-tw-18:y=h-th-14"
+        "fontsize=20:fontcolor=#F5EAD0@0.65:shadowcolor=black@0.72:shadowx=2:shadowy=2:"
+        "x=w-tw-26:y=h-th-20"
     )
     filter_complex = (
-        f"[0:v]scale=1280:720:flags=lanczos,fps=30,{wm_filter},format=yuv420p[vout];"
+        f"[0:v]scale=1920:1080:flags=lanczos,fps=30,{wm_filter},format=yuv420p[vout];"
         "[1:a]atrim=0:18.7,asetpts=PTS-STARTPTS,"
         "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
         "afade=t=in:st=0:d=1.2[a1];"
         "[2:a]atrim=0:18.2,asetpts=PTS-STARTPTS,"
         "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[a2];"
-        "[3:a]atrim=0:21.2,asetpts=PTS-STARTPTS,"
+        "[3:a]atrim=0:21.0,asetpts=PTS-STARTPTS,"
         "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[a3];"
-        "[4:a]atrim=0:23.5,asetpts=PTS-STARTPTS,"
+        "[4:a]atrim=0:13.5,asetpts=PTS-STARTPTS,"
         "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[a4];"
+        "[5:a]atrim=0:12.0,asetpts=PTS-STARTPTS,"
+        "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[a5];"
         "[a1][a2]acrossfade=d=1.2:c1=tri:c2=tri[a12];"
         "[a12][a3]acrossfade=d=1.2:c1=tri:c2=tri[a123];"
-        "[a123][a4]acrossfade=d=1.2:c1=tri:c2=tri,"
+        "[a123][a4]acrossfade=d=1.2:c1=tri:c2=tri[a1234];"
+        "[a1234][a5]acrossfade=d=1.2:c1=tri:c2=tri,"
         "atrim=0:76.0,asetpts=PTS-STARTPTS,"
-        "afade=t=out:st=73.2:d=2.8,volume=0.82[aout]"
+        "afade=t=out:st=73.2:d=2.8,volume=0.88[aout]"
     )
 
     encode_args = [
@@ -124,13 +128,14 @@ def main() -> int:
         "-stream_loop", "-1", "-i", str(bgm_menu),
         "-stream_loop", "-1", "-i", str(bgm_lv1),
         "-stream_loop", "-1", "-i", str(bgm_lv2),
+        "-stream_loop", "-1", "-i", str(bgm_lv3),
         "-stream_loop", "-1", "-i", str(bgm_end),
         "-filter_complex", filter_complex,
         "-map", "[vout]",
         "-map", "[aout]",
         "-c:v", "libx264",
         "-preset", "medium",
-        "-crf", "19",
+        "-crf", "18",
         "-pix_fmt", "yuv420p",
         "-r", "30",
         "-c:a", "aac",
@@ -161,7 +166,7 @@ def main() -> int:
         if any(k in line for k in ("Duration:", "Stream #", "mean_volume:", "max_volume:")):
             print(line.strip())
 
-    assert "1280x720" in info_text, "Expected 1280x720 video stream"
+    assert "1920x1080" in info_text, "Expected 1920x1080 Full HD video stream"
     assert "30 fps" in info_text, "Expected 30 fps stream"
     assert "Audio: aac" in info_text, "Expected AAC audio stream"
     m_max = re.search(r"max_volume:\s*([-\d.]+)\s*dB", info_text)
